@@ -210,3 +210,5 @@ run_general_test tests/general/fibonacci-with-recursion
 run_general_test tests/general/fibonacci-without-recursion
 run_general_test tests/general/foreign-functions-macos
 run_general_test tests/general/pointers-basic
+run_general_test tests/general/factorial-with-recursion
+run_general_test tests/general/factorial-without-recursion

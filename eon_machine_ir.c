@@ -1373,46 +1373,88 @@ add_isa_constraints_to_mir_instruction(Compilation_Context* context,
             ASSERT(instruction->definitions_count == 1);
             ASSERT(instruction->uses_count == 2);
 
+            MIR_Operand* destination = &instruction->definitions[0];
+            ASSERT(destination->kind == MIR_OPERAND_VIRTUAL_REGISTER);
+
+            MIR_Operand* first_argument = &instruction->uses[0];
+            MIR_Operand* second_argument = &instruction->uses[1];
+
+            if (first_argument->kind == MIR_OPERAND_IMMEDIATE_VALUE
+                && second_argument->kind == MIR_OPERAND_IMMEDIATE_VALUE)
             {
-                MIR_Operand* second_argument = &instruction->uses[1];
-                if (second_argument->kind == MIR_OPERAND_IMMEDIATE_VALUE)
-                {
-                    // NOTE(vlad): 'imul' operation does not support immediate values so we need to add explicit
-                    //             MOVE instruction here.
-
-                    MIR_Instruction* second_move_instruction = prepend_instruction(context, block, instruction);
-                    second_move_instruction->opcode = MIR_MOVE;
-
-                    const Index temp_register_index = create_virtual_register(function);
-
-                    MIR_Operand* temp_operand = add_new_def_operand(second_move_instruction);
-                    temp_operand->kind = MIR_OPERAND_VIRTUAL_REGISTER;
-                    temp_operand->virtual_register_index = temp_register_index;
-
-                    MIR_Operand* immediate_value_operand = add_new_use_operand(second_move_instruction);
-                    *immediate_value_operand = *second_argument;
-
-                    add_isa_constraints_to_mir_instruction(context, function, block, second_move_instruction);
-
-                    *second_argument = *temp_operand;
-                }
+                FAIL("[MIR] Found instruction with both arguments being immediage values. "
+                        "Seems like we have a bug in the constant folding pass.");
             }
 
-            // NOTE(vlad): Note that 'imul' operation is semantically equivalent to '*=' operator in C
-            //             so we need to add a tie constraint. Register allocator will use this information
-            //             to color destination and first_argument to the same color (coalesce them).
-            //             If it can't, it will emit a MOVE.
+            switch (first_argument->kind)
             {
-                MIR_Operand* destination = &instruction->definitions[0];
-                MIR_Operand* first_argument = &instruction->uses[0];
+                case MIR_OPERAND_NONE:
+                case MIR_OPERAND_PHYSICAL_REGISTER:
+                case MIR_OPERAND_BLOCK:
+                case MIR_OPERAND_STACK_SLOT:
+                case MIR_OPERAND_POINTER:
+                {
+                    UNREACHABLE();
+                } break;
 
-                ASSERT(destination->kind == MIR_OPERAND_VIRTUAL_REGISTER);
-                ASSERT(first_argument->kind == MIR_OPERAND_VIRTUAL_REGISTER);
+                case MIR_OPERAND_VIRTUAL_REGISTER:
+                {
+                    // NOTE(vlad): Converting
+                    //
+                    //                 VREG1 = VREG2 + ARG
+                    //
+                    //             into
+                    //
+                    //                 VREG1 = VREG2
+                    //                 VREG1 *= ARG
+                    //
+                    //             due to the two-address nature of the imul instruction on x86.
 
-                add_coalescing_hint_to_instruction(context,
-                                                    instruction,
-                                                    destination->virtual_register_index,
-                                                    first_argument->virtual_register_index);
+                    {
+                        MIR_Instruction* move_instruction = prepend_instruction(context, block, instruction);
+                        move_instruction->opcode = MIR_MOVE;
+
+                        MIR_Operand* move_destination_operand = add_new_def_operand(move_instruction);
+                        *move_destination_operand = *destination;
+
+                        MIR_Operand* move_source_operand = add_new_use_operand(move_instruction);
+                        *move_source_operand = *first_argument;
+
+                        add_isa_constraints_to_mir_instruction(context, function, block, move_instruction);
+                    }
+
+                    {
+                        *first_argument = *destination;
+                    }
+                } break;
+
+                case MIR_OPERAND_IMMEDIATE_VALUE:
+                {
+                    FAIL("[MIR] Should we swap first and second arguments here?");
+                } break;
+            }
+
+            if (second_argument->kind == MIR_OPERAND_IMMEDIATE_VALUE
+                && !x86_fits_imm32(second_argument->immediate_value))
+            {
+                // NOTE(vlad): 'imul r64, r64, imm' supports at most a sign-extended imm32,
+                //             so we need to materialize imm64 into a fresh virtual register.
+
+                MIR_Instruction* move_instruction = prepend_instruction(context, block, instruction);
+                move_instruction->opcode = MIR_MOVE;
+
+                const Index temp_register_index = create_virtual_register(function);
+
+                MIR_Operand* temp_operand = add_new_def_operand(move_instruction);
+                temp_operand->kind = MIR_OPERAND_VIRTUAL_REGISTER;
+                temp_operand->virtual_register_index = temp_register_index;
+
+                MIR_Operand* immediate_value_operand = add_new_use_operand(move_instruction);
+                *immediate_value_operand = *second_argument;
+
+                add_isa_constraints_to_mir_instruction(context, function, block, move_instruction);
+
+                *second_argument = *temp_operand;
             }
         } break;
 

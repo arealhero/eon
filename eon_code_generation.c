@@ -290,6 +290,125 @@ x86_64_emit_add_or_subtract(Arena* binary_code_arena,
 }
 
 internal void
+x86_64_emit_multiply(Arena* binary_code_arena,
+                     Buffer* binary_code_buffer,
+                     const MIR_Function* function,
+                     const MIR_Instruction* instruction)
+{
+    ASSERT(instruction->definitions_count == 1);
+    ASSERT(instruction->uses_count == 2);
+
+    const MIR_Operand* destination = &instruction->definitions[0];
+    const MIR_Operand* lhs = &instruction->uses[0];
+    const MIR_Operand* rhs = &instruction->uses[1];
+
+    ASSERT(destination->kind == MIR_OPERAND_VIRTUAL_REGISTER);
+    const Virtual_Register* destination_virtual_register
+        = &function->virtual_registers[destination->virtual_register_index];
+
+    ASSERT(lhs->kind == MIR_OPERAND_VIRTUAL_REGISTER);
+    const Virtual_Register* lhs_virtual_register
+        = &function->virtual_registers[lhs->virtual_register_index];
+
+    const Index destination_register = destination_virtual_register->assigned_physical_register;
+    const Index lhs_register = lhs_virtual_register->assigned_physical_register;
+
+    ASSERT(destination_register != NO_REGISTER);
+    ASSERT(destination_register != SPILLED_TO_STACK);
+
+    ASSERT(lhs_register != NO_REGISTER);
+    ASSERT(lhs_register != SPILLED_TO_STACK);
+
+    ASSERT(destination_register == lhs_register);
+
+    const Index destination_register_number = get_x86_64_register_number(destination_register);
+
+    switch (rhs->kind)
+    {
+        case MIR_OPERAND_NONE:
+        case MIR_OPERAND_PHYSICAL_REGISTER:
+        case MIR_OPERAND_BLOCK:
+        case MIR_OPERAND_STACK_SLOT:
+        case MIR_OPERAND_POINTER:
+        {
+            UNREACHABLE();
+        } break;
+
+        case MIR_OPERAND_VIRTUAL_REGISTER:
+        {
+            ASSERT(lhs->kind == MIR_OPERAND_VIRTUAL_REGISTER);
+            const Virtual_Register* rhs_virtual_register
+                = &function->virtual_registers[rhs->virtual_register_index];
+
+            const Index rhs_register = rhs_virtual_register->assigned_physical_register;
+            ASSERT(rhs_register != NO_REGISTER);
+            ASSERT(rhs_register != SPILLED_TO_STACK);
+            ASSERT(destination_register != rhs_register);
+
+            const Index rhs_register_number = get_x86_64_register_number(rhs_register);
+
+            x86_64_REX rex = {0};
+            rex.w = true;
+
+            if (destination_register >= X86_64_R8)
+            {
+                rex.r = true;
+            }
+
+            if (rhs_register >= X86_64_R8)
+            {
+                rex.b = true;
+            }
+
+            emit_x86_64_rex_byte(binary_code_arena, binary_code_buffer, rex);
+            emit_byte(binary_code_arena, binary_code_buffer, 0x0F);
+            emit_byte(binary_code_arena, binary_code_buffer, 0xAF);
+
+            Byte modrm = 0xC0;
+            modrm |= (destination_register_number & 0x07) << 3;
+            modrm |= (rhs_register_number & 0x07);
+            emit_byte(binary_code_arena, binary_code_buffer, modrm);
+        } break;
+
+        case MIR_OPERAND_IMMEDIATE_VALUE:
+        {
+            x86_64_REX rex = {0};
+            rex.w = true;
+
+            if (destination_register >= X86_64_R8)
+            {
+                rex.r = true;
+                rex.b = true;
+            }
+
+            emit_x86_64_rex_byte(binary_code_arena, binary_code_buffer, rex);
+
+            Byte modrm = 0xC0;
+            modrm |= (destination_register_number & 0x07) << 3;
+            modrm |= (destination_register_number & 0x07);
+
+            const u64 value = rhs->immediate_value;
+            if (x86_fits_imm8(value))
+            {
+                emit_byte(binary_code_arena, binary_code_buffer, 0x6B);
+
+                emit_byte(binary_code_arena, binary_code_buffer, modrm);
+                emit_byte(binary_code_arena, binary_code_buffer, (Byte)(value));
+            }
+            else
+            {
+                ASSERT(x86_fits_imm32(value));
+
+                emit_byte(binary_code_arena, binary_code_buffer, 0x69);
+
+                emit_byte(binary_code_arena, binary_code_buffer, modrm);
+                emit_imm32(binary_code_arena, binary_code_buffer, (u32)(value));
+            }
+        } break;
+    }
+}
+
+internal void
 x86_64_emit_compare(Arena* binary_code_arena,
                     Buffer* binary_code_buffer,
                     const MIR_Function* function,
@@ -1300,7 +1419,7 @@ emit_binary_code(Compilation_Context* context)
 
                             case MIR_MULTIPLY:
                             {
-                                FAIL("[MIR] MULTIPLY instruction is not supported yet.");
+                                x86_64_emit_multiply(scratch_arena, &scratch_buffer, function, instruction);
                             } break;
 
                             case MIR_DIVIDE:
@@ -1442,7 +1561,10 @@ emit_binary_code(Compilation_Context* context)
 
                     case MIR_MULTIPLY:
                     {
-                        FAIL("[MIR] MULTIPLY instruction is not supported yet.");
+                        x86_64_emit_multiply(context->binary_code_arena,
+                                             &function->binary_code_buffer,
+                                             function,
+                                             instruction);
                     } break;
 
                     case MIR_DIVIDE:
