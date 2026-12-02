@@ -54,9 +54,43 @@ conditional_assignment_of_multiple_variables:
      8 |           POP                 RBX
      9 |           RETURN
 
-function_calls:
+add:
        |
        | LABEL_11:
+     1 |           MOVE                RAX, RCX
+     2 |           ADD                 RAX, RAX, RDX
+     3 |           RETURN
+
+test_register_swaps:
+       |
+       | LABEL_12:
+     1 |           PUSH                RSI
+     2 |           PUSH                RDI
+     3 |           PUSH                RBX
+     4 |           MOVE                RDI, IMM 10
+     5 |           MOVE                RBX, IMM 20
+     6 |           MOVE                RCX, RDI
+     7 |           MOVE                RDX, RBX
+     8 |           GROW_STACK          IMM 32
+     9 |           CALL                add
+    10 |           SHRINK_STACK        IMM 32
+    11 |           MOVE                RSI, RAX
+    12 |           MOVE                RCX, RBX
+    13 |           MOVE                RDX, RDI
+    14 |           GROW_STACK          IMM 32
+    15 |           CALL                add
+    16 |           SHRINK_STACK        IMM 32
+    17 |           MOVE                RBX, RAX
+    18 |           MOVE                RAX, RSI
+    19 |           ADD                 RAX, RAX, RBX
+    20 |           POP                 RBX
+    21 |           POP                 RDI
+    22 |           POP                 RSI
+    23 |           RETURN
+
+function_calls:
+       |
+       | LABEL_13:
      1 |           GROW_STACK          IMM 40
      2 |           CALL                simple_reassignment
      3 |           SHRINK_STACK        IMM 40

@@ -61,9 +61,39 @@ conditional_assignment_of_multiple_variables:
     10 |           MOVE                RAX, VREG 9
     11 |           RETURN
 
-function_calls:
+add:
        |
        | LABEL_11:
+     1 |           MOVE                VREG 1, RCX
+     2 |           MOVE                VREG 2, RDX
+     3 |           MOVE                VREG 3, VREG 1
+     4 |           ADD                 VREG 3, VREG 3, VREG 2
+     5 |           MOVE                RAX, VREG 3
+     6 |           RETURN
+
+test_register_swaps:
+       |
+       | LABEL_12:
+     1 |           MOVE                VREG 1, IMM 10
+     2 |           MOVE                VREG 2, IMM 20
+     3 |           MOVE                RCX, VREG 1
+     4 |           MOVE                RDX, VREG 2
+     5 |           CALL                add
+     6 |           MOVE                VREG 3, RAX
+     7 |           MOVE                VREG 4, VREG 3
+     8 |           MOVE                RCX, VREG 2
+     9 |           MOVE                RDX, VREG 1
+    10 |           CALL                add
+    11 |           MOVE                VREG 5, RAX
+    12 |           MOVE                VREG 6, VREG 5
+    13 |           MOVE                VREG 7, VREG 4
+    14 |           ADD                 VREG 7, VREG 7, VREG 6
+    15 |           MOVE                RAX, VREG 7
+    16 |           RETURN
+
+function_calls:
+       |
+       | LABEL_13:
      1 |           CALL                simple_reassignment
      2 |           CALL                returning_value_from_a_function
      3 |           MOVE                VREG 1, RAX

@@ -53,6 +53,21 @@ conditional_assignment_of_multiple_variables: () -> s32 =
     return a + b;
 }
 
+add: (lhs: s32, rhs: s32) -> s32 =
+{
+    return lhs + rhs;
+}
+
+test_register_swaps: () -> s32 =
+{
+    first := 10;
+    second := 20;
+
+    a := add(first, second);
+    b := add(second, first);
+    return a + b;
+}
+
 function_calls: () -> s32 =
 {
     simple_reassignment();
