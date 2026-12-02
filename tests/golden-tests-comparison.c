@@ -4,6 +4,15 @@
 
 #include <eon/platform/filesystem.h>
 
+internal inline void
+remove_trailing_newlines(String_View* string_view)
+{
+    while (string_view->length != 0 && string_view->data[string_view->length - 1] == '\n')
+    {
+        string_view->length -= 1;
+    }
+}
+
 internal Bool
 compare_outputs_and_optionally_canonize(Arena* scratch_arena,
                                         const String_View test_name,
@@ -57,7 +66,17 @@ compare_outputs_and_optionally_canonize(Arena* scratch_arena,
         }
     }
 #else
-    Bool diff_detected = !strings_are_equal(output, canon);
+    Bool diff_detected = true;
+
+    {
+        String_View trimmed_output = output;
+        String_View trimmed_canon = canon;
+
+        remove_trailing_newlines(&trimmed_output);
+        remove_trailing_newlines(&trimmed_canon);
+
+        diff_detected = !strings_are_equal(trimmed_output, trimmed_canon);
+    }
 #endif
 
     if (!diff_detected)

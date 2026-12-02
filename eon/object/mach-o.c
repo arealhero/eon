@@ -1,6 +1,7 @@
 #include "mach-o.h"
 
 #include <eon_compilation_context.h>
+#include <eon_lexical_scopes.h>
 
 internal inline void
 copy_string_inplace(char* destination, const char* source)
@@ -23,8 +24,11 @@ build_macho64_object_file(Compilation_Context* context)
     MIR* mir = &context->mir;
 
     Buffer text_section_buffer = {0};
+    Buffer relocations_buffer  = {0};
     Buffer string_table_buffer = {0};
     Buffer symbol_table_buffer = {0};
+
+    u32 number_of_relocations = 0;
     Size number_of_symbols_in_symbol_table = 0;
 
     // NOTE(vlad): Mandatory empty string.
@@ -38,26 +42,68 @@ build_macho64_object_file(Compilation_Context* context)
         const String_View function_name = function->ast_function_definition->name.token.lexeme;
 
         ASSERT(function->offset_of_code_in_the_text_section == text_section_buffer.bytes_count);
-        ASSERT(function->relocations_count == 0);
 
-        // TODO(vlad): Introduce functions for safe truncation.
-        struct nlist_64 symbol = {0};
-        symbol.n_un.n_strx = (u32)(string_table_buffer.bytes_count);
-        symbol.n_type = N_SECT | N_EXT;
-        symbol.n_sect = 1;
-        symbol.n_desc = 0;
-        symbol.n_value = (u32)(text_section_buffer.bytes_count);
+        {
+            // TODO(vlad): Introduce functions for safe truncation.
+            struct nlist_64 symbol = {0};
+            symbol.n_un.n_strx = (u32)(string_table_buffer.bytes_count);
+            symbol.n_type = N_SECT | N_EXT;
+            symbol.n_sect = 1;
+            symbol.n_desc = 0;
+            symbol.n_value = (u32)(text_section_buffer.bytes_count);
 
-        append_bytes_to_buffer(context->scratch_arena, &symbol_table_buffer, as_bytes_view(symbol));
-        number_of_symbols_in_symbol_table += 1;
+            append_bytes_to_buffer(context->scratch_arena, &symbol_table_buffer, as_bytes_view(symbol));
+            number_of_symbols_in_symbol_table += 1;
 
-        // NOTE(vlad): Symbol names must start with an underscore.
-        append_byte_to_buffer(context->scratch_arena, &string_table_buffer, '_');
-        append_string_to_buffer(context->scratch_arena, &string_table_buffer, function_name);
+            // NOTE(vlad): Symbol names must start with an underscore.
+            append_byte_to_buffer(context->scratch_arena, &string_table_buffer, '_');
+            append_string_to_buffer(context->scratch_arena, &string_table_buffer, function_name);
+        }
 
         append_bytes_to_buffer(context->scratch_arena,
                                &text_section_buffer,
                                as_bytes_view(function->binary_code_buffer));
+
+        for (Index relocation_index = 0;
+             relocation_index < function->relocations_count;
+             ++relocation_index)
+        {
+            const MIR_Relocation* relocation = &function->relocations[relocation_index];
+
+            Symbol* foreign_symbol = get_symbol_by_id(context, relocation->foreign_function_symbol_id);
+
+            if (!foreign_symbol->symbol_was_emitted)
+            {
+                struct nlist_64 symbol = {0};
+                symbol.n_un.n_strx = (u32)(string_table_buffer.bytes_count);
+                symbol.n_type = N_UNDF | N_EXT;
+                symbol.n_sect = NO_SECT;
+                symbol.n_desc = 0;
+                symbol.n_value = 0;
+
+                foreign_symbol->symbol_table_index = number_of_symbols_in_symbol_table;
+                foreign_symbol->symbol_was_emitted = true;
+
+                append_bytes_to_buffer(context->scratch_arena, &symbol_table_buffer, as_bytes_view(symbol));
+                number_of_symbols_in_symbol_table += 1;
+
+                // NOTE(vlad): Symbol names must start with an underscore.
+                append_byte_to_buffer(context->scratch_arena, &string_table_buffer, '_');
+                append_string_to_buffer(context->scratch_arena, &string_table_buffer, foreign_symbol->name);
+            }
+
+            struct relocation_info relocation_info = {0};
+            relocation_info.r_address = (s32)(relocation->offset_of_displacement_in_the_text_section);
+            relocation_info.r_symbolnum = (u32)(foreign_symbol->symbol_table_index);
+            relocation_info.r_pcrel = 1;
+            relocation_info.r_length = 2; // NOTE(vlad): 4 bytes.
+            relocation_info.r_extern = 1;
+            relocation_info.r_type = X86_64_RELOC_BRANCH;
+
+            append_bytes_to_buffer(context->scratch_arena, &relocations_buffer, as_bytes_view(relocation_info));
+
+            number_of_relocations += 1;
+        }
     }
 
     const u64 total_headers_size = (size_of(struct mach_header_64)
@@ -66,7 +112,8 @@ build_macho64_object_file(Compilation_Context* context)
                                     + size_of(struct build_version_command)
                                     + size_of(struct symtab_command));
     const u64 text_section_offset = align_up(total_headers_size, 16);
-    const u64 symbol_table_offset = align_up(text_section_offset + (u64)(text_section_buffer.bytes_count), 8);
+    const u64 relocations_offset = text_section_offset + (u64)(text_section_buffer.bytes_count);
+    const u64 symbol_table_offset = align_up(relocations_offset + (u64)(relocations_buffer.bytes_count), 8);
     const u64 string_table_offset = symbol_table_offset + (u64)(symbol_table_buffer.bytes_count);
 
     struct mach_header_64 file_header = {0};
@@ -100,6 +147,12 @@ build_macho64_object_file(Compilation_Context* context)
     text_section_header.reloff = 0;
     text_section_header.nreloc = 0;
     text_section_header.flags = S_REGULAR | S_ATTR_PURE_INSTRUCTIONS | S_ATTR_SOME_INSTRUCTIONS;
+
+    if (number_of_relocations != 0)
+    {
+        text_section_header.reloff = (u32)(relocations_offset);
+        text_section_header.nreloc = number_of_relocations;
+    }
 
     const u32 min_os_version = build_macos_version(11, 0, 0);
 
@@ -148,12 +201,15 @@ build_macho64_object_file(Compilation_Context* context)
         }
     }
 
-    {
-        Bytes_View binary_code = {0};
-        binary_code.data = text_section_buffer.bytes;
-        binary_code.data_size_in_bytes = text_section_buffer.bytes_count;
+    append_bytes_to_buffer(context->object_file_buffer_arena,
+                            &context->object_file_buffer,
+                            as_bytes_view(text_section_buffer));
 
-        append_bytes_to_buffer(context->object_file_buffer_arena, &context->object_file_buffer, binary_code);
+    if (number_of_relocations != 0)
+    {
+        append_bytes_to_buffer(context->object_file_buffer_arena,
+                               &context->object_file_buffer,
+                               as_bytes_view(relocations_buffer));
     }
 
     {
@@ -166,20 +222,11 @@ build_macho64_object_file(Compilation_Context* context)
         }
     }
 
-    {
-        Bytes_View symbols = {0};
-        symbols.data = symbol_table_buffer.bytes;
-        symbols.data_size_in_bytes = symbol_table_buffer.bytes_count;
+    append_bytes_to_buffer(context->object_file_buffer_arena,
+                           &context->object_file_buffer,
+                           as_bytes_view(symbol_table_buffer));
 
-        append_bytes_to_buffer(context->object_file_buffer_arena, &context->object_file_buffer, symbols);
-    }
-
-    // NOTE(vlad): Emitting string table.
-    {
-        Bytes_View strings = {0};
-        strings.data = string_table_buffer.bytes;
-        strings.data_size_in_bytes = string_table_buffer.bytes_count;
-
-        append_bytes_to_buffer(context->object_file_buffer_arena, &context->object_file_buffer, strings);
-    }
+    append_bytes_to_buffer(context->object_file_buffer_arena,
+                           &context->object_file_buffer,
+                           as_bytes_view(string_table_buffer));
 }

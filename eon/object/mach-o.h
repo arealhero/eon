@@ -5,6 +5,8 @@
 
 #include <eon_forward_declarations.h>
 
+internal void build_macho64_object_file(struct Compilation_Context* context);
+
 // NOTE(vlad): Copied from the following system headers:
 //             - <mach-o/loader.h>
 //             - <mach-o/nlist.h>
@@ -799,5 +801,3 @@ STATIC_ASSERT(size_of(struct dysymtab_command)      == 80);
 STATIC_ASSERT(size_of(struct build_version_command) == 24);
 STATIC_ASSERT(size_of(struct nlist_64)              == 16);
 STATIC_ASSERT(size_of(struct relocation_info)       == 8);
-
-internal void build_macho64_object_file(struct Compilation_Context* context);

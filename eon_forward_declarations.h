@@ -65,7 +65,8 @@ typedef enum Target_Architecture Target_Architecture;
 
 enum Calling_Convention
 {
-    CALLING_CONVENTION_SYSV_X64 = 0,
+    CALLING_CONVENTION_UNKNOWN = 0,
+    CALLING_CONVENTION_SYSV_X64,
     CALLING_CONVENTION_MICROSOFT_X64,
 };
 typedef enum Calling_Convention Calling_Convention;

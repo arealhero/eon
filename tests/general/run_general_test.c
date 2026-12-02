@@ -22,7 +22,7 @@ eon_main(const String_View* arguments, const Size arguments_count)
 {
     Configuration configuration = {0};
 
-    Arena* test_arena = create_arena("test", MiB(1), MiB(1));
+    Arena* test_arena = create_arena("test", MiB(10), MiB(1));
 
     // NOTE(vlad): Parsing arguments.
     {
@@ -155,6 +155,7 @@ eon_main(const String_View* arguments, const Size arguments_count)
 
     // NOTE(vlad): Linking test program.
     {
+#if OS_WINDOWS
         // TODO(vlad): Remove hardcoded "linker" here.
         const String_View linker_executable = string_view("clang");
         const String_View linker_arguments[] = {
@@ -164,6 +165,18 @@ eon_main(const String_View* arguments, const Size arguments_count)
             string_view("-Wl,/ENTRY:main"),
             string_view("-Wl,/SUBSYSTEM:CONSOLE"),
         };
+#elif OS_MAC
+        const String_View linker_executable = string_view("clang");
+        const String_View linker_arguments[] = {
+            string_view("-arch"),
+            string_view("x86_64"),
+            object_filename,
+            string_view("-o"),
+            executable_filename,
+        };
+#else
+#    error This OS is not supported yet.
+#endif
 
         const Spawn_Process_Result linker_process_result = platform_spawn_subprocess_and_wait_until_done(test_arena,
                                                                                                          linker_executable,
@@ -226,7 +239,7 @@ eon_main(const String_View* arguments, const Size arguments_count)
                                                                      expected_exit_code_filename,
                                                                      exit_code,
                                                                      canonize_output);
-        test_failed = !success;
+        test_failed = test_failed || !success;
     }
 
     {
@@ -240,7 +253,7 @@ eon_main(const String_View* arguments, const Size arguments_count)
                                                                      expected_stdout_filename,
                                                                      test_process_result.stdout,
                                                                      canonize_output);
-        test_failed = !success;
+        test_failed = test_failed || !success;
     }
 
     {
@@ -254,12 +267,14 @@ eon_main(const String_View* arguments, const Size arguments_count)
                                                                      expected_stderr_filename,
                                                                      test_process_result.stderr,
                                                                      canonize_output);
-        test_failed = !success;
+        test_failed = test_failed || !success;
     }
 
 cleanup:
-    const Timestamp test_end_timestamp = platform_get_current_monotonic_timestamp();
-    println("Test took {} mcs to complete", test_end_timestamp - test_start_timestamp);
+    {
+        const Timestamp test_end_timestamp = platform_get_current_monotonic_timestamp();
+        println("Test took {} mcs to complete", test_end_timestamp - test_start_timestamp);
+    }
 
     return (test_failed ? EXIT_FAILURE : EXIT_SUCCESS);
 }

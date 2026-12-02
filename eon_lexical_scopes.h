@@ -51,7 +51,8 @@ struct Symbol
         {
             const Ast_String_Literal* library_name;
 
-            // TODO(vlad): Move these to the 'pe.c'.
+            Calling_Convention calling_convention;
+
             Bool symbol_was_emitted;
             Index symbol_table_index;
         };

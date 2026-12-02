@@ -186,3 +186,27 @@ run_pipeline_test tests/pipeline/regressions/if-statement-with-return
 run_pipeline_test tests/pipeline/regressions/nested-if-statement
 run_pipeline_test tests/pipeline/regressions/while-loop-with-break-and-continue
 run_pipeline_test tests/pipeline/regressions/while-loop-with-dead-code-before-it
+
+mkdir -p build/tests/general
+compile tests/general/run_general_test.c -o build/tests/general/run_general_test
+
+run_general_test()
+{
+    test_directory="$1"
+
+    mkdir -p "build/$test_directory"
+
+    test_name=$(basename "$test_directory")
+
+    echo
+    echo "Running general test '$test_name'"
+    "build/tests/general/run_general_test" --compiler build/eon "$test_directory"
+}
+
+echo
+echo " === Running general tests ==="
+
+run_general_test tests/general/fibonacci-with-recursion
+run_general_test tests/general/fibonacci-without-recursion
+run_general_test tests/general/foreign-functions-macos
+run_general_test tests/general/pointers-basic

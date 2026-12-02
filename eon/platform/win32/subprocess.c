@@ -192,7 +192,7 @@ platform_spawn_subprocess_and_wait_until_done(Arena* arena,
 
     Spawn_Process_Result result = {0};
     result.status = SPAWN_PROCESS_OK;
-    result.exit_code = exit_code;
+    result.exit_code = (s32)(exit_code);
     result.stdout = stdout;
     result.stderr = stderr;
 

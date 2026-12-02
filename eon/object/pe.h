@@ -7,51 +7,6 @@
 
 internal void build_pe64_object_file(struct Compilation_Context* context);
 
-//
-// For compilers that don't support nameless unions/structs
-//
-#ifndef DUMMYUNIONNAME
-#if defined(NONAMELESSUNION) || !defined(_MSC_EXTENSIONS)
-#define DUMMYUNIONNAME   u
-#define DUMMYUNIONNAME2  u2
-#define DUMMYUNIONNAME3  u3
-#define DUMMYUNIONNAME4  u4
-#define DUMMYUNIONNAME5  u5
-#define DUMMYUNIONNAME6  u6
-#define DUMMYUNIONNAME7  u7
-#define DUMMYUNIONNAME8  u8
-#define DUMMYUNIONNAME9  u9
-#else
-#define DUMMYUNIONNAME
-#define DUMMYUNIONNAME2
-#define DUMMYUNIONNAME3
-#define DUMMYUNIONNAME4
-#define DUMMYUNIONNAME5
-#define DUMMYUNIONNAME6
-#define DUMMYUNIONNAME7
-#define DUMMYUNIONNAME8
-#define DUMMYUNIONNAME9
-#endif
-#endif // DUMMYUNIONNAME
-
-#ifndef DUMMYSTRUCTNAME
-#if defined(NONAMELESSUNION) || !defined(_MSC_EXTENSIONS)
-#define DUMMYSTRUCTNAME  s
-#define DUMMYSTRUCTNAME2 s2
-#define DUMMYSTRUCTNAME3 s3
-#define DUMMYSTRUCTNAME4 s4
-#define DUMMYSTRUCTNAME5 s5
-#define DUMMYSTRUCTNAME6 s6
-#else
-#define DUMMYSTRUCTNAME
-#define DUMMYSTRUCTNAME2
-#define DUMMYSTRUCTNAME3
-#define DUMMYSTRUCTNAME4
-#define DUMMYSTRUCTNAME5
-#define DUMMYSTRUCTNAME6
-#endif
-#endif // DUMMYSTRUCTNAME
-
 #define IMAGE_DOS_SIGNATURE    (WORD)(0x5A4D) // MZ
 #define IMAGE_OS2_SIGNATURE    (WORD)(0x454E) // NE
 #define IMAGE_OS2_SIGNATURE_LE (WORD)(0x454C) // LE
@@ -447,7 +402,7 @@ struct IMAGE_RELOCATION
     {
         DWORD VirtualAddress;
         DWORD RelocCount; // Set to the real count when IMAGE_SCN_LNK_NRELOC_OVFL is set
-    } DUMMYUNIONNAME;
+    };
 
     DWORD SymbolTableIndex;
     WORD  Type;

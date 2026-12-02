@@ -15,7 +15,7 @@ struct Spawn_Process_Result
 {
     Spawn_Process_Status status;
 
-    u32 exit_code;
+    s32 exit_code;
 
     String_View stdout;
     String_View stderr;
@@ -30,7 +30,7 @@ internal Spawn_Process_Result platform_spawn_subprocess_and_wait_until_done(Aren
 #if OS_LINUX
 #    error This OS is not supported yet.
 #elif OS_MAC
-#    error This OS is not supported yet.
+#    include "macos/subprocess.c"
 #elif OS_WINDOWS
 #    include "win32/subprocess.c"
 #else

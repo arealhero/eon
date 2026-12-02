@@ -96,7 +96,7 @@ call :compile tests\general\run_general_test.c build\tests\general\run_general_t
 
 call :run_general_test tests\general\fibonacci-with-recursion || exit /B 1
 call :run_general_test tests\general\fibonacci-without-recursion || exit /B 1
-call :run_general_test tests\general\foreign-functions || exit /B 1
+call :run_general_test tests\general\foreign-functions-win32 || exit /B 1
 call :run_general_test tests\general\pointers-basic || exit /B 1
 
 exit /B %ERRORLEVEL%

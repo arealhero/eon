@@ -1,7 +1,8 @@
 #include "eon_machine_ir.h"
 
-#include "eon_compilation_context.h"
 #include "eon_cfg.h"
+#include "eon_compilation_context.h"
+#include "eon_lexical_scopes.h"
 
 internal Bool
 instruction_is_a_block_terminator(const MIR_Instruction* instruction)
@@ -1138,6 +1139,11 @@ get_calling_convention_info(const Calling_Convention calling_convention)
 
     switch (calling_convention)
     {
+        case CALLING_CONVENTION_UNKNOWN:
+        {
+            UNREACHABLE();
+        } break;
+
         case CALLING_CONVENTION_SYSV_X64:
         {
             local_persist Index argument_registers[] = {
@@ -1540,7 +1546,7 @@ add_isa_constraints_to_mir_instruction(Compilation_Context* context,
             ASSERT(parameter_index_operand->kind == MIR_OPERAND_IMMEDIATE_VALUE);
 
             const u64 parameter_index = parameter_index_operand->immediate_value;
-            if (parameter_index > (USize)calling_convention_info.argument_registers_count)
+            if (parameter_index >= (USize)calling_convention_info.argument_registers_count)
             {
                 FAIL("[MIR] Stack arguments are not supported yet");
             }
@@ -3247,8 +3253,6 @@ allocate_registers(Compilation_Context* context)
             }
         }
 
-        ASSERT(function->calling_convention == CALLING_CONVENTION_MICROSOFT_X64);
-
         // NOTE(vlad): Allocating shadow space and aligning the stack according to the calling convention.
         // FIXME(vlad): This has nothing to do with the register allocation so we need to move it somewhere else.
         //              This is also true for the prologue and epilogue emission.
@@ -3268,6 +3272,30 @@ allocate_registers(Compilation_Context* context)
                         continue;
                     }
 
+                    Calling_Convention called_function_calling_convention = CALLING_CONVENTION_UNKNOWN;
+
+                    {
+                        if (instruction->is_a_foreign_function)
+                        {
+                            const Symbol_Id symbol_id = instruction->foreign_function_symbol_id;
+                            const Symbol* symbol = get_symbol_by_id(context, symbol_id);
+
+                            called_function_calling_convention = symbol->calling_convention;
+                        }
+                        else
+                        {
+                            const Tac_Function_Label_Id label_id = instruction->function_label_id;
+                            const Tac_Function* called_function = get_tac_function_by_label(&context->tac, label_id);
+
+                            const Symbol_Id symbol_id = called_function->ast_function_definition->name.symbol_id;
+                            const Symbol* symbol = get_symbol_by_id(context, symbol_id);
+
+                            called_function_calling_convention = symbol->calling_convention;
+                        }
+                    }
+
+                    ASSERT(called_function_calling_convention != CALLING_CONVENTION_UNKNOWN);
+
                     MIR_Instruction* instruction_to_restore_after = instruction;
                     if (instruction->has_return_value)
                     {
@@ -3276,36 +3304,41 @@ allocate_registers(Compilation_Context* context)
                     }
 
                     const u64 stack_size_before_this_call = used_stack_size_in_bytes;
+                    const u64 shadow_space_size_in_bytes = (called_function_calling_convention == CALLING_CONVENTION_MICROSOFT_X64
+                                                            ? 32
+                                                            : 0);
 
-                    // NOTE(vlad): Allocating shadow space (32 bytes) and aligning the stack to 16 bytes.
-                    //             Also we need to take into account the 8 byte that will be allocated for the return
-                    //             address.
+                    // NOTE(vlad): Allocating shadow space and aligning the stack to 16 bytes. We also need to take into
+                    //             account the 8 byte that will be allocated for the return address.
                     const u64 stack_misalignment = (8 + stack_size_before_this_call) % 16;
-                    const u64 stack_space_to_allocate = 32 + ((16 - stack_misalignment) % 16);
+                    const u64 stack_space_to_allocate = shadow_space_size_in_bytes + ((16 - stack_misalignment) % 16);
 
                     // NOTE(vlad): Sanity checks.
-                    ASSERT(stack_space_to_allocate >= 32);
+                    ASSERT(stack_space_to_allocate >= shadow_space_size_in_bytes);
                     ASSERT((8 + stack_size_before_this_call + stack_space_to_allocate) % 16 == 0);
 
+                    if (stack_space_to_allocate > 0)
                     {
-                        MIR_Instruction* grow_instruction = prepend_instruction(context, block, instruction);
-                        grow_instruction->opcode = MIR_GROW_STACK;
+                        {
+                            MIR_Instruction* grow_instruction = prepend_instruction(context, block, instruction);
+                            grow_instruction->opcode = MIR_GROW_STACK;
 
-                        MIR_Operand* amount_operand = add_new_use_operand(grow_instruction);
-                        amount_operand->kind = MIR_OPERAND_IMMEDIATE_VALUE;
-                        amount_operand->immediate_value = stack_space_to_allocate;
-                    }
+                            MIR_Operand* amount_operand = add_new_use_operand(grow_instruction);
+                            amount_operand->kind = MIR_OPERAND_IMMEDIATE_VALUE;
+                            amount_operand->immediate_value = stack_space_to_allocate;
+                        }
 
-                    // NOTE(vlad): Restoring the stack pointer.
-                    {
-                        MIR_Instruction* shrink_instruction = append_instruction(context,
-                                                                                 block,
-                                                                                 instruction_to_restore_after);
-                        shrink_instruction->opcode = MIR_SHRINK_STACK;
+                        // NOTE(vlad): Restoring the stack pointer.
+                        {
+                            MIR_Instruction* shrink_instruction = append_instruction(context,
+                                                                                     block,
+                                                                                     instruction_to_restore_after);
+                            shrink_instruction->opcode = MIR_SHRINK_STACK;
 
-                        MIR_Operand* amount_operand = add_new_use_operand(shrink_instruction);
-                        amount_operand->kind = MIR_OPERAND_IMMEDIATE_VALUE;
-                        amount_operand->immediate_value = stack_space_to_allocate;
+                            MIR_Operand* amount_operand = add_new_use_operand(shrink_instruction);
+                            amount_operand->kind = MIR_OPERAND_IMMEDIATE_VALUE;
+                            amount_operand->immediate_value = stack_space_to_allocate;
+                        }
                     }
                 }
             }

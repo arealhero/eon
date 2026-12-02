@@ -1,0 +1,7 @@
+// FIXME(vlad): The library name is ignored right now. Fix this.
+exit: (exit_code: s32) -> void = #foreign "libSystem.dylib";
+
+main: () -> void =
+{
+    exit(42);
+}

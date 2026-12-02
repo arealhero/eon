@@ -154,6 +154,7 @@ platform_open_binary_file_for_writing(Arena* scratch_arena,
     const int fd = open(zero_terminated_filename,
                         O_WRONLY | O_CREAT,
                         S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH);
+
     if (fd == -1)
     {
         FAIL("Failed to open file");
