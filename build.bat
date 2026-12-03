@@ -3,7 +3,7 @@ setlocal
 
 set ERROR_ON=1
 
-set ENABLE_ASAN=0
+set ENABLE_ASAN=1
 set USE_CLANG=1
 
 REM FIXME: Remove no-c23-extensions suppression. AFAIK we only need to remove __VA_OPT__ in 'macros.h'.
@@ -98,6 +98,8 @@ call :run_general_test tests\general\fibonacci-with-recursion || exit /B 1
 call :run_general_test tests\general\fibonacci-without-recursion || exit /B 1
 call :run_general_test tests\general\foreign-functions-win32 || exit /B 1
 call :run_general_test tests\general\pointers-basic || exit /B 1
+call :run_general_test tests\general\factorial-with-recursion || exit /B 1
+call :run_general_test tests\general\factorial-without-recursion || exit /B 1
 
 exit /B %ERRORLEVEL%
 
