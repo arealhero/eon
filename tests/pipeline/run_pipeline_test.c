@@ -77,7 +77,7 @@ eon_main(const String_View* arguments, const Size arguments_count)
     }
 
     Arena* source_code_arena = create_arena("source-code", MiB(10), MiB(1));
-    Arena* ir_string_arena = create_arena("ir-string", MiB(80), MiB(1));
+    Arena* ir_string_arena = create_arena("ir-string", MiB(200), MiB(1));
 
     Arena_Provider arena_provider = {0};
     Compilation_Context context = {0};

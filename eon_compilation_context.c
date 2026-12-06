@@ -11,12 +11,12 @@ create_compilation_context(Compilation_Context* context,
 {
     context->arena_provider = arena_provider;
 
-    context->scratch_arena = acquire_arena_from_provider(arena_provider, string_view("scratch"), MiB(100), MiB(1));
+    context->scratch_arena = acquire_arena_from_provider(arena_provider, string_view("scratch"), MiB(300), MiB(1));
     context->keywords_arena = acquire_arena_from_provider(arena_provider, string_view("keywords"), MiB(10), MiB(1));
 
     context->diagnostic_message_texts_arena = acquire_arena_from_provider(arena_provider, string_view("diagnostic-message-texts"), MiB(10), MiB(1));
     context->diagnostic_messages_arena = acquire_arena_from_provider(arena_provider, string_view("diagnostic-messages"), MiB(10), MiB(1));
-    context->ast_arena = acquire_arena_from_provider(arena_provider, string_view("ast"), MiB(10), MiB(1));
+    context->ast_arena = acquire_arena_from_provider(arena_provider, string_view("ast"), MiB(50), MiB(1));
     context->lexical_scopes_arena = acquire_arena_from_provider(arena_provider, string_view("lexical-scopes"), MiB(10), MiB(1));
     context->symbols_arena = acquire_arena_from_provider(arena_provider, string_view("symbols"), MiB(10), MiB(1));
     context->types_arena = acquire_arena_from_provider(arena_provider, string_view("types"), MiB(10), MiB(1));
