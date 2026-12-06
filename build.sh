@@ -181,6 +181,11 @@ run_pipeline_test tests/pipeline/general-cases
 run_pipeline_test tests/pipeline/constant-folding
 run_pipeline_test tests/pipeline/loops
 run_pipeline_test tests/pipeline/parallel-copy
+run_pipeline_test tests/pipeline/fibonacci-with-recursion
+run_pipeline_test tests/pipeline/foreign-functions
+run_pipeline_test tests/pipeline/casts
+run_pipeline_test tests/pipeline/cast-constant-folding
+run_pipeline_test tests/pipeline/pointers-basic
 
 run_pipeline_test tests/pipeline/regressions/if-statement-with-return
 run_pipeline_test tests/pipeline/regressions/nested-if-statement
@@ -212,3 +217,13 @@ run_general_test tests/general/foreign-functions-macos
 run_general_test tests/general/pointers-basic
 run_general_test tests/general/factorial-with-recursion
 run_general_test tests/general/factorial-without-recursion
+
+run_general_test tests/general/casts/integer-16-bit-casts
+run_general_test tests/general/casts/integer-32-bit-boundary
+run_general_test tests/general/casts/integer-8-bit-zero-extension
+run_general_test tests/general/casts/integer-negative-number-truncation
+run_general_test tests/general/casts/integer-sign-extension
+run_general_test tests/general/casts/integer-sign-extension-chain
+run_general_test tests/general/casts/integer-truncate
+run_general_test tests/general/casts/integer-unsigned-comparisons
+run_general_test tests/general/casts/sum-with-u8-counter

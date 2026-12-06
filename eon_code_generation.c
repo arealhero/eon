@@ -16,6 +16,12 @@ typedef struct x86_64_REX x86_64_REX;
 STATIC_ASSERT(size_of(x86_64_REX) == 1);
 #endif
 
+internal inline Bool
+x86_64_rex_byte_is_not_zero(const x86_64_REX rex)
+{
+    return ((*(Byte*)(&rex)) != 0);
+}
+
 enum x86_Condition_Code
 {
     X86_CC_OVERFLOW                  = 0,
@@ -430,13 +436,7 @@ x86_64_emit_compare(Arena* binary_code_arena,
     const Byte destination_register_number = get_x86_64_register_number(destination_register);
 
     const MIR_Operand* first_argument_operand = &instruction->uses[0];
-    const MIR_Operand* second_argument_operand = &instruction->uses[1];
-
     ASSERT(first_argument_operand->kind == MIR_OPERAND_VIRTUAL_REGISTER);
-    if (second_argument_operand->kind != MIR_OPERAND_IMMEDIATE_VALUE)
-    {
-        FAIL("[MIR] Register-register comparisons are not supported yet.");
-    }
 
     const Virtual_Register* first_argument_virtual_register
         = &function->virtual_registers[first_argument_operand->virtual_register_index];
@@ -447,12 +447,49 @@ x86_64_emit_compare(Arena* binary_code_arena,
 
     const Byte first_argument_register_number = get_x86_64_register_number(first_argument_register);
 
-    const u64 value_to_compare_with = second_argument_operand->immediate_value;
+    const MIR_Operand* second_argument_operand = &instruction->uses[1];
 
-    if (destination_register == first_argument_register)
+    // NOTE(vlad): Emitting the 'cmp' instruction.
+    switch (second_argument_operand->kind)
     {
-        // NOTE(vlad): Emitting cmp instruction.
+        case MIR_OPERAND_VIRTUAL_REGISTER:
         {
+            const Virtual_Register* second_argument_virtual_register
+                = &function->virtual_registers[second_argument_operand->virtual_register_index];
+
+            const Index second_argument_register = second_argument_virtual_register->assigned_physical_register;
+            ASSERT(second_argument_register != NO_REGISTER);
+            ASSERT(second_argument_register != SPILLED_TO_STACK);
+
+            const Byte second_argument_register_number = get_x86_64_register_number(second_argument_register);
+
+            x86_64_REX rex = {0};
+            rex.w = true;
+
+            if (first_argument_register >= X86_64_R8)
+            {
+                rex.r = true;
+            }
+
+            if (second_argument_register >= X86_64_R8)
+            {
+                rex.b = true;
+            }
+
+            emit_x86_64_rex_byte(binary_code_arena, binary_code_buffer, rex);
+            emit_byte(binary_code_arena, binary_code_buffer, 0x3B); // NOTE(vlad): cmp r64, r/m64.
+
+            Byte modrm = 0xC0;
+            modrm |= (first_argument_register_number & 0x07) << 3;
+            modrm |= (second_argument_register_number & 0x07);
+
+            emit_byte(binary_code_arena, binary_code_buffer, modrm);
+        } break;
+
+        case MIR_OPERAND_IMMEDIATE_VALUE:
+        {
+            const u64 value_to_compare_with = second_argument_operand->immediate_value;
+
             x86_64_REX rex = {0};
             rex.w = true;
 
@@ -469,144 +506,37 @@ x86_64_emit_compare(Arena* binary_code_arena,
                 Byte modrm = 0xC0;
                 modrm |= 7 << 3; // NOTE(vlad): Opcode extension /7 => CMP.
                 modrm |= (first_argument_register_number & 0x07);
+
                 emit_byte(binary_code_arena, binary_code_buffer, modrm);
                 emit_byte(binary_code_arena, binary_code_buffer, (Byte)(value_to_compare_with));
             }
-            else if (x86_fits_imm32(value_to_compare_with))
+            else
             {
+                ASSERT(x86_fits_imm32(value_to_compare_with));
+
                 emit_x86_64_rex_byte(binary_code_arena, binary_code_buffer, rex);
                 emit_byte(binary_code_arena, binary_code_buffer, 0x81);
 
                 Byte modrm = 0xC0;
                 modrm |= 7 << 3; // NOTE(vlad): Opcode extension /7 => CMP.
                 modrm |= (first_argument_register_number & 0x07);
+
                 emit_byte(binary_code_arena, binary_code_buffer, modrm);
                 emit_imm32(binary_code_arena, binary_code_buffer, (u32)(value_to_compare_with));
             }
-            else
-            {
-                FAIL("[MIR] Comparisons with 64-bit values are not supported yet.");
-            }
-        }
+        } break;
 
-        // NOTE(vlad): Emitting setcc instruction.
+        case MIR_OPERAND_NONE:
+        case MIR_OPERAND_PHYSICAL_REGISTER:
+        case MIR_OPERAND_BLOCK:
+        case MIR_OPERAND_STACK_SLOT:
+        case MIR_OPERAND_POINTER:
         {
-            // FIXME(vlad): Replace this '4' with an RSP number.
-            if (destination_register_number >= 4)
-            {
-                x86_64_REX rex = {0};
-                rex.b = true;
-
-                emit_x86_64_rex_byte(binary_code_arena, binary_code_buffer, rex);
-            }
-
-            emit_byte(binary_code_arena, binary_code_buffer, 0x0F);
-
-            const x86_Condition_Code condition_code = COMPARISON_KIND_TO_X86_CC[instruction->comparison_kind];
-            const Byte comparison_code_byte = (0x90 + (Byte)condition_code);
-            emit_byte(binary_code_arena, binary_code_buffer, comparison_code_byte);
-
-            Byte modrm = 0xC0;
-            modrm |= (destination_register_number & 0x07);
-            emit_byte(binary_code_arena, binary_code_buffer, modrm);
-        }
-
-        // NOTE(vlad): Emitting movzx instruction.
-        {
-            const Bool must_emit_the_rex_byte = ((first_argument_register >= X86_64_R8)
-                                                 // FIXME(vlad): Replace this '4' with an RSP number.
-                                                 || (destination_register_number >= 4));
-
-            if (must_emit_the_rex_byte)
-            {
-                x86_64_REX rex = {0};
-                if (first_argument_register >= X86_64_R8)
-                {
-                    rex.r = true;
-                }
-
-                // FIXME(vlad): Replace this '4' with an RSP number.
-                if (destination_register_number >= 4)
-                {
-                    rex.b = true;
-                }
-
-                ASSERT(rex.r != false || rex.b != false);
-
-                emit_x86_64_rex_byte(binary_code_arena, binary_code_buffer, rex);
-            }
-
-            emit_byte(binary_code_arena, binary_code_buffer, 0x0F);
-            emit_byte(binary_code_arena, binary_code_buffer, 0xB6);
-
-            Byte modrm = 0xC0;
-            modrm |= (destination_register_number & 0x07) << 3;
-            modrm |= (first_argument_register_number & 0x07);
-            emit_byte(binary_code_arena, binary_code_buffer, modrm);
-        }
-
-        return;
+            UNREACHABLE();
+        } break;
     }
 
-    // NOTE(vlad): Clearing the destination register.
-    {
-        x86_64_REX rex = {0};
-        rex.w = true;
-
-        if (destination_register >= X86_64_R8)
-        {
-            rex.b = true;
-        }
-
-        emit_x86_64_rex_byte(binary_code_arena, binary_code_buffer, rex);
-
-        emit_byte(binary_code_arena, binary_code_buffer, 0x31); // NOTE(vlad): XOR r/m64, r64.
-
-        Byte modrm = 0xC0;
-        modrm |= (destination_register_number & 0x07) << 3;
-        modrm |= (destination_register_number & 0x07);
-        emit_byte(binary_code_arena, binary_code_buffer, modrm);
-    }
-
-    // NOTE(vlad): Emitting the cmp instruction.
-    {
-        x86_64_REX rex = {0};
-        rex.w = true;
-
-        if (first_argument_register >= X86_64_R8)
-        {
-            rex.b = true;
-        }
-
-        if (x86_fits_imm8(value_to_compare_with))
-        {
-            emit_x86_64_rex_byte(binary_code_arena, binary_code_buffer, rex);
-            emit_byte(binary_code_arena, binary_code_buffer, 0x83);
-
-            Byte modrm = 0xC0;
-            modrm |= 7 << 3; // NOTE(vlad): Opcode extension /7 => CMP.
-            modrm |= (first_argument_register_number & 0x07);
-            emit_byte(binary_code_arena, binary_code_buffer, modrm);
-            emit_byte(binary_code_arena, binary_code_buffer, (Byte)(value_to_compare_with));
-        }
-        else if (x86_fits_imm32(value_to_compare_with))
-        {
-            emit_x86_64_rex_byte(binary_code_arena, binary_code_buffer, rex);
-            emit_byte(binary_code_arena, binary_code_buffer, 0x81);
-
-            Byte modrm = 0xC0;
-            modrm |= 7 << 3; // NOTE(vlad): Opcode extension /7 => CMP.
-            modrm |= (first_argument_register_number & 0x07);
-            emit_byte(binary_code_arena, binary_code_buffer, modrm);
-            emit_imm32(binary_code_arena, binary_code_buffer, (u32)(value_to_compare_with));
-        }
-        else
-        {
-            FAIL("[MIR] Comparisons with 64-bit values are not supported yet.");
-        }
-    }
-
-    // NOTE(vlad): Emitting the setCC instruction.
+    // NOTE(vlad): Emitting the 'setcc' instruction.
     {
         // FIXME(vlad): Replace this '4' with an RSP number.
         if (destination_register_number >= 4)
@@ -625,6 +555,206 @@ x86_64_emit_compare(Arena* binary_code_arena,
 
         Byte modrm = 0xC0;
         modrm |= (destination_register_number & 0x07);
+
+        emit_byte(binary_code_arena, binary_code_buffer, modrm);
+    }
+
+    // NOTE(vlad): Emitting the 'movzx' instruction to normalize the result to 0/1.
+    {
+        // FIXME(vlad): Replace this '4' with an RSP number.
+        if (destination_register_number >= 4)
+        {
+            x86_64_REX rex = {0};
+            rex.r = true;
+            rex.b = true;
+
+            emit_x86_64_rex_byte(binary_code_arena, binary_code_buffer, rex);
+        }
+
+        emit_byte(binary_code_arena, binary_code_buffer, 0x0F);
+        emit_byte(binary_code_arena, binary_code_buffer, 0xB6);
+
+        Byte modrm = 0xC0;
+        modrm |= (destination_register_number & 0x07) << 3;
+        modrm |= (destination_register_number & 0x07);
+
+        emit_byte(binary_code_arena, binary_code_buffer, modrm);
+    }
+}
+
+internal void
+x86_64_emit_cast(Arena* binary_code_arena,
+                 Buffer* binary_code_buffer,
+                 const MIR_Function* function,
+                 const MIR_Instruction* instruction)
+{
+    ASSERT(instruction->definitions_count == 1);
+    ASSERT(instruction->uses_count == 1);
+
+    ASSERT(instruction->cast_kind != CAST_TRIVIAL);
+    ASSERT(instruction->from_width_in_bits != 0);
+    ASSERT(instruction->to_width_in_bits != 0);
+    ASSERT(instruction->from_width_in_bits != instruction->to_width_in_bits);
+
+    const MIR_Operand* destination_operand = &instruction->definitions[0];
+    ASSERT(destination_operand->kind == MIR_OPERAND_VIRTUAL_REGISTER);
+
+    const Virtual_Register* destination_virtual_register
+        = &function->virtual_registers[destination_operand->virtual_register_index];
+
+    const Index destination_register = destination_virtual_register->assigned_physical_register;
+    ASSERT(destination_register != NO_REGISTER);
+    ASSERT(destination_register != SPILLED_TO_STACK);
+
+    const Byte destination_register_number = get_x86_64_register_number(destination_register);
+
+    // TODO(vlad): Remove code duplication: see SSA constant folding for TAC_CAST instructions.
+    Bool result_is_signed = false;
+    switch (instruction->cast_kind)
+    {
+        case CAST_TRIVIAL:
+        {
+            UNREACHABLE();
+        }
+
+        case CAST_TRUNCATE:
+        {
+            ASSERT(instruction->from_width_in_bits > instruction->to_width_in_bits);
+            result_is_signed = instruction->to_type_is_signed;
+        } break;
+
+        case CAST_ZERO_EXTEND:
+        {
+            ASSERT(instruction->from_width_in_bits < instruction->to_width_in_bits);
+            result_is_signed = false;
+        } break;
+
+        case CAST_SIGN_EXTEND:
+        {
+            ASSERT(instruction->from_width_in_bits < instruction->to_width_in_bits);
+            result_is_signed = true;
+        } break;
+    }
+
+    // NOTE(vlad): For truncate: destination width, for extend: source width.
+    const Size extension_width = MIN(instruction->from_width_in_bits, instruction->to_width_in_bits);
+
+    // NOTE(vlad): Casts with extension width = 64 are trivial.
+    ASSERT(extension_width == 8
+           || extension_width == 16
+           || extension_width == 32);
+
+    const MIR_Operand* source_operand = &instruction->uses[0];
+    ASSERT(source_operand->kind == MIR_OPERAND_VIRTUAL_REGISTER);
+
+    const Virtual_Register* source_virtual_register = &function->virtual_registers[source_operand->virtual_register_index];
+
+    const Index source_register = source_virtual_register->assigned_physical_register;
+    ASSERT(source_register != NO_REGISTER);
+    ASSERT(source_register != SPILLED_TO_STACK);
+
+    const Byte source_register_number = get_x86_64_register_number(source_register);
+
+    if (!result_is_signed && extension_width == 32)
+    {
+        // NOTE(vlad): Emitting 'mov r/m32, r32'. This move clears the upper half of the register, which is exactly
+        //             what we need to do to normalize the resulting value.
+
+        x86_64_REX rex = {0};
+
+        if (source_register >= X86_64_R8)
+        {
+            rex.r = true;
+        }
+
+        if (destination_register >= X86_64_R8)
+        {
+            rex.b = true;
+        }
+
+        if (x86_64_rex_byte_is_not_zero(rex))
+        {
+            emit_x86_64_rex_byte(binary_code_arena, binary_code_buffer, rex);
+        }
+
+        emit_byte(binary_code_arena, binary_code_buffer, 0x89);
+
+        Byte modrm = 0xC0;
+        modrm |= (source_register_number & 0x07) << 3;
+        modrm |= (destination_register_number & 0x07);
+
+        emit_byte(binary_code_arena, binary_code_buffer, modrm);
+    }
+    else
+    {
+        // NOTE(vlad): Emitting 'movsx/movzx/movsxd'.
+
+        x86_64_REX rex = {0};
+
+        // NOTE(vlad): We need to extend the signed result into the full 64-bit register to keep the value normalized.
+        //             If the result is unsigned then writing into the 32-bit register is enough as it zeroes the upper
+        //             half.
+        if (result_is_signed)
+        {
+            rex.w = true;
+        }
+
+        if (source_register >= X86_64_R8)
+        {
+            rex.r = true;
+        }
+
+        if (destination_register >= X86_64_R8)
+        {
+            rex.b = true;
+        }
+
+        // NOTE(vlad): Byte-sized source operands in registers 4-7 (SPL, BPL, SIL, SDL) are only encodable with a REX
+        //             byte; without it those register numbers would address the legacy high-byte registers AH, CH, DH, BH.
+        const Bool must_emit_the_rex_byte = (x86_64_rex_byte_is_not_zero(rex)
+                                             || (extension_width == 8 && source_register_number >= 4));
+
+        if (must_emit_the_rex_byte)
+        {
+            emit_x86_64_rex_byte(binary_code_arena, binary_code_buffer, rex);
+        }
+
+        if (result_is_signed && extension_width == 32)
+        {
+            // NOTE(vlad): Emitting 'movsxd'.
+            emit_byte(binary_code_arena, binary_code_buffer, 0x63);
+        }
+        else
+        {
+            emit_byte(binary_code_arena, binary_code_buffer, 0x0F);
+
+            Byte opcode = 0;
+            switch (extension_width)
+            {
+                case 8:
+                {
+                    opcode = (result_is_signed ? 0xBE : 0xB6);
+                } break;
+
+                case 16:
+                {
+                    opcode = (result_is_signed ? 0xBF : 0xB7);
+                } break;
+
+                default:
+                {
+                    UNREACHABLE();
+                } break;
+            }
+
+            ASSERT(opcode != 0);
+            emit_byte(binary_code_arena, binary_code_buffer, opcode);
+        }
+
+        Byte modrm = 0xC0;
+        modrm |= (destination_register_number & 0x07) << 3;
+        modrm |= (source_register_number & 0x07);
+
         emit_byte(binary_code_arena, binary_code_buffer, modrm);
     }
 }
@@ -734,8 +864,7 @@ x86_64_emit_load(Arena* binary_code_arena,
             rex.b = true;
         }
 
-        const Bool rex_is_needed = (*(Byte*)(&rex)) != 0;
-        if (rex_is_needed)
+        if (x86_64_rex_byte_is_not_zero(rex))
         {
             emit_x86_64_rex_byte(binary_code_arena, binary_code_buffer, rex);
         }
@@ -885,8 +1014,7 @@ x86_64_emit_store(Arena* binary_code_arena,
                     rex.r = true;
                 }
 
-                const Bool rex_is_needed = (*(Byte*)(&rex)) != 0;
-                if (rex_is_needed)
+                if (x86_64_rex_byte_is_not_zero(rex))
                 {
                     emit_x86_64_rex_byte(binary_code_arena, binary_code_buffer, rex);
                 }
@@ -929,8 +1057,7 @@ x86_64_emit_store(Arena* binary_code_arena,
                     rex.b = true;
                 }
 
-                const Bool rex_is_needed = (*(Byte*)(&rex)) != 0;
-                if (rex_is_needed)
+                if (x86_64_rex_byte_is_not_zero(rex))
                 {
                     emit_x86_64_rex_byte(binary_code_arena, binary_code_buffer, rex);
                 }
@@ -1434,7 +1561,7 @@ emit_binary_code(Compilation_Context* context)
 
                             case MIR_CAST:
                             {
-                                FAIL("[MIR] CAST instruction is not supported yet.");
+                                x86_64_emit_cast(scratch_arena, &scratch_buffer, function, instruction);
                             } break;
 
                             case MIR_LOAD:
@@ -1582,7 +1709,10 @@ emit_binary_code(Compilation_Context* context)
 
                     case MIR_CAST:
                     {
-                        FAIL("[MIR] CAST instruction is not supported yet.");
+                        x86_64_emit_cast(context->binary_code_arena,
+                                         &function->binary_code_buffer,
+                                         function,
+                                         instruction);
                     } break;
 
                     case MIR_LOAD:

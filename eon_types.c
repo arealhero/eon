@@ -35,8 +35,15 @@ typedef enum Cast_Legality Cast_Legality;
 
 // NOTE(vlad):                           FROM             TO
 global_variable const Cast_Legality CAST_RULES[TYPE_KIND_COUNT][TYPE_KIND_COUNT] = {
+    // TODO(vlad): Make BOOLEAN <-> INTEGER casts legal.
     [TYPE_INTEGER] = {
         [TYPE_INTEGER] = CAST_LEGAL,
+        // [TYPE_BOOLEAN] = CAST_LEGAL,
+    },
+
+    [TYPE_BOOLEAN] = {
+        // [TYPE_INTEGER] = CAST_LEGAL,
+        [TYPE_BOOLEAN] = CAST_LEGAL,
     },
 
     // TODO(vlad): Make this legal when we will support floating-point numbers.

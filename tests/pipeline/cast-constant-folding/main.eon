@@ -1,0 +1,22 @@
+literal_cast_chain: () -> s32 =
+{
+    // NOTE(vlad): 255 -> 255 (s16) -> -1 (s8) -> -1 (s32).
+    return ((255 as s16) as s8) as s32;
+}
+
+folded_arithmetic_then_cast: () -> s32 =
+{
+    // NOTE(vlad): 256 -> 0 (u8) -> 0 (s32).
+    return ((10 + 246) as u8) as s32;
+}
+
+integer_truncation_test: () -> s32 =
+{
+    a: s64 = 258;
+    b := a as u8; // 2.
+
+    c: s32 = 65543; // 0x0001_0007.
+    d := c as u8; // 7.
+
+    return (b + d) as s32;
+}

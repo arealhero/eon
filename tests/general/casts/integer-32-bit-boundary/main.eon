@@ -1,0 +1,27 @@
+main: () -> s32 =
+{
+    value: s64 = 4294967295; // 0xFFFF_FFFF.
+
+    signed32 := value as s32; // -1.
+    unsigned32 := value as u32; // 4294967295.
+
+    s64_from_signed32 := signed32 as s64; // -1.
+    s64_from_unsigned32 := unsigned32 as s64; // 4294967295.
+
+    if s64_from_signed32 >= 0
+    {
+        return 1;
+    }
+
+    if s64_from_unsigned32 != value
+    {
+        return 2;
+    }
+
+    if s64_from_unsigned32 <= s64_from_signed32
+    {
+        return 3;
+    }
+
+    return 0;
+}

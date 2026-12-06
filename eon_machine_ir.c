@@ -673,6 +673,7 @@ lower_ssa_block_to_mir(Compilation_Context* context,
 
                     ASSERT(type->kind == TYPE_INTEGER);
                     instruction->to_width_in_bits = type->integer_info.width_in_bits;
+                    instruction->to_type_is_signed = type->integer_info.is_signed;
                 }
 
                 MIR_Operand* argument = add_new_use_operand(instruction);
@@ -1480,7 +1481,7 @@ add_isa_constraints_to_mir_instruction(Compilation_Context* context,
                 const Index rax_register_index = create_virtual_register(function);
 
                 Virtual_Register* rax_register = &function->virtual_registers[rax_register_index];
-                rax_register->kind = REGISTER_GPR64;
+                rax_register->kind = REGISTER_GPR;
                 rax_register->fixed_physical_register = X86_64_RAX;
 
                 rax_operand.kind = MIR_OPERAND_VIRTUAL_REGISTER;
@@ -1491,7 +1492,7 @@ add_isa_constraints_to_mir_instruction(Compilation_Context* context,
                 const Index rdx_register_index = create_virtual_register(function);
 
                 Virtual_Register* rdx_register = &function->virtual_registers[rdx_register_index];
-                rdx_register->kind = REGISTER_GPR64;
+                rdx_register->kind = REGISTER_GPR;
                 rdx_register->fixed_physical_register = X86_64_RDX;
 
                 rdx_operand.kind = MIR_OPERAND_VIRTUAL_REGISTER;
@@ -1560,7 +1561,7 @@ add_isa_constraints_to_mir_instruction(Compilation_Context* context,
 
         case MIR_CAST:
         {
-            // TODO(vlad): Is there some ISA constraints here?
+            // NOTE(vlad): Casts have no ISA constraints that we care of.
         } break;
 
         case MIR_LOAD:
@@ -1598,7 +1599,7 @@ add_isa_constraints_to_mir_instruction(Compilation_Context* context,
                 const Index parameter_register_index = create_virtual_register(function);
 
                 Virtual_Register* parameter_register = &function->virtual_registers[parameter_register_index];
-                parameter_register->kind = REGISTER_GPR64;
+                parameter_register->kind = REGISTER_GPR;
                 parameter_register->fixed_physical_register = calling_convention_info.argument_registers[parameter_index];
 
                 abi_parameter.kind = MIR_OPERAND_VIRTUAL_REGISTER;
@@ -1703,7 +1704,7 @@ add_isa_constraints_to_mir_instruction(Compilation_Context* context,
                     const Index argument_register_index = create_virtual_register(function);
 
                     Virtual_Register* argument_register = &function->virtual_registers[argument_register_index];
-                    argument_register->kind = REGISTER_GPR64;
+                    argument_register->kind = REGISTER_GPR;
                     argument_register->fixed_physical_register = calling_convention_info.argument_registers[argument_index];
 
                     abi_argument.kind = MIR_OPERAND_VIRTUAL_REGISTER;
@@ -1745,7 +1746,7 @@ add_isa_constraints_to_mir_instruction(Compilation_Context* context,
                 const Index physical_register = calling_convention_info.caller_saved_registers[register_index];
 
                 Virtual_Register* virtual_register = &function->virtual_registers[virtual_register_index];
-                virtual_register->kind = REGISTER_GPR64;
+                virtual_register->kind = REGISTER_GPR;
                 virtual_register->fixed_physical_register = physical_register;
 
                 operand->kind = MIR_OPERAND_VIRTUAL_REGISTER;
@@ -1786,16 +1787,6 @@ add_isa_constraints_to_mir_instruction(Compilation_Context* context,
         {
             ASSERT(instruction->definitions_count == 0);
 
-            // TODO(vlad): Restore callee-saved registers here. Although we need to do that after register
-            //             allocation because we need to know what registers to save/restore in this function.
-
-            // STUDY(vlad): Does that mean that we need to prioritize caller-saved registers during allocation?
-            //              I mean, they were already pushed/popped so there is no need to push/pop some
-            //              other registers, right?
-            //
-            //              UPD: no, we need to prioritize callee-saved registers to reduce the total number of
-            //              push/pop instructions.
-
             if (instruction->uses_count != 0)
             {
                 ASSERT(instruction->uses_count == 1);
@@ -1807,7 +1798,7 @@ add_isa_constraints_to_mir_instruction(Compilation_Context* context,
                     const Index return_register_index = create_virtual_register(function);
 
                     Virtual_Register* return_register = &function->virtual_registers[return_register_index];
-                    return_register->kind = REGISTER_GPR64;
+                    return_register->kind = REGISTER_GPR;
                     return_register->fixed_physical_register = calling_convention_info.return_value_register;
 
                     return_register_operand.kind = MIR_OPERAND_VIRTUAL_REGISTER;
@@ -2132,6 +2123,12 @@ allocate_registers(Compilation_Context* context)
             FAIL("[MIR] This architecture is not supported yet.");
         } break;
     }
+
+    // STUDY(vlad): Should we prioritize caller-saved registers during allocation? I mean, they were already
+    //              pushed/popped so there is no need to push/pop some other registers, right?
+    //
+    //              UPD: no, we need to prioritize callee-saved registers to reduce the total number of
+    //              push/pop instructions.
 
     for (Index function_index = 0;
          function_index < mir->functions_count;

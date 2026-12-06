@@ -46,8 +46,7 @@ enum
 enum Register_Kind
 {
     REGISTER_UNDEFINED = 0,
-    REGISTER_GPR32,
-    REGISTER_GPR64,
+    REGISTER_GPR, // NOTE(vlad): General-purpose registers always contain the normalized (zero/sign-extended) value.
     REGISTER_FP32,
     REGISTER_FP64,
 };
@@ -296,6 +295,7 @@ struct MIR_Instruction
             Cast_Kind cast_kind;
             Size from_width_in_bits;
             Size to_width_in_bits;
+            Bool to_type_is_signed;
         };
     };
 };

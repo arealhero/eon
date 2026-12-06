@@ -1,0 +1,26 @@
+literal_cast_chain:
+       |
+       | LABEL_1:
+     1 |           MOVE                RAX, IMM 0xffffffffffffffff
+     2 |           RETURN
+
+folded_arithmetic_then_cast:
+       |
+       | LABEL_2:
+     1 |           MOVE                RAX, IMM 0
+     2 |           RETURN
+
+integer_truncation_test:
+       |
+       | LABEL_3:
+     1 |           MOVE                VREG 1, IMM 258
+     2 |           CAST                TRUNCATE VREG 2, VREG 1
+     3 |           MOVE                VREG 3, VREG 2
+     4 |           MOVE                VREG 4, IMM 65543
+     5 |           CAST                TRUNCATE VREG 5, VREG 4
+     6 |           MOVE                VREG 6, VREG 5
+     7 |           MOVE                VREG 7, VREG 3
+     8 |           ADD                 VREG 7, VREG 7, VREG 6
+     9 |           CAST                ZERO EXTEND VREG 8, VREG 7
+    10 |           MOVE                RAX, VREG 8
+    11 |           RETURN

@@ -128,22 +128,26 @@ convert_tac_operand_to_string(Compilation_Context* context,
                 case TYPE_INTEGER:
                 {
                     const Integer_Type_Info* info = &type->integer_info;
+                    const Size width_in_bits = (info->width_in_bits == 0 ? 32 : info->width_in_bits);
 
                     if (info->is_signed)
                     {
-                        append_string(builder, "s");
+                        const String suffix = format_string(context->scratch_arena,
+                                                            "s{} {}",
+                                                            width_in_bits,
+                                                            (s64)(constant->integer_value));
+
+                        append_string(builder, suffix);
                     }
                     else
                     {
-                        append_string(builder, "u");
+                        const String suffix = format_string(context->scratch_arena,
+                                                            "u{} {}",
+                                                            width_in_bits,
+                                                            constant->integer_value);
+
+                        append_string(builder, suffix);
                     }
-
-                    const String suffix = format_string(context->scratch_arena,
-                                                        "{} {}",
-                                                        (info->width_in_bits == 0 ? 32 : info->width_in_bits),
-                                                        constant->integer_value);
-
-                    append_string(builder, suffix);
                 } break;
 
                 case TYPE_FLOAT:
@@ -651,9 +655,19 @@ convert_mir_operand_to_string(Compilation_Context* context,
         case MIR_OPERAND_IMMEDIATE_VALUE:
         {
             const u64 value = operand->immediate_value;
-            append_string(builder, format_string(context->scratch_arena,
-                                                 " IMM {}",
-                                                 value));
+
+            if (value > MAX_VALUE(s64))
+            {
+                append_string(builder, format_string(context->scratch_arena,
+                                                     " IMM 0x{base: 16}",
+                                                     value));
+            }
+            else
+            {
+                append_string(builder, format_string(context->scratch_arena,
+                                                     " IMM {}",
+                                                     value));
+            }
         } break;
 
         case MIR_OPERAND_BLOCK:

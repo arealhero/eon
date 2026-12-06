@@ -1,0 +1,13 @@
+main: () -> s32 =
+{
+    n: mutable u8 = 10;
+    sum: mutable s32 = 0;
+
+    while n != 0
+    {
+        sum = sum + (n as s32);
+        n = n - 1;
+    }
+
+    return sum;
+}

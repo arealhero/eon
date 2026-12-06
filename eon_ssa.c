@@ -956,16 +956,22 @@ perform_constant_folding(Compilation_Context* context)
                      instruction != NULL;
                      instruction = instruction->next_instruction)
                 {
-                    const Bool can_fold = (instruction->destination.kind == TAC_OPERAND_VARIABLE
-                                           && instruction->first_argument.kind == TAC_OPERAND_CONSTANT
-                                           && instruction->second_argument.kind == TAC_OPERAND_CONSTANT
-                                           && (instruction->operation == TAC_ADD
-                                               || instruction->operation == TAC_SUBTRACT
-                                               || instruction->operation == TAC_MULTIPLY
-                                               || instruction->operation == TAC_DIVIDE
-                                               || instruction->operation == TAC_COMPARE));
+                    if (instruction->destination.kind != TAC_OPERAND_VARIABLE)
+                    {
+                        continue;
+                    }
 
-                    if (!can_fold)
+                    const Bool is_a_foldable_unary_operation = (instruction->operation == TAC_CAST
+                                                                && instruction->first_argument.kind == TAC_OPERAND_CONSTANT);
+                    const Bool is_a_foldable_binary_operation = ((instruction->operation == TAC_ADD
+                                                                  || instruction->operation == TAC_SUBTRACT
+                                                                  || instruction->operation == TAC_MULTIPLY
+                                                                  || instruction->operation == TAC_DIVIDE
+                                                                  || instruction->operation == TAC_COMPARE)
+                                                                 && instruction->first_argument.kind == TAC_OPERAND_CONSTANT
+                                                                 && instruction->second_argument.kind == TAC_OPERAND_CONSTANT);
+
+                    if (!is_a_foldable_binary_operation && !is_a_foldable_unary_operation)
                     {
                         continue;
                     }
@@ -973,144 +979,268 @@ perform_constant_folding(Compilation_Context* context)
                     const Tac_Variable_Id destination_id = instruction->destination.variable_id;
                     Tac_Variable* destination = get_tac_variable_by_id(tac, destination_id);
 
-                    // TODO(vlad): Support constant folding for non-temporary variables if optimisations are enabled. We
-                    //             then also would need to fix PHI nodes (temporary variables cannot have PHI nodes, thus we
-                    //             do not bother checking them).
+                    // TODO(vlad): Support constant folding for non-temporary variables if optimizations are enabled. We
+                    //             then also would need to fix PHI nodes (temporary variables cannot have PHI nodes,
+                    //             thus we do not bother checking them).
                     if (!destination->is_temporary)
                     {
                         continue;
                     }
 
-                    Tac_Constant* first_argument = get_tac_constant_by_id(tac, instruction->first_argument.constant_id);
-                    Tac_Constant* second_argument = get_tac_constant_by_id(tac, instruction->second_argument.constant_id);
-
-                    ASSERT(type_ids_are_equal(context, first_argument->type_id, second_argument->type_id));
-
-                    const Type_Id argument_type_id = first_argument->type_id;
-                    const Type* argument_type = get_type_by_id(context, argument_type_id);
-
                     Tac_Constant folded_constant = {0};
 
-                    switch (instruction->operation)
+                    if (is_a_foldable_unary_operation)
                     {
-                        // FIXME(vlad): Add overflow/underflow detection.
+                        ASSERT(instruction->operation == TAC_CAST);
+
+                        ASSERT(instruction->cast_kind != CAST_TRIVIAL);
+
+                        const Tac_Constant* source_argument = get_tac_constant_by_id(tac, instruction->first_argument.constant_id);
+
+                        const Type* destination_type = get_type_by_id(context, destination->type_id);
+                        const Type* constant_type = get_type_by_id(context, source_argument->type_id);
+
+                        folded_constant.type_id = destination->type_id;
+
+                        if (destination_type->kind == TYPE_BOOLEAN)
+                        {
+                            FAIL("[MIR] Create a separate Cast_Type for BOOLEAN -> INTEGER casts?");
+
+                            // NOTE(vlad): Constant cannot be boolean, because in that case the CAST would not be
+                            //             created at all due to its triviality.
+                            ASSERT(constant_type->kind != TYPE_BOOLEAN);
+
+                            ASSERT(constant_type->kind == TYPE_INTEGER);
+                            folded_constant.boolean_value = source_argument->integer_value != 0;
+                        }
+                        else if (destination_type->kind == TYPE_INTEGER)
+                        {
+                            if (constant_type->kind == TYPE_BOOLEAN)
+                            {
+                                ASSERT(instruction->cast_kind == CAST_ZERO_EXTEND);
+                                folded_constant.integer_value = source_argument->boolean_value ? 1 : 0;
+                            }
+                            else if (constant_type->kind == TYPE_INTEGER)
+                            {
+                                const Integer_Type_Info* destination_info = &destination_type->integer_info;
+                                const Integer_Type_Info* constant_info = &constant_type->integer_info;
+
+                                // NOTE(vlad): We normalize the resulting value here. That is basically what we need
+                                //             to do at runtime, but in this case we have the information needed
+                                //             to perform it at compile time.
+
+                                const Bool to_type_is_signed = destination_info->is_signed;
+                                const Size to_width_in_bits = destination_info->width_in_bits;
+                                const Size from_width_in_bits = constant_info->width_in_bits;
+
+                                ASSERT(to_width_in_bits != 0);
+                                ASSERT(from_width_in_bits != 0);
+                                ASSERT(to_width_in_bits != from_width_in_bits);
+
+                                Bool result_is_signed = false;
+                                switch (instruction->cast_kind)
+                                {
+                                    case CAST_TRIVIAL:
+                                    {
+                                        UNREACHABLE();
+                                    }
+
+                                    case CAST_TRUNCATE:
+                                    {
+                                        ASSERT(from_width_in_bits > to_width_in_bits);
+                                        result_is_signed = to_type_is_signed;
+                                    } break;
+
+                                    case CAST_ZERO_EXTEND:
+                                    {
+                                        ASSERT(from_width_in_bits < to_width_in_bits);
+                                        result_is_signed = false;
+                                    } break;
+
+                                    case CAST_SIGN_EXTEND:
+                                    {
+                                        ASSERT(from_width_in_bits < to_width_in_bits);
+                                        result_is_signed = true;
+                                    } break;
+                                }
+
+                                // NOTE(vlad): For truncate: destination width, for extend: source width.
+                                const Size extension_width = MIN(from_width_in_bits, to_width_in_bits);
+
+                                // NOTE(vlad): Casts with extension width = 64 are trivial.
+                                ASSERT(extension_width == 8 || extension_width == 16 || extension_width == 32);
+
+                                u64 value = source_argument->integer_value;
+
+                                const u64 mask = (1 << extension_width) - 1;
+                                value &= mask;
+
+                                if (result_is_signed)
+                                {
+                                    const u64 sign_bit = 1 << (extension_width - 1);
+
+                                    if (value & sign_bit)
+                                    {
+                                        value |= ~mask;
+                                    }
+                                }
+
+                                folded_constant.integer_value = value;
+                            }
+                            else
+                            {
+                                UNREACHABLE();
+                            }
+                        }
+                        else
+                        {
+                            UNREACHABLE();
+                        }
+                    }
+                    else
+                    {
+                        ASSERT(is_a_foldable_binary_operation);
+
+                        const Tac_Constant* first_argument = get_tac_constant_by_id(tac, instruction->first_argument.constant_id);
+                        const Tac_Constant* second_argument = get_tac_constant_by_id(tac, instruction->second_argument.constant_id);
+
+                        ASSERT(type_ids_are_equal(context, first_argument->type_id, second_argument->type_id));
+
+                        const Type_Id argument_type_id = first_argument->type_id;
+                        const Type* argument_type = get_type_by_id(context, argument_type_id);
+
+                        switch (instruction->operation)
+                        {
+                            // FIXME(vlad): Add overflow/underflow detection.
 #define DECLARE_ARITHMETIC_CASE(operation, operator)                    \
-                        case operation:                                 \
-                        {                                               \
-                            folded_constant.type_id = argument_type_id; \
-                                                                        \
-                            switch (argument_type->kind)                \
+                            case operation:                             \
                             {                                           \
-                                case TYPE_INTEGER:                      \
-                                {                                       \
-                                    folded_constant.integer_value = first_argument->integer_value operator second_argument->integer_value; \
-                                } break;                                \
+                                folded_constant.type_id = argument_type_id; \
                                                                         \
-                                case TYPE_FLOAT:                        \
+                                switch (argument_type->kind)            \
                                 {                                       \
-                                    const Float_Type_Info* info = &argument_type->float_info; \
+                                    case TYPE_INTEGER:                  \
+                                    {                                   \
+                                        folded_constant.integer_value = (first_argument->integer_value \
+                                                                         operator \
+                                                                         second_argument->integer_value); \
+                                    } break;                            \
                                                                         \
-                                    if (info->width_in_bits == 0 || info->width_in_bits == 32) \
+                                    case TYPE_FLOAT:                    \
                                     {                                   \
-                                        folded_constant.float32_value = first_argument->float32_value operator second_argument->float32_value; \
-                                    }                                   \
-                                    else if (info->width_in_bits == 64) \
-                                    {                                   \
-                                        folded_constant.float64_value = first_argument->float64_value operator second_argument->float64_value; \
-                                    }                                   \
-                                    else                                \
+                                        const Float_Type_Info* info = &argument_type->float_info; \
+                                                                        \
+                                        if (info->width_in_bits == 0 || info->width_in_bits == 32) \
+                                        {                               \
+                                            folded_constant.float32_value = (first_argument->float32_value \
+                                                                             operator \
+                                                                             second_argument->float32_value); \
+                                        }                               \
+                                        else if (info->width_in_bits == 64) \
+                                        {                               \
+                                            folded_constant.float64_value = (first_argument->float64_value \
+                                                                             operator \
+                                                                             second_argument->float64_value); \
+                                        }                               \
+                                        else                            \
+                                        {                               \
+                                            UNREACHABLE();              \
+                                        }                               \
+                                    } break;                            \
+                                                                        \
+                                    default:                            \
                                     {                                   \
                                         UNREACHABLE();                  \
-                                    }                                   \
-                                } break;                                \
-                                                                        \
-                                default:                                \
-                                {                                       \
-                                    UNREACHABLE();                      \
-                                } break;                                \
-                            }                                           \
-                        } break
+                                    } break;                            \
+                                }                                       \
+                            } break
 
-                        DECLARE_ARITHMETIC_CASE(TAC_ADD, +);
-                        DECLARE_ARITHMETIC_CASE(TAC_SUBTRACT, -);
-                        DECLARE_ARITHMETIC_CASE(TAC_MULTIPLY, *);
-                        DECLARE_ARITHMETIC_CASE(TAC_DIVIDE, /);
+                            DECLARE_ARITHMETIC_CASE(TAC_ADD, +);
+                            DECLARE_ARITHMETIC_CASE(TAC_SUBTRACT, -);
+                            DECLARE_ARITHMETIC_CASE(TAC_MULTIPLY, *);
+                            DECLARE_ARITHMETIC_CASE(TAC_DIVIDE, /);
 
 #undef DECLARE_ARITHMETIC_CASE
 
 #define DECLARE_COMPARISON_CASE(operation, operator)                    \
-                        case operation:                                 \
-                        {                                               \
-                            folded_constant.type_id = get_boolean_type_id(context); \
-                                                                        \
-                            switch (argument_type->kind)                \
+                            case operation:                             \
                             {                                           \
-                                case TYPE_BOOLEAN:                      \
-                                {                                       \
-                                    folded_constant.boolean_value = first_argument->boolean_value operator second_argument->boolean_value; \
-                                } break;                                \
+                                folded_constant.type_id = get_boolean_type_id(context); \
                                                                         \
-                                case TYPE_INTEGER:                      \
+                                switch (argument_type->kind)            \
                                 {                                       \
-                                    folded_constant.boolean_value = first_argument->integer_value operator second_argument->integer_value; \
-                                } break;                                \
-                                                                        \
-                                case TYPE_FLOAT:                        \
-                                {                                       \
-                                    const Float_Type_Info* info = &argument_type->float_info; \
-                                                                        \
-                                    if (info->width_in_bits == 0 || info->width_in_bits == 32) \
+                                    case TYPE_BOOLEAN:                  \
                                     {                                   \
-                                        folded_constant.boolean_value = first_argument->float32_value operator second_argument->float32_value; \
-                                    }                                   \
-                                    else if (info->width_in_bits == 64) \
+                                        folded_constant.boolean_value = (first_argument->boolean_value \
+                                                                         operator \
+                                                                         second_argument->boolean_value); \
+                                    } break;                            \
+                                                                        \
+                                    case TYPE_INTEGER:                  \
                                     {                                   \
-                                        folded_constant.boolean_value = first_argument->float64_value operator second_argument->float64_value; \
-                                    }                                   \
-                                    else                                \
+                                        folded_constant.boolean_value = (first_argument->integer_value \
+                                                                         operator \
+                                                                         second_argument->integer_value); \
+                                    } break;                            \
+                                                                        \
+                                    case TYPE_FLOAT:                    \
+                                    {                                   \
+                                        const Float_Type_Info* info = &argument_type->float_info; \
+                                                                        \
+                                        if (info->width_in_bits == 0 || info->width_in_bits == 32) \
+                                        {                               \
+                                            folded_constant.boolean_value = (first_argument->float32_value \
+                                                                             operator \
+                                                                             second_argument->float32_value); \
+                                        }                               \
+                                        else if (info->width_in_bits == 64) \
+                                        {                               \
+                                            folded_constant.boolean_value = (first_argument->float64_value \
+                                                                             operator \
+                                                                             second_argument->float64_value); \
+                                        }                               \
+                                        else                            \
+                                        {                               \
+                                            UNREACHABLE();              \
+                                        }                               \
+                                    } break;                            \
+                                                                        \
+                                    default:                            \
                                     {                                   \
                                         UNREACHABLE();                  \
-                                    }                                   \
-                                } break;                                \
-                                                                        \
-                                default:                                \
-                                {                                       \
-                                    UNREACHABLE();                      \
-                                } break;                                \
-                            }                                           \
-                        } break
+                                    } break;                            \
+                                }                                       \
+                            } break
 
-                        case TAC_COMPARE:
-                        {
-                            switch (instruction->comparison_kind)
+                            case TAC_COMPARE:
                             {
-                                DECLARE_COMPARISON_CASE(COMPARISON_EQUAL, ==);
-                                DECLARE_COMPARISON_CASE(COMPARISON_NOT_EQUAL, !=);
+                                switch (instruction->comparison_kind)
+                                {
+                                    DECLARE_COMPARISON_CASE(COMPARISON_EQUAL, ==);
+                                    DECLARE_COMPARISON_CASE(COMPARISON_NOT_EQUAL, !=);
 
-                                DECLARE_COMPARISON_CASE(COMPARISON_UNSIGNED_LESS, <);
-                                DECLARE_COMPARISON_CASE(COMPARISON_SIGNED_LESS, <);
+                                    DECLARE_COMPARISON_CASE(COMPARISON_UNSIGNED_LESS, <);
+                                    DECLARE_COMPARISON_CASE(COMPARISON_SIGNED_LESS, <);
 
-                                DECLARE_COMPARISON_CASE(COMPARISON_UNSIGNED_GREATER_OR_EQUAL, >=);
-                                DECLARE_COMPARISON_CASE(COMPARISON_SIGNED_GREATER_OR_EQUAL, <);
+                                    DECLARE_COMPARISON_CASE(COMPARISON_UNSIGNED_GREATER_OR_EQUAL, >=);
+                                    DECLARE_COMPARISON_CASE(COMPARISON_SIGNED_GREATER_OR_EQUAL, <);
 
-                                DECLARE_COMPARISON_CASE(COMPARISON_UNSIGNED_GREATER, >);
-                                DECLARE_COMPARISON_CASE(COMPARISON_SIGNED_GREATER, >);
+                                    DECLARE_COMPARISON_CASE(COMPARISON_UNSIGNED_GREATER, >);
+                                    DECLARE_COMPARISON_CASE(COMPARISON_SIGNED_GREATER, >);
 
-                                DECLARE_COMPARISON_CASE(COMPARISON_UNSIGNED_LESS_OR_EQUAL, <=);
-                                DECLARE_COMPARISON_CASE(COMPARISON_SIGNED_LESS_OR_EQUAL, <=);
-                            }
-                        } break;
+                                    DECLARE_COMPARISON_CASE(COMPARISON_UNSIGNED_LESS_OR_EQUAL, <=);
+                                    DECLARE_COMPARISON_CASE(COMPARISON_SIGNED_LESS_OR_EQUAL, <=);
+                                }
+                            } break;
 
 #undef DECLARE_COMPARISON_CASE
 
-                        default:
-                        {
-                            UNREACHABLE();
-                        } break;
+                            default:
+                            {
+                                UNREACHABLE();
+                            } break;
+                        }
                     }
-
-                    first_argument = NULL;
-                    second_argument = NULL;
 
                     const Tac_Constant_Id folded_constant_id = create_tac_constant(context);
                     {

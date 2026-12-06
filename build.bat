@@ -81,6 +81,7 @@ call :run_pipeline_test tests\pipeline\parallel-copy || exit /B 1
 call :run_pipeline_test tests\pipeline\fibonacci-with-recursion || exit /B 1
 call :run_pipeline_test tests\pipeline\foreign-functions || exit /B 1
 call :run_pipeline_test tests\pipeline\casts || exit /B 1
+call :run_pipeline_test tests\pipeline\cast-constant-folding || exit /B 1
 call :run_pipeline_test tests\pipeline\pointers-basic || exit /B 1
 
 call :run_pipeline_test tests\pipeline\regressions\if-statement-with-return || exit /B 1
@@ -100,6 +101,16 @@ call :run_general_test tests\general\foreign-functions-win32 || exit /B 1
 call :run_general_test tests\general\pointers-basic || exit /B 1
 call :run_general_test tests\general\factorial-with-recursion || exit /B 1
 call :run_general_test tests\general\factorial-without-recursion || exit /B 1
+
+call :run_general_test tests\general\casts\integer-16-bit-casts || exit /B 1
+call :run_general_test tests\general\casts\integer-32-bit-boundary || exit /B 1
+call :run_general_test tests\general\casts\integer-8-bit-zero-extension || exit /B 1
+call :run_general_test tests\general\casts\integer-negative-number-truncation || exit /B 1
+call :run_general_test tests\general\casts\integer-sign-extension || exit /B 1
+call :run_general_test tests\general\casts\integer-sign-extension-chain || exit /B 1
+call :run_general_test tests\general\casts\integer-truncate || exit /B 1
+call :run_general_test tests\general\casts\integer-unsigned-comparisons || exit /B 1
+call :run_general_test tests\general\casts\sum-with-u8-counter || exit /B 1
 
 exit /B %ERRORLEVEL%
 

@@ -1,0 +1,25 @@
+literal_cast_chain:
+       |
+       | LABEL_1:
+     1 |           MOVE                RAX, IMM 0xffffffffffffffff
+     2 |           RETURN
+
+folded_arithmetic_then_cast:
+       |
+       | LABEL_2:
+     1 |           MOVE                RAX, IMM 0
+     2 |           RETURN
+
+integer_truncation_test:
+       |
+       | LABEL_3:
+     1 |           PUSH                RBX
+     2 |           MOVE                RAX, IMM 258
+     3 |           CAST                TRUNCATE RCX, RAX
+     4 |           MOVE                RAX, IMM 65543
+     5 |           CAST                TRUNCATE RBX, RAX
+     6 |           MOVE                RAX, RCX
+     7 |           ADD                 RAX, RAX, RBX
+     8 |           CAST                ZERO EXTEND RAX, RAX
+     9 |           POP                 RBX
+    10 |           RETURN

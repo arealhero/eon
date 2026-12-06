@@ -1,0 +1,22 @@
+main: () -> s32 =
+{
+    value: s64 = 65535;
+
+    unsigned_value := value as u16; // 65535.
+    signed_value := value as s16; // -1.
+
+    exit_code: mutable _ = 0;
+
+    if unsigned_value as s64 == 65535
+    {
+        exit_code = exit_code + 1;
+    }
+
+    // TODO(vlad): Change to '== -1' when negations are supported.
+    if signed_value as s64 < 0
+    {
+        exit_code = exit_code + 2;
+    }
+
+    return exit_code;
+}

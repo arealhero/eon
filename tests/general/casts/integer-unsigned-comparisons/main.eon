@@ -1,0 +1,32 @@
+main: () -> s32 =
+{
+    first: u64 = 18446744073709551615; // -1 (s64).
+    second: u64 = 5;
+
+    if second >= first
+    {
+        return 1;
+    }
+
+    if second > first
+    {
+        return 2;
+    }
+
+    if first <= second
+    {
+        return 3;
+    }
+
+    if first < second
+    {
+        return 4;
+    }
+
+    if first < 0
+    {
+        return 5;
+    }
+
+    return 0;
+}

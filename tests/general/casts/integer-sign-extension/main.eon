@@ -1,0 +1,13 @@
+main: () -> s32 =
+{
+    a: s64 = 255;
+    b := a as s8; // -1.
+    c := b as s64; // -1.
+
+    if c < 0
+    {
+        return 9;
+    }
+
+    return 1;
+}
