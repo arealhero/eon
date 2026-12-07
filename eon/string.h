@@ -7,6 +7,11 @@
 
 #include <eon/compiler/attributes.h>
 
+enum
+{
+    DIGIT_SEPARATOR_SYMBOL = '_',
+};
+
 internal inline Bool
 is_ascii_letter(const char c)
 {

@@ -305,23 +305,45 @@ test_numbers(Test_Context* test_context)
         }
     }
 
+    // NOTE(vlad): Testing digit separators.
     {
-        CREATE_TEST_COMPILATION_CONTEXT_FOR_CODE("&");
+        {
+            CREATE_TEST_COMPILATION_CONTEXT_FOR_CODE("123_456");
 
-        Token token = {0};
+            Token token = {0};
 
-        ASSERT_TRUE(get_next_token(&context, &token));
-        ASSERT_THAT_THERE_ARE_NO_DIAGNOSTIC_MESSAGES();
-        ASSERT_ENUM_VALUES_ARE_EQUAL(token.type, TOKEN_AMPERSAND);
-        ASSERT_STRINGS_ARE_EQUAL(token.lexeme, "&");
-        ASSERT_EQUAL(token.location.line, 0);
-        ASSERT_EQUAL(token.location.column, 0);
+            ASSERT_TRUE(get_next_token(&context, &token));
+            ASSERT_THAT_THERE_ARE_NO_DIAGNOSTIC_MESSAGES();
+            ASSERT_ENUM_VALUES_ARE_EQUAL(token.type, TOKEN_NUMBER);
+            ASSERT_STRINGS_ARE_EQUAL(token.lexeme, "123_456");
+            ASSERT_EQUAL(token.location.line, 0);
+            ASSERT_EQUAL(token.location.column, 0);
 
-        ASSERT_TRUE(get_next_token(&context, &token));
-        ASSERT_THAT_THERE_ARE_NO_DIAGNOSTIC_MESSAGES();
-        ASSERT_ENUM_VALUES_ARE_EQUAL(token.type, TOKEN_EOF);
+            ASSERT_TRUE(get_next_token(&context, &token));
+            ASSERT_THAT_THERE_ARE_NO_DIAGNOSTIC_MESSAGES();
+            ASSERT_ENUM_VALUES_ARE_EQUAL(token.type, TOKEN_EOF);
 
-        destroy_compilation_context(&context);
+            destroy_compilation_context(&context);
+        }
+
+        {
+            CREATE_TEST_COMPILATION_CONTEXT_FOR_CODE("1_2_3");
+
+            Token token = {0};
+
+            ASSERT_TRUE(get_next_token(&context, &token));
+            ASSERT_THAT_THERE_ARE_NO_DIAGNOSTIC_MESSAGES();
+            ASSERT_ENUM_VALUES_ARE_EQUAL(token.type, TOKEN_NUMBER);
+            ASSERT_STRINGS_ARE_EQUAL(token.lexeme, "1_2_3");
+            ASSERT_EQUAL(token.location.line, 0);
+            ASSERT_EQUAL(token.location.column, 0);
+
+            ASSERT_TRUE(get_next_token(&context, &token));
+            ASSERT_THAT_THERE_ARE_NO_DIAGNOSTIC_MESSAGES();
+            ASSERT_ENUM_VALUES_ARE_EQUAL(token.type, TOKEN_EOF);
+
+            destroy_compilation_context(&context);
+        }
     }
 }
 
@@ -579,7 +601,7 @@ test_identifiers(Test_Context* test_context)
 }
 
 internal void
-test_keywords_and_digraphs(Test_Context* test_context)
+test_keywords_and_special_symbols(Test_Context* test_context)
 {
     {
         CREATE_TEST_COMPILATION_CONTEXT_FOR_CODE("for a");
@@ -635,6 +657,25 @@ test_keywords_and_digraphs(Test_Context* test_context)
         ASSERT_THAT_THERE_ARE_NO_DIAGNOSTIC_MESSAGES();
         ASSERT_ENUM_VALUES_ARE_EQUAL(token.type, TOKEN_ARROW);
         ASSERT_STRINGS_ARE_EQUAL(token.lexeme, "->");
+        ASSERT_EQUAL(token.location.line, 0);
+        ASSERT_EQUAL(token.location.column, 0);
+
+        ASSERT_TRUE(get_next_token(&context, &token));
+        ASSERT_THAT_THERE_ARE_NO_DIAGNOSTIC_MESSAGES();
+        ASSERT_ENUM_VALUES_ARE_EQUAL(token.type, TOKEN_EOF);
+
+        destroy_compilation_context(&context);
+    }
+
+    {
+        CREATE_TEST_COMPILATION_CONTEXT_FOR_CODE("&");
+
+        Token token = {0};
+
+        ASSERT_TRUE(get_next_token(&context, &token));
+        ASSERT_THAT_THERE_ARE_NO_DIAGNOSTIC_MESSAGES();
+        ASSERT_ENUM_VALUES_ARE_EQUAL(token.type, TOKEN_AMPERSAND);
+        ASSERT_STRINGS_ARE_EQUAL(token.lexeme, "&");
         ASSERT_EQUAL(token.location.line, 0);
         ASSERT_EQUAL(token.location.column, 0);
 
@@ -763,13 +804,75 @@ test_errors(Test_Context* test_context)
 
         destroy_compilation_context(&context);
     }
+
+    {
+        CREATE_TEST_COMPILATION_CONTEXT_FOR_CODE("123_");
+
+        Token token = {0};
+        ASSERT_FALSE(get_next_token(&context, &token));
+
+        ASSERT_TRUE(has_compilation_errors(&context));
+
+        const String_View dumped_messages = dump_diagnostic_messages(test_context->arena,
+                                                                     &context,
+                                                                     MAX_MESSAGE_LEVEL);
+
+        const String_View expected_output = string_view("<test-input>:1:4: error: Number literal cannot end with a digit separator\n"
+                                                        "  1 | 123_\n"
+                                                        "    |    ^\n");
+        ASSERT_STRINGS_ARE_EQUAL(dumped_messages, expected_output);
+
+        destroy_compilation_context(&context);
+    }
+
+    {
+        CREATE_TEST_COMPILATION_CONTEXT_FOR_CODE("1.");
+
+        Token token = {0};
+        ASSERT_FALSE(get_next_token(&context, &token));
+
+        ASSERT_TRUE(has_compilation_errors(&context));
+
+        const String_View dumped_messages = dump_diagnostic_messages(test_context->arena,
+                                                                     &context,
+                                                                     MAX_MESSAGE_LEVEL);
+
+        const String_View expected_output = string_view("<test-input>:1:2: error: Floating-point fraction must have at least one digit. "
+                                                        "You can insert '0' if you want the number literal to represent "
+                                                        "a floating-point number with a zero fractional part\n"
+                                                        "  1 | 1.\n"
+                                                        "    |  ^\n");
+        ASSERT_STRINGS_ARE_EQUAL(dumped_messages, expected_output);
+
+        destroy_compilation_context(&context);
+    }
+
+    {
+        CREATE_TEST_COMPILATION_CONTEXT_FOR_CODE("1._0");
+
+        Token token = {0};
+        ASSERT_FALSE(get_next_token(&context, &token));
+
+        ASSERT_TRUE(has_compilation_errors(&context));
+
+        const String_View dumped_messages = dump_diagnostic_messages(test_context->arena,
+                                                                     &context,
+                                                                     MAX_MESSAGE_LEVEL);
+
+        const String_View expected_output = string_view("<test-input>:1:3: error: Floating-point fraction cannot start with a digit separator\n"
+                                                        "  1 | 1._0\n"
+                                                        "    |   ^\n");
+        ASSERT_STRINGS_ARE_EQUAL(dumped_messages, expected_output);
+
+        destroy_compilation_context(&context);
+    }
 }
 
 REGISTER_TESTS(
     test_line_comments,
     test_numbers,
     test_identifiers,
-    test_keywords_and_digraphs,
+    test_keywords_and_special_symbols,
     test_errors
 )
 

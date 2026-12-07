@@ -248,6 +248,12 @@ GCC_IGNORE_WARNING(-Wconversion)
              ++i)                                                       \
         {                                                               \
             const char c = string.data[i];                              \
+                                                                        \
+            if (c == DIGIT_SEPARATOR_SYMBOL)                            \
+            {                                                           \
+                continue;                                               \
+            }                                                           \
+                                                                        \
             if (!is_ascii_digit(c))                                     \
             {                                                           \
                 return false;                                           \

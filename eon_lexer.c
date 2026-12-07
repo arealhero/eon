@@ -37,8 +37,15 @@ consume_current_character(Lexer* lexer)
 internal Bool
 consume_current_character_if_matched(Lexer* lexer, const char expected_char)
 {
-    if (lexer->current_index == lexer->code.length) { return false; }
-    if (get_current_character(lexer) != expected_char) { return false; }
+    if (lexer->current_index == lexer->code.length)
+    {
+        return false;
+    }
+
+    if (get_current_character(lexer) != expected_char)
+    {
+        return false;
+    }
 
     move_to_next_character(lexer);
     return true;
@@ -82,9 +89,9 @@ consume_characters_while_preciate_is_true(Lexer* lexer,
 {
     while (lexer->current_index < lexer->code.length)
     {
-        const char lookahead_char = get_current_character(lexer);
+        const char current_char = get_current_character(lexer);
 
-        if (predicate(lookahead_char))
+        if (predicate(current_char))
         {
             move_to_next_character(lexer);
         }
@@ -93,6 +100,22 @@ consume_characters_while_preciate_is_true(Lexer* lexer,
             break;
         }
     }
+}
+
+internal void
+emit_error_for_current_character(Compilation_Context* context, const String_View message)
+{
+    Lexer* lexer = &context->lexer;
+
+    Diagnostic_Message error = {0};
+    error.level = MESSAGE_LEVEL_ERROR;
+    error.location.offset_in_bytes = lexer->current_index;
+    error.location.length_in_bytes = 1;
+    error.location.line = lexer->current_line;
+    error.location.column = lexer->current_column - 1;
+    error.text = message;
+
+    emit_diagnostic_message(context, &error);
 }
 
 internal Bool
@@ -114,7 +137,7 @@ get_next_token(Compilation_Context* context, Token* token)
 
     while (lexer->current_index < lexer->code.length)
     {
-        // FIXME(vlad): Do not advance here?
+        // FIXME(vlad): Do not advance here.
         const char current_char = consume_current_character(lexer);
 
         if (is_ascii_letter(current_char) || current_char == '_' || current_char == '#')
@@ -141,13 +164,78 @@ get_next_token(Compilation_Context* context, Token* token)
 
         if (is_ascii_digit(current_char))
         {
-            consume_characters_while_preciate_is_true(lexer, is_ascii_digit);
-
-            if (lexer->current_index < lexer->code.length
-                && get_current_character(lexer) == '.')
+            Bool dot_was_already_encountered = false;
+            while (lexer->current_index < lexer->code.length)
             {
+                char character = get_current_character(lexer);
+
+                if (character == DIGIT_SEPARATOR_SYMBOL)
+                {
+                    move_to_next_character(lexer);
+
+                    const String_View error_message_about_trailing_digit_separator
+                        = string_view("Number literal cannot end with a digit separator");
+
+                    if (lexer->current_index >= lexer->code.length)
+                    {
+                        emit_error_for_current_character(context, error_message_about_trailing_digit_separator);
+                        return false;
+                    }
+
+                    character = get_current_character(lexer);
+
+                    if (character == DIGIT_SEPARATOR_SYMBOL)
+                    {
+                        emit_error_for_current_character(context, error_message_about_trailing_digit_separator);
+                        return false;
+                    }
+                    else if (!is_ascii_digit(character))
+                    {
+                        break;
+                    }
+                }
+                else if (character == '.')
+                {
+                    if (dot_was_already_encountered)
+                    {
+                        emit_error_for_current_character(context, string_view("Second fraction separator encountered"));
+                        return false;
+                    }
+
+                    dot_was_already_encountered = true;
+                    move_to_next_character(lexer);
+
+                    const String_View error_message_about_floating_point_with_empty_fraction
+                        = string_view("Floating-point fraction must have at least one digit. "
+                                      "You can insert '0' if you want the number literal to represent "
+                                      "a floating-point number with a zero fractional part");
+
+                    if (lexer->current_index >= lexer->code.length)
+                    {
+                        emit_error_for_current_character(context, error_message_about_floating_point_with_empty_fraction);
+                        return false;
+                    }
+
+                    character = get_current_character(lexer);
+
+                    if (character == DIGIT_SEPARATOR_SYMBOL)
+                    {
+                        move_to_next_character(lexer);
+                        emit_error_for_current_character(context, string_view("Floating-point fraction cannot start with a digit separator"));
+                        return false;
+                    }
+                    else if (!is_ascii_digit(character))
+                    {
+                        emit_error_for_current_character(context, error_message_about_floating_point_with_empty_fraction);
+                        return false;
+                    }
+                }
+                else if (!is_ascii_digit(character))
+                {
+                    break;
+                }
+
                 move_to_next_character(lexer);
-                consume_characters_while_preciate_is_true(lexer, is_ascii_digit);
             }
 
             create_token(lexer, token, TOKEN_NUMBER);
