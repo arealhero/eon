@@ -23,7 +23,7 @@ create_compilation_context(Compilation_Context* context,
     context->parameter_type_ids_arena = acquire_arena_from_provider(arena_provider, string_view("function-parameter-type-ids"), MiB(10), MiB(1));
 
     context->tac_functions_arena = acquire_arena_from_provider(arena_provider, string_view("tac-functions"), MiB(10), MiB(1));
-    context->tac_instructions_arena = acquire_arena_from_provider(arena_provider, string_view("tac-instructions"), MiB(10), MiB(1));
+    context->tac_instructions_arena = acquire_arena_from_provider(arena_provider, string_view("tac-instructions"), MiB(100), MiB(1));
     context->tac_function_labels_arena = acquire_arena_from_provider(arena_provider, string_view("tac-function-labels"), MiB(10), MiB(1));
     context->tac_variables_arena = acquire_arena_from_provider(arena_provider, string_view("tac-variables"), MiB(10), MiB(1));
     context->tac_constants_arena = acquire_arena_from_provider(arena_provider, string_view("tac-constants"), MiB(10), MiB(1));
@@ -41,7 +41,7 @@ create_compilation_context(Compilation_Context* context,
     context->mir_coalescing_hints_arena = acquire_arena_from_provider(arena_provider, string_view("mir-coalescing-hints"), MiB(10), MiB(1));
     context->mir_block_layouts_arena = acquire_arena_from_provider(arena_provider, string_view("mir-block-layouts"), MiB(10), MiB(1));
 
-    context->binary_code_arena = acquire_arena_from_provider(arena_provider, string_view("binary-code"), MiB(10), MiB(1));
+    context->binary_code_arena = acquire_arena_from_provider(arena_provider, string_view("binary-code"), MiB(200), MiB(1));
     context->relocations_arena = acquire_arena_from_provider(arena_provider, string_view("relocations"), MiB(10), MiB(1));
     context->object_file_buffer_arena = acquire_arena_from_provider(arena_provider, string_view("object-file-buffer"), MiB(10), MiB(1));
 

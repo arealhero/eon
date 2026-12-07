@@ -95,12 +95,13 @@ echo === Running general tests ===
 if not exist build\tests\general mkdir build\tests\general
 call :compile tests\general\run_general_test.c build\tests\general\run_general_test || exit /B 1
 
+call :run_general_test tests\general\factorial-with-recursion || exit /B 1
+call :run_general_test tests\general\factorial-without-recursion || exit /B 1
 call :run_general_test tests\general\fibonacci-with-recursion || exit /B 1
 call :run_general_test tests\general\fibonacci-without-recursion || exit /B 1
 call :run_general_test tests\general\foreign-functions-win32 || exit /B 1
+call :run_general_test tests\general\integer-comparisons || exit /B 1
 call :run_general_test tests\general\pointers-basic || exit /B 1
-call :run_general_test tests\general\factorial-with-recursion || exit /B 1
-call :run_general_test tests\general\factorial-without-recursion || exit /B 1
 
 call :run_general_test tests\general\casts\integer-16-bit-casts || exit /B 1
 call :run_general_test tests\general\casts\integer-32-bit-boundary || exit /B 1

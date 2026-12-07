@@ -1461,6 +1461,8 @@ add_isa_constraints_to_mir_instruction(Compilation_Context* context,
 
         case MIR_DIVIDE:
         {
+            FAIL("[MIR] DIVIDE instructions are not supported yet.");
+
             // NOTE(vlad): 'imul' instruction expects the dividend, quotient and remainder to be
             //             in specific registers, so we create temporary virtual registers and force them
             //             to be in these specific registers.
@@ -1557,6 +1559,83 @@ add_isa_constraints_to_mir_instruction(Compilation_Context* context,
         {
             // NOTE(vlad): These instructions clobber EFLAGS, but since we rematerialize them we don't
             //             need to track them.
+
+            ASSERT(instruction->definitions_count == 1);
+            ASSERT(instruction->uses_count == 2);
+
+            MIR_Operand* destination = &instruction->definitions[0];
+            ASSERT(destination->kind == MIR_OPERAND_VIRTUAL_REGISTER);
+
+            MIR_Operand* first_argument = &instruction->uses[0];
+            MIR_Operand* second_argument = &instruction->uses[1];
+
+            if (first_argument->kind == MIR_OPERAND_IMMEDIATE_VALUE)
+            {
+                if (second_argument->kind == MIR_OPERAND_IMMEDIATE_VALUE)
+                {
+                    FAIL("[MIR] Found instruction with both arguments being immediage values. "
+                         "Seems like we have a bug in the constant folding pass.");
+                }
+                else if (second_argument->kind == MIR_OPERAND_VIRTUAL_REGISTER)
+                {
+                    // NOTE(vlad): Swapping the arguments so the virtual register one is always first.
+                    {
+                        MIR_Operand temp = *first_argument;
+                        *first_argument = *second_argument;
+                        *second_argument = temp;
+                    }
+
+                    switch (instruction->comparison_kind)
+                    {
+                        case COMPARISON_EQUAL:
+                        case COMPARISON_NOT_EQUAL:
+                        {
+                            // NOTE(vlad): We can just swap the arguments because these comparison kinds are commutative.
+                        } break;
+
+                        case COMPARISON_UNSIGNED_LESS:
+                        case COMPARISON_UNSIGNED_GREATER_OR_EQUAL:
+                        case COMPARISON_UNSIGNED_GREATER:
+                        case COMPARISON_UNSIGNED_LESS_OR_EQUAL:
+                        case COMPARISON_SIGNED_LESS:
+                        case COMPARISON_SIGNED_GREATER_OR_EQUAL:
+                        case COMPARISON_SIGNED_GREATER:
+                        case COMPARISON_SIGNED_LESS_OR_EQUAL:
+                        {
+                            // NOTE(vlad): We need to change the comparison kind to an opposite one so the comparison
+                            //             result does not change.
+                            instruction->comparison_kind ^= 1;
+                        } break;
+                    }
+                }
+                else
+                {
+                    UNREACHABLE();
+                }
+            }
+
+            if (second_argument->kind == MIR_OPERAND_IMMEDIATE_VALUE
+                && !x86_fits_imm32(second_argument->immediate_value))
+            {
+                // NOTE(vlad): x86_64 supports comparisons with at most a sign-extended imm32,
+                //             so we need to materialize imm64 into a fresh virtual register.
+
+                MIR_Instruction* move_instruction = prepend_instruction(context, block, instruction);
+                move_instruction->opcode = MIR_MOVE;
+
+                const Index immediate_value_register_index = create_virtual_register(function);
+
+                MIR_Operand* immediate_value_register_operand = add_new_def_operand(move_instruction);
+                immediate_value_register_operand->kind = MIR_OPERAND_VIRTUAL_REGISTER;
+                immediate_value_register_operand->virtual_register_index = immediate_value_register_index;
+
+                MIR_Operand* immediate_value_operand = add_new_use_operand(move_instruction);
+                *immediate_value_operand = *second_argument;
+
+                add_isa_constraints_to_mir_instruction(context, function, block, move_instruction);
+
+                *second_argument = *immediate_value_register_operand;
+            }
         } break;
 
         case MIR_CAST:

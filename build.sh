@@ -211,12 +211,13 @@ run_general_test()
 echo
 echo " === Running general tests ==="
 
+run_general_test tests/general/factorial-with-recursion
+run_general_test tests/general/factorial-without-recursion
 run_general_test tests/general/fibonacci-with-recursion
 run_general_test tests/general/fibonacci-without-recursion
 run_general_test tests/general/foreign-functions-macos
+run_general_test tests/general/integer-comparisons
 run_general_test tests/general/pointers-basic
-run_general_test tests/general/factorial-with-recursion
-run_general_test tests/general/factorial-without-recursion
 
 run_general_test tests/general/casts/integer-16-bit-casts
 run_general_test tests/general/casts/integer-32-bit-boundary

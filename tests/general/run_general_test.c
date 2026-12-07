@@ -151,6 +151,22 @@ eon_main(const String_View* arguments, const Size arguments_count)
             test_failed = true;
             goto cleanup;
         }
+
+        if (!strings_are_equal(compiler_process_result.stdout, ""))
+        {
+            println("--- Compiler stdout ---"
+                    "{}"
+                    "-----------------------",
+                    compiler_process_result.stdout);
+        }
+
+        if (!strings_are_equal(compiler_process_result.stderr, ""))
+        {
+            println("--- Compiler stderr ---"
+                    "{}"
+                    "-----------------------",
+                    compiler_process_result.stderr);
+        }
     }
 
     // NOTE(vlad): Linking test program.

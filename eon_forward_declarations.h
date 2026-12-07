@@ -79,20 +79,37 @@ enum Object_File_Type
 };
 typedef enum Object_File_Type Object_File_Type;
 
+// NOTE(vlad): DO NOT REORDER COMPARISON KINDS.
+//
+//             They are listed in this specific order so we can easily swap the comparison kind with a simple 'kind ^ 1'.
+//
+//             For example,
+//
+//                 lhs < rhs
+//
+//             should become
+//
+//                 rhs > lhs
+//
+//             to retain the correctness after arguments swapping, and that can be achieved with the aforementioned
+//             simple xor operation on the comparison kind.
+//
+//             Maybe in future we will change this order (e.g. for an easier condition negation during the 'if'
+//             statement's branches swapping), but that is a story for another day when we will implement optimizations.
 enum Comparison_Kind
 {
-    COMPARISON_EQUAL,
+    COMPARISON_EQUAL = 0,
     COMPARISON_NOT_EQUAL,
 
     COMPARISON_UNSIGNED_LESS,
-    COMPARISON_UNSIGNED_GREATER_OR_EQUAL,
     COMPARISON_UNSIGNED_GREATER,
     COMPARISON_UNSIGNED_LESS_OR_EQUAL,
+    COMPARISON_UNSIGNED_GREATER_OR_EQUAL,
 
     COMPARISON_SIGNED_LESS,
-    COMPARISON_SIGNED_GREATER_OR_EQUAL,
     COMPARISON_SIGNED_GREATER,
     COMPARISON_SIGNED_LESS_OR_EQUAL,
+    COMPARISON_SIGNED_GREATER_OR_EQUAL,
 };
 typedef enum Comparison_Kind Comparison_Kind;
 
