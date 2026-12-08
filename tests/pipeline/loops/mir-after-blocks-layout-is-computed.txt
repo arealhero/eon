@@ -57,14 +57,14 @@ while_loops:
        |
        | LABEL_14:
        |
-       | LABEL_16:
+       | LABEL_15:
     10 |           MOVE                RAX, RBX
     11 |           SUBTRACT            RAX, RAX, IMM 1
     12 |           MOVE                RBX, RAX
     13 |           LESS                RAX, RBX, IMM 0
     14 |           JUMP_IF_FALSE       RAX, LABEL_17
        |
-       | LABEL_18:
+       | LABEL_16:
     15 |           MOVE                RAX, RBX
        |
        | LABEL_19:
@@ -73,5 +73,5 @@ while_loops:
        |
        | LABEL_17:
        |
-       | LABEL_15:
+       | LABEL_18:
     18 |           JUMP                LABEL_14

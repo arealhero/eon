@@ -410,29 +410,19 @@ convert_move_to_load_or_store_if_needed(MIR_Instruction* instruction)
     return false;
 }
 
-internal MIR_Block*
+// TODO(vlad): Inline this function.
+internal void
 lower_ssa_block_to_mir(Compilation_Context* context,
                        Tac_Function* ssa_function,
                        MIR_Function* mir_function,
                        const Cfg_Block_Id this_ssa_block_id,
                        MIR_Block** mir_blocks_map)
 {
-    if (mir_blocks_map[this_ssa_block_id.index])
-    {
-        return mir_blocks_map[this_ssa_block_id.index];
-    }
-
     Cfg_Block* this_ssa_block = get_cfg_block_by_id(ssa_function, this_ssa_block_id);
     ASSERT(this_ssa_block != NULL);
 
-    MIR_Block* this_block = create_new_mir_block(context);
-    this_block->successors = allocate_array(context->mir_edges_arena, this_ssa_block->edges_count, MIR_Block*);
-    this_block->successors_count = this_ssa_block->edges_count;
-
-    this_block->predecessors = allocate_array(context->mir_edges_arena, this_ssa_block->predecessors_count, MIR_Block*);
-    this_block->predecessors_count = this_ssa_block->predecessors_count;
-
-    mir_blocks_map[this_ssa_block_id.index] = this_block;
+    MIR_Block* this_block = mir_blocks_map[this_ssa_block_id.index];
+    ASSERT(this_block != NULL);
 
     local_stack(MIR_Operand, parameters_stack);
 
@@ -464,11 +454,8 @@ lower_ssa_block_to_mir(Compilation_Context* context,
                                                                                           phi_node->previous_variables[phi_argument_index]);
 
             const Cfg_Block_Id predecessor_block_id = this_ssa_block->predecessors[phi_argument_index];
-            argument.source_block = lower_ssa_block_to_mir(context,
-                                                           ssa_function,
-                                                           mir_function,
-                                                           predecessor_block_id,
-                                                           mir_blocks_map);
+            argument.source_block = mir_blocks_map[predecessor_block_id.index];
+            ASSERT(argument.source_block != NULL);
 
             append_array(context->mir_operands_arena, instruction->phi_arguments, MIR_PHI_Argument, argument);
         }
@@ -837,7 +824,8 @@ lower_ssa_block_to_mir(Compilation_Context* context,
 
                 MIR_Operand* use = add_new_use_operand(instruction);
                 use->kind = MIR_OPERAND_BLOCK;
-                use->block = lower_ssa_block_to_mir(context, ssa_function, mir_function, destination_block_id, mir_blocks_map);
+                use->block = mir_blocks_map[destination_block_id.index];
+                ASSERT(use->block != NULL);
             } break;
 
             case TAC_JUMP_IF_FALSE:
@@ -857,11 +845,8 @@ lower_ssa_block_to_mir(Compilation_Context* context,
 
                 MIR_Operand* destination_operand = add_new_use_operand(instruction);
                 destination_operand->kind = MIR_OPERAND_BLOCK;
-                destination_operand->block = lower_ssa_block_to_mir(context,
-                                                                    ssa_function,
-                                                                    mir_function,
-                                                                    destination_block_id,
-                                                                    mir_blocks_map);
+                destination_operand->block = mir_blocks_map[destination_block_id.index];
+                ASSERT(destination_operand->block != NULL);
             } break;
 
             case TAC_SET_PARAMETER:
@@ -1013,11 +998,9 @@ lower_ssa_block_to_mir(Compilation_Context* context,
         const Cfg_Block_Id successor_id = this_ssa_block->edges[successor_index];
         const Cfg_Block* ssa_successor = get_cfg_block_by_id(ssa_function, successor_id);
 
-        MIR_Block* successor = lower_ssa_block_to_mir(context,
-                                                      ssa_function,
-                                                      mir_function,
-                                                      successor_id,
-                                                      mir_blocks_map);
+        MIR_Block* successor = mir_blocks_map[successor_id.index];
+        ASSERT(successor != NULL);
+
         this_block->successors[successor_index] = successor;
 
         Bool predecessor_found = false;
@@ -1038,8 +1021,6 @@ lower_ssa_block_to_mir(Compilation_Context* context,
 
         ASSERT(predecessor_found);
     }
-
-    return this_block;
 }
 
 internal void
@@ -1109,13 +1090,52 @@ lower_ssa_to_mir(Compilation_Context* context)
         Tac_Function* tac_function = &tac->functions[function_index];
         MIR_Function* mir_function = &mir->functions[function_index];
 
-        const Cfg_Block_Id entry_block_id = {0};
         MIR_Block** mir_blocks_map = allocate_array(context->scratch_arena, tac_function->cfg_blocks_count, MIR_Block*);
-        mir_function->entry_block = lower_ssa_block_to_mir(context,
-                                                           tac_function,
-                                                           mir_function,
-                                                           entry_block_id,
-                                                           mir_blocks_map);
+
+        // NOTE(vlad): Creating MIR block for every SSA CFG block.
+        {
+            for (Index block_index = 0;
+                 block_index < tac_function->cfg_blocks_count;
+                 ++block_index)
+            {
+                Cfg_Block_Id this_ssa_block_id = {0};
+                this_ssa_block_id.index = block_index;
+
+                Cfg_Block* this_ssa_block = get_cfg_block_by_id(tac_function, this_ssa_block_id);
+                ASSERT(this_ssa_block != NULL);
+
+                MIR_Block* this_block = create_new_mir_block(context);
+                this_block->successors = allocate_array(context->mir_edges_arena, this_ssa_block->edges_count, MIR_Block*);
+                this_block->successors_count = this_ssa_block->edges_count;
+
+                this_block->predecessors = allocate_array(context->mir_edges_arena, this_ssa_block->predecessors_count, MIR_Block*);
+                this_block->predecessors_count = this_ssa_block->predecessors_count;
+
+                mir_blocks_map[this_ssa_block_id.index] = this_block;
+            }
+        }
+
+        {
+            const Cfg_Block_Id entry_block_id = {0};
+            mir_function->entry_block = mir_blocks_map[entry_block_id.index];
+        }
+
+        // NOTE(vlad): Lowering every SSA CFG block to MIR block.
+        {
+            for (Index block_index = 0;
+                 block_index < tac_function->cfg_blocks_count;
+                 ++block_index)
+            {
+                Cfg_Block_Id this_ssa_block_id = {0};
+                this_ssa_block_id.index = block_index;
+
+                lower_ssa_block_to_mir(context,
+                                       tac_function,
+                                       mir_function,
+                                       this_ssa_block_id,
+                                       mir_blocks_map);
+            }
+        }
     }
 
     request_arena_reset(context->arena_provider, context->scratch_arena);

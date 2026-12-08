@@ -5,29 +5,29 @@ fibonacci:
      2 |           PUSH                RBX
      3 |           MOVE                RBX, RCX
      4 |           EQUAL               RAX, RBX, IMM 0
-     5 |           JUMP_IF_FALSE       RAX, LABEL_2
+     5 |           JUMP_IF_FALSE       RAX, LABEL_3
        |
-       | LABEL_7:
+       | LABEL_2:
      6 |           MOVE                RAX, IMM 0
      7 |           POP                 RBX
      8 |           POP                 RSI
      9 |           RETURN
        |
-       | LABEL_2:
-       |
        | LABEL_3:
-    10 |           EQUAL               RAX, RBX, IMM 1
-    11 |           JUMP_IF_FALSE       RAX, LABEL_4
        |
-       | LABEL_6:
+       | LABEL_4:
+    10 |           EQUAL               RAX, RBX, IMM 1
+    11 |           JUMP_IF_FALSE       RAX, LABEL_6
+       |
+       | LABEL_5:
     12 |           MOVE                RAX, IMM 1
     13 |           POP                 RBX
     14 |           POP                 RSI
     15 |           RETURN
        |
-       | LABEL_4:
+       | LABEL_6:
        |
-       | LABEL_5:
+       | LABEL_7:
     16 |           MOVE                RCX, RBX
     17 |           SUBTRACT            RCX, RCX, IMM 1
     18 |           GROW_STACK          IMM 40

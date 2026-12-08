@@ -64,17 +64,17 @@ while_loops:
        |
        | LABEL_14:
     14 |           PHI                 VREG 7, VREG 6, VREG 8
-    15 |           JUMP                LABEL_16
+    15 |           JUMP                LABEL_15
        |
-       | LABEL_16:
+       | LABEL_15:
     16 |           MOVE                VREG 10, VREG 7
     17 |           SUBTRACT            VREG 10, VREG 10, IMM 1
     18 |           MOVE                VREG 8, VREG 10
     19 |           LESS                VREG 11, VREG 8, IMM 0
     20 |           JUMP_IF_FALSE       VREG 11, LABEL_17
-    21 |           JUMP                LABEL_18
+    21 |           JUMP                LABEL_16
        |
-       | LABEL_18:
+       | LABEL_16:
     22 |           JUMP                LABEL_19
        |
        | LABEL_19:
@@ -82,7 +82,7 @@ while_loops:
     24 |           RETURN
        |
        | LABEL_17:
-    25 |           JUMP                LABEL_15
+    25 |           JUMP                LABEL_18
        |
-       | LABEL_15:
+       | LABEL_18:
     26 |           JUMP                LABEL_14

@@ -60,20 +60,20 @@ conditional_assignment:
      1 |           GROW_STACK          IMM 4
      2 |           STORE               STACK SLOT 0 (OFFSET 0, 4 BYTES), IMM 10
      3 |           GET_ADDRESS         RAX, STACK SLOT 0 (OFFSET 0, 4 BYTES)
-     4 |           JUMP_IF_FALSE       RCX, LABEL_7
-     5 |           JUMP                LABEL_9
+     4 |           JUMP_IF_FALSE       RCX, LABEL_8
+     5 |           JUMP                LABEL_7
+       |
+       | LABEL_7:
+     6 |           STORE               POINTER RAX (4 BYTES), IMM 20
+     7 |           JUMP                LABEL_9
        |
        | LABEL_9:
-     6 |           STORE               POINTER RAX (4 BYTES), IMM 20
-     7 |           JUMP                LABEL_8
-       |
-       | LABEL_8:
      8 |           LOAD                RAX, STACK SLOT 0 (OFFSET 0, 4 BYTES)
      9 |           SHRINK_STACK        IMM 4
     10 |           RETURN
        |
-       | LABEL_7:
-    11 |           JUMP                LABEL_8
+       | LABEL_8:
+    11 |           JUMP                LABEL_9
 
 test_direct_and_indirect_assignments:
        |
@@ -81,21 +81,21 @@ test_direct_and_indirect_assignments:
      1 |           GROW_STACK          IMM 4
      2 |           STORE               STACK SLOT 0 (OFFSET 0, 4 BYTES), IMM 10
      3 |           GET_ADDRESS         RAX, STACK SLOT 0 (OFFSET 0, 4 BYTES)
-     4 |           JUMP_IF_FALSE       RCX, LABEL_11
-     5 |           JUMP                LABEL_13
+     4 |           JUMP_IF_FALSE       RCX, LABEL_12
+     5 |           JUMP                LABEL_11
+       |
+       | LABEL_11:
+     6 |           STORE               POINTER RAX (4 BYTES), IMM 20
+     7 |           JUMP                LABEL_13
        |
        | LABEL_13:
-     6 |           STORE               POINTER RAX (4 BYTES), IMM 20
-     7 |           JUMP                LABEL_12
-       |
-       | LABEL_12:
      8 |           LOAD                RAX, STACK SLOT 0 (OFFSET 0, 4 BYTES)
      9 |           SHRINK_STACK        IMM 4
     10 |           RETURN
        |
-       | LABEL_11:
+       | LABEL_12:
     11 |           STORE               STACK SLOT 0 (OFFSET 0, 4 BYTES), IMM 20
-    12 |           JUMP                LABEL_12
+    12 |           JUMP                LABEL_13
 
 test_phi_nodes_with_stack_arguments:
        |
@@ -106,21 +106,21 @@ test_phi_nodes_with_stack_arguments:
      4 |           GET_ADDRESS         RBX, STACK SLOT 0 (OFFSET 0, 4 BYTES)
      5 |           MOVE                RAX, IMM 20
      6 |           EQUAL               RAX, RAX, IMM 20
-     7 |           JUMP_IF_FALSE       RAX, LABEL_15
-     8 |           JUMP                LABEL_17
+     7 |           JUMP_IF_FALSE       RAX, LABEL_16
+     8 |           JUMP                LABEL_15
+       |
+       | LABEL_15:
+     9 |           LOAD                RAX, STACK SLOT 0 (OFFSET 0, 4 BYTES)
+    10 |           JUMP                LABEL_17
        |
        | LABEL_17:
-     9 |           LOAD                RAX, STACK SLOT 0 (OFFSET 0, 4 BYTES)
-    10 |           JUMP                LABEL_16
-       |
-       | LABEL_16:
     11 |           SHRINK_STACK        IMM 4
     12 |           POP                 RBX
     13 |           RETURN
        |
-       | LABEL_15:
+       | LABEL_16:
     14 |           LOAD                RAX, POINTER RBX (4 BYTES)
-    15 |           JUMP                LABEL_16
+    15 |           JUMP                LABEL_17
 
 test_pointers_to_pointers:
        |
@@ -133,21 +133,21 @@ test_pointers_to_pointers:
      6 |           GET_ADDRESS         RAX, STACK SLOT 1 (OFFSET 4, 4 BYTES)
      7 |           STORE               STACK SLOT 3 (OFFSET 16, 8 BYTES), RAX
      8 |           GET_ADDRESS         RAX, STACK SLOT 2 (OFFSET 8, 8 BYTES)
-     9 |           JUMP_IF_FALSE       RCX, LABEL_19
-    10 |           JUMP                LABEL_21
+     9 |           JUMP_IF_FALSE       RCX, LABEL_20
+    10 |           JUMP                LABEL_19
+       |
+       | LABEL_19:
+    11 |           GET_ADDRESS         RAX, STACK SLOT 3 (OFFSET 16, 8 BYTES)
+    12 |           JUMP                LABEL_21
        |
        | LABEL_21:
-    11 |           GET_ADDRESS         RAX, STACK SLOT 3 (OFFSET 16, 8 BYTES)
-    12 |           JUMP                LABEL_20
-       |
-       | LABEL_20:
     13 |           LOAD                RAX, POINTER RAX (8 BYTES)
     14 |           LOAD                RAX, POINTER RAX (4 BYTES)
     15 |           SHRINK_STACK        IMM 24
     16 |           RETURN
        |
-       | LABEL_19:
-    17 |           JUMP                LABEL_20
+       | LABEL_20:
+    17 |           JUMP                LABEL_21
 
 unused_pointer_value_test:
        |
