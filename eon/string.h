@@ -24,10 +24,21 @@ is_ascii_digit(const char c)
     return ('0' <= c && c <= '9');
 }
 
+internal inline Bool
+is_ascii_hexadecimal_digit(const char c)
+{
+    return ('0' <= c && c <= '9')
+        || ('a' <= c && c <= 'f')
+        || ('A' <= c && c <= 'F');
+}
+
 internal inline Size
 c_string_length(const char* c_string)
 {
-    if (c_string == NULL) return 0;
+    if (c_string == NULL)
+    {
+        return 0;
+    }
 
     Size length = 0;
     while (c_string[length] != '\0')

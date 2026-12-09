@@ -1,6 +1,6 @@
 main: () -> s32 =
 {
-    value: s64 = 4294967295; // 0xFFFF_FFFF.
+    value: s64 = 0xFFFF_FFFF;
 
     signed32 := value as s32; // -1.
     unsigned32 := value as u32; // 4294967295.

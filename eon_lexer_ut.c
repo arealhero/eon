@@ -29,7 +29,8 @@ test_line_comments(Test_Context* test_context)
     }
 
     {
-        CREATE_TEST_COMPILATION_CONTEXT_FOR_CODE("// line comment\n123");
+        CREATE_TEST_COMPILATION_CONTEXT_FOR_CODE("// line comment\n"
+                                                 "123");
 
         Token token = {0};
 
@@ -170,6 +171,44 @@ test_line_comments(Test_Context* test_context)
 internal void
 test_numbers(Test_Context* test_context)
 {
+    {
+        CREATE_TEST_COMPILATION_CONTEXT_FOR_CODE("2");
+
+        Token token = {0};
+
+        ASSERT_TRUE(get_next_token(&context, &token));
+        ASSERT_THAT_THERE_ARE_NO_DIAGNOSTIC_MESSAGES();
+        ASSERT_ENUM_VALUES_ARE_EQUAL(token.type, TOKEN_NUMBER);
+        ASSERT_STRINGS_ARE_EQUAL(token.lexeme, "2");
+        ASSERT_EQUAL(token.location.line, 0);
+        ASSERT_EQUAL(token.location.column, 0);
+
+        ASSERT_TRUE(get_next_token(&context, &token));
+        ASSERT_THAT_THERE_ARE_NO_DIAGNOSTIC_MESSAGES();
+        ASSERT_ENUM_VALUES_ARE_EQUAL(token.type, TOKEN_EOF);
+
+        destroy_compilation_context(&context);
+    }
+
+    {
+        CREATE_TEST_COMPILATION_CONTEXT_FOR_CODE("123");
+
+        Token token = {0};
+
+        ASSERT_TRUE(get_next_token(&context, &token));
+        ASSERT_THAT_THERE_ARE_NO_DIAGNOSTIC_MESSAGES();
+        ASSERT_ENUM_VALUES_ARE_EQUAL(token.type, TOKEN_NUMBER);
+        ASSERT_STRINGS_ARE_EQUAL(token.lexeme, "123");
+        ASSERT_EQUAL(token.location.line, 0);
+        ASSERT_EQUAL(token.location.column, 0);
+
+        ASSERT_TRUE(get_next_token(&context, &token));
+        ASSERT_THAT_THERE_ARE_NO_DIAGNOSTIC_MESSAGES();
+        ASSERT_ENUM_VALUES_ARE_EQUAL(token.type, TOKEN_EOF);
+
+        destroy_compilation_context(&context);
+    }
+
     {
         CREATE_TEST_COMPILATION_CONTEXT_FOR_CODE("2 + 2");
 
@@ -337,6 +376,99 @@ test_numbers(Test_Context* test_context)
             ASSERT_STRINGS_ARE_EQUAL(token.lexeme, "1_2_3");
             ASSERT_EQUAL(token.location.line, 0);
             ASSERT_EQUAL(token.location.column, 0);
+
+            ASSERT_TRUE(get_next_token(&context, &token));
+            ASSERT_THAT_THERE_ARE_NO_DIAGNOSTIC_MESSAGES();
+            ASSERT_ENUM_VALUES_ARE_EQUAL(token.type, TOKEN_EOF);
+
+            destroy_compilation_context(&context);
+        }
+    }
+
+    // NOTE(vlad): Testing hexadecimal numbers.
+    {
+        {
+            CREATE_TEST_COMPILATION_CONTEXT_FOR_CODE("0xdeadbeef");
+
+            Token token = {0};
+
+            ASSERT_TRUE(get_next_token(&context, &token));
+            ASSERT_THAT_THERE_ARE_NO_DIAGNOSTIC_MESSAGES();
+            ASSERT_ENUM_VALUES_ARE_EQUAL(token.type, TOKEN_NUMBER);
+            ASSERT_STRINGS_ARE_EQUAL(token.lexeme, "0xdeadbeef");
+            ASSERT_EQUAL(token.location.line, 0);
+            ASSERT_EQUAL(token.location.column, 0);
+
+            ASSERT_TRUE(get_next_token(&context, &token));
+            ASSERT_THAT_THERE_ARE_NO_DIAGNOSTIC_MESSAGES();
+            ASSERT_ENUM_VALUES_ARE_EQUAL(token.type, TOKEN_EOF);
+
+            destroy_compilation_context(&context);
+        }
+
+        {
+            CREATE_TEST_COMPILATION_CONTEXT_FOR_CODE("0xdead_beef");
+
+            Token token = {0};
+
+            ASSERT_TRUE(get_next_token(&context, &token));
+            ASSERT_THAT_THERE_ARE_NO_DIAGNOSTIC_MESSAGES();
+            ASSERT_ENUM_VALUES_ARE_EQUAL(token.type, TOKEN_NUMBER);
+            ASSERT_STRINGS_ARE_EQUAL(token.lexeme, "0xdead_beef");
+            ASSERT_EQUAL(token.location.line, 0);
+            ASSERT_EQUAL(token.location.column, 0);
+
+            ASSERT_TRUE(get_next_token(&context, &token));
+            ASSERT_THAT_THERE_ARE_NO_DIAGNOSTIC_MESSAGES();
+            ASSERT_ENUM_VALUES_ARE_EQUAL(token.type, TOKEN_EOF);
+
+            destroy_compilation_context(&context);
+        }
+
+        {
+            CREATE_TEST_COMPILATION_CONTEXT_FOR_CODE("0xDEADBEEF");
+
+            Token token = {0};
+
+            ASSERT_TRUE(get_next_token(&context, &token));
+            ASSERT_THAT_THERE_ARE_NO_DIAGNOSTIC_MESSAGES();
+            ASSERT_ENUM_VALUES_ARE_EQUAL(token.type, TOKEN_NUMBER);
+            ASSERT_STRINGS_ARE_EQUAL(token.lexeme, "0xDEADBEEF");
+            ASSERT_EQUAL(token.location.line, 0);
+            ASSERT_EQUAL(token.location.column, 0);
+
+            ASSERT_TRUE(get_next_token(&context, &token));
+            ASSERT_THAT_THERE_ARE_NO_DIAGNOSTIC_MESSAGES();
+            ASSERT_ENUM_VALUES_ARE_EQUAL(token.type, TOKEN_EOF);
+
+            destroy_compilation_context(&context);
+        }
+
+        {
+            CREATE_TEST_COMPILATION_CONTEXT_FOR_CODE("0xDEADBEEF + 123");
+
+            Token token = {0};
+
+            ASSERT_TRUE(get_next_token(&context, &token));
+            ASSERT_THAT_THERE_ARE_NO_DIAGNOSTIC_MESSAGES();
+            ASSERT_ENUM_VALUES_ARE_EQUAL(token.type, TOKEN_NUMBER);
+            ASSERT_STRINGS_ARE_EQUAL(token.lexeme, "0xDEADBEEF");
+            ASSERT_EQUAL(token.location.line, 0);
+            ASSERT_EQUAL(token.location.column, 0);
+
+            ASSERT_TRUE(get_next_token(&context, &token));
+            ASSERT_THAT_THERE_ARE_NO_DIAGNOSTIC_MESSAGES();
+            ASSERT_ENUM_VALUES_ARE_EQUAL(token.type, TOKEN_PLUS);
+            ASSERT_STRINGS_ARE_EQUAL(token.lexeme, "+");
+            ASSERT_EQUAL(token.location.line, 0);
+            ASSERT_EQUAL(token.location.column, 11);
+
+            ASSERT_TRUE(get_next_token(&context, &token));
+            ASSERT_THAT_THERE_ARE_NO_DIAGNOSTIC_MESSAGES();
+            ASSERT_ENUM_VALUES_ARE_EQUAL(token.type, TOKEN_NUMBER);
+            ASSERT_STRINGS_ARE_EQUAL(token.lexeme, "123");
+            ASSERT_EQUAL(token.location.line, 0);
+            ASSERT_EQUAL(token.location.column, 13);
 
             ASSERT_TRUE(get_next_token(&context, &token));
             ASSERT_THAT_THERE_ARE_NO_DIAGNOSTIC_MESSAGES();
@@ -862,6 +994,26 @@ test_errors(Test_Context* test_context)
         const String_View expected_output = string_view("<test-input>:1:3: error: Floating-point fraction cannot start with a digit separator\n"
                                                         "  1 | 1._0\n"
                                                         "    |   ^\n");
+        ASSERT_STRINGS_ARE_EQUAL(dumped_messages, expected_output);
+
+        destroy_compilation_context(&context);
+    }
+
+    {
+        CREATE_TEST_COMPILATION_CONTEXT_FOR_CODE("0x");
+
+        Token token = {0};
+        ASSERT_FALSE(get_next_token(&context, &token));
+
+        ASSERT_TRUE(has_compilation_errors(&context));
+
+        const String_View dumped_messages = dump_diagnostic_messages(test_context->arena,
+                                                                     &context,
+                                                                     MAX_MESSAGE_LEVEL);
+
+        const String_View expected_output = string_view("<test-input>:1:2: error: Hexadecimal numbers must contain at least one digit after the '0x' prefix\n"
+                                                        "  1 | 0x\n"
+                                                        "    |  ^\n");
         ASSERT_STRINGS_ARE_EQUAL(dumped_messages, expected_output);
 
         destroy_compilation_context(&context);

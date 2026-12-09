@@ -219,31 +219,53 @@ GCC_IGNORE_WARNING(-Wconversion)
     INTERNAL_parse_##Integer_Type(const String_View string,             \
                                   Integer_Type* out_integer)            \
     {                                                                   \
-        Integer_Type result = 0;                                        \
-        Integer_Type sign = 1;                                          \
-        Index i = 0;                                                    \
-                                                                        \
-        if (i < string.length)                                          \
-        {                                                               \
-            const char c = string.data[i];                              \
-            if (c == '+')                                               \
-            {                                                           \
-                sign = 1;                                               \
-                i += 1;                                                 \
-            }                                                           \
-            else if (TYPE_IS_SIGNED(Integer_Type) && c == '-')          \
-            {                                                           \
-                sign = (Integer_Type)(-1);                              \
-                i += 1;                                                 \
-            }                                                           \
-        }                                                               \
-                                                                        \
-        if (i >= string.length)                                         \
+        if (string.length == 0)                                         \
         {                                                               \
             return false;                                               \
         }                                                               \
                                                                         \
-        for (;                                                          \
+        if (string.length > 2                                           \
+            && string.data[0] == '0'                                    \
+            && string.data[1] == 'x')                                   \
+        {                                                               \
+            /* NOTE(vlad): Parsing hexadecimal number. */               \
+                                                                        \
+            u64 result = 0;                                             \
+            for (Index i = 2;                                           \
+                 i < string.length;                                     \
+                 ++i)                                                   \
+            {                                                           \
+                const char c = string.data[i];                          \
+                                                                        \
+                if (c == DIGIT_SEPARATOR_SYMBOL)                        \
+                {                                                       \
+                    continue;                                           \
+                }                                                       \
+                else if ('0' <= c && c <= '9')                          \
+                {                                                       \
+                    result = 16 * result + (u64)(c - '0');              \
+                }                                                       \
+                else if ('a' <= c && c <= 'f')                          \
+                {                                                       \
+                    result = 16 * result + 10 + (u64)(c - 'a');         \
+                }                                                       \
+                else if ('A' <= c && c <= 'F')                          \
+                {                                                       \
+                    result = 16 * result + 10 + (u64)(c - 'A');         \
+                }                                                       \
+                else                                                    \
+                {                                                       \
+                    return false;                                       \
+                }                                                       \
+            }                                                           \
+                                                                        \
+            *out_integer = (Integer_Type)(result);                      \
+            return true;                                                \
+        }                                                               \
+                                                                        \
+        Integer_Type result = 0;                                        \
+                                                                        \
+        for (Index i = 0;                                               \
              i < string.length;                                         \
              ++i)                                                       \
         {                                                               \
@@ -261,40 +283,20 @@ GCC_IGNORE_WARNING(-Wconversion)
                                                                         \
             const Integer_Type next_digit = (Integer_Type)(c - '0');    \
                                                                         \
-            if (sign == (Integer_Type)1)                                \
+            if (result > MAX_VALUE(Integer_Type) / 10)                  \
             {                                                           \
-                if (result > MAX_VALUE(Integer_Type) / 10)              \
-                {                                                       \
-                    return false;                                       \
-                }                                                       \
-                                                                        \
-                if (result == MAX_VALUE(Integer_Type) / 10              \
-                    && next_digit > MAX_VALUE(Integer_Type) % 10)       \
-                {                                                       \
-                    return false;                                       \
-                }                                                       \
+                return false;                                           \
             }                                                           \
-            else if (TYPE_IS_SIGNED(Integer_Type) && sign == (Integer_Type)(-1)) \
-            {                                                           \
-                if (result > ABS(MIN_VALUE(Integer_Type) / 10))         \
-                {                                                       \
-                    return false;                                       \
-                }                                                       \
                                                                         \
-                if (result == ABS(MIN_VALUE(Integer_Type) / 10)         \
-                    && next_digit > ABS(MIN_VALUE(Integer_Type) % 10))  \
-                {                                                       \
-                    return false;                                       \
-                }                                                       \
-            }                                                           \
-            else                                                        \
+            if (result == MAX_VALUE(Integer_Type) / 10                  \
+                && next_digit > MAX_VALUE(Integer_Type) % 10)           \
             {                                                           \
-                UNREACHABLE();                                          \
+                return false;                                           \
             }                                                           \
                                                                         \
             result = 10 * result + next_digit;                          \
         }                                                               \
-        *out_integer = sign * result;                                   \
+        *out_integer = result;                                          \
         return true;                                                    \
     }
 

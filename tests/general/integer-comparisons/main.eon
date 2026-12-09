@@ -7,14 +7,14 @@ main: () -> s32 =
         return 1;
     }
 
-    u64_value: u64 = 18446744073709551615; // NOTE(vlad): u64 max value.
+    u64_value: u64 = 0xFFFF_FFFF_FFFF_FFFF; // NOTE(vlad): u64 max value.
 
     if u64_value != 18446744073709551615
     {
         return 2;
     }
 
-    s64_value: s64 = 9223372036854775807; // NOTE(vlad): s64 max value.
+    s64_value: s64 = 0x7FFF_FFFF_FFFF_FFFF; // NOTE(vlad): s64 max value.
 
     if s64_value != 9223372036854775807
     {

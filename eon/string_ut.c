@@ -347,18 +347,6 @@ test_integer_parsing(Test_Context* test_context)
             ASSERT_TRUE(parse_integer(string_view("124534"), &result));
             ASSERT_EQUAL(result, 124534);
         }
-
-        {
-            s32 result;
-            ASSERT_TRUE(parse_integer(string_view("+1"), &result));
-            ASSERT_EQUAL(result, 1);
-        }
-
-        {
-            s32 result;
-            ASSERT_TRUE(parse_integer(string_view("-1"), &result));
-            ASSERT_EQUAL(result, -1);
-        }
     }
 
     // NOTE(vlad): Max values of signed integers.
@@ -394,40 +382,6 @@ test_integer_parsing(Test_Context* test_context)
             ASSERT_TRUE(parse_integer(string_view(input), &result));
             ASSERT_EQUAL(result, MAX_VALUE(s64));
         }
-    }
-
-    // NOTE(vlad): Min values of signed integers.
-
-    {
-        const String input = format_string(test_context->arena, "{}", MIN_VALUE(s8));
-
-        s8 result;
-        ASSERT_TRUE(parse_integer(string_view(input), &result));
-        ASSERT_EQUAL(result, MIN_VALUE(s8));
-    }
-
-    {
-        const String input = format_string(test_context->arena, "{}", MIN_VALUE(s16));
-
-        s16 result;
-        ASSERT_TRUE(parse_integer(string_view(input), &result));
-        ASSERT_EQUAL(result, MIN_VALUE(s16));
-    }
-
-    {
-        const String input = format_string(test_context->arena, "{}", MIN_VALUE(s32));
-
-        s32 result;
-        ASSERT_TRUE(parse_integer(string_view(input), &result));
-        ASSERT_EQUAL(result, MIN_VALUE(s32));
-    }
-
-    {
-        const String input = format_string(test_context->arena, "{}", MIN_VALUE(s64));
-
-        s64 result;
-        ASSERT_TRUE(parse_integer(string_view(input), &result));
-        ASSERT_EQUAL(result, MIN_VALUE(s64));
     }
 
     // NOTE(vlad): Max values of unsigned integers.
@@ -684,6 +638,81 @@ test_integer_parsing(Test_Context* test_context)
             ASSERT_FALSE(parse_integer(string_view("-"), &result));
         }
     }
+
+    // NOTE(vlad): Test digit separators.
+    {
+        {
+            u8 result;
+            ASSERT_TRUE(parse_integer("25_5", &result));
+            ASSERT_EQUAL(result, 255);
+        }
+
+        {
+            u8 result;
+            ASSERT_TRUE(parse_integer("2_5_5", &result));
+            ASSERT_EQUAL(result, 255);
+        }
+
+        {
+            u8 result;
+            ASSERT_TRUE(parse_integer("25_5", &result));
+            ASSERT_EQUAL(result, 255);
+        }
+    }
+
+    // NOTE(vlad): Test hexadecimal numbers parsing.
+    {
+        {
+            u8 result;
+            ASSERT_TRUE(parse_integer("0xFF", &result));
+            ASSERT_EQUAL(result, MAX_VALUE(u8));
+        }
+
+        {
+            u16 result;
+            ASSERT_TRUE(parse_integer("0xFFFF", &result));
+            ASSERT_EQUAL(result, MAX_VALUE(u16));
+        }
+
+        {
+            s16 result;
+            ASSERT_TRUE(parse_integer("0xFFFF", &result));
+            ASSERT_EQUAL(result, -1);
+        }
+
+        {
+            s16 result;
+            ASSERT_TRUE(parse_integer("0xffff", &result));
+            ASSERT_EQUAL(result, -1);
+        }
+
+        {
+            s16 result;
+            ASSERT_TRUE(parse_integer("0xffFF", &result));
+            ASSERT_EQUAL(result, -1);
+        }
+
+        {
+            s16 result;
+            ASSERT_TRUE(parse_integer("0x8000", &result));
+            ASSERT_EQUAL(result, MIN_VALUE(s16));
+        }
+    }
+
+    // NOTE(vlad): Test digit separators inside hexadecimal number literals.
+    {
+        {
+            s16 result;
+            ASSERT_TRUE(parse_integer("0xFF_FF", &result));
+            ASSERT_EQUAL(result, -1);
+        }
+
+        {
+            s16 result;
+            ASSERT_TRUE(parse_integer("0xF_F_F_F", &result));
+            ASSERT_EQUAL(result, -1);
+        }
+    }
 }
 
 internal void
@@ -711,14 +740,14 @@ test_floating_point_numbers_parsing(Test_Context* test_context)
 
         {
             f32 result;
-            ASSERT_TRUE(parse_float(string_view("-1.234567"), &result));
-            ASSERT_FLOATS_ARE_EQUAL(result, -1.234567f);
+            ASSERT_TRUE(parse_float(string_view("1.234567"), &result));
+            ASSERT_FLOATS_ARE_EQUAL(result, 1.234567f);
         }
 
         {
             f64 result;
-            ASSERT_TRUE(parse_float(string_view("-1.234567"), &result));
-            ASSERT_FLOATS_ARE_EQUAL(result, -1.234567);
+            ASSERT_TRUE(parse_float(string_view("1.234567"), &result));
+            ASSERT_FLOATS_ARE_EQUAL(result, 1.234567);
         }
     }
 }

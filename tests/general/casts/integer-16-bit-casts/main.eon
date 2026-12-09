@@ -1,6 +1,6 @@
 main: () -> s32 =
 {
-    value: s64 = 65535;
+    value: s64 = 0xFFFF; // Max u16 value.
 
     unsigned_value := value as u16; // 65535.
     signed_value := value as s16; // -1.

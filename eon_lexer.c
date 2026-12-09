@@ -4,11 +4,20 @@
 
 #include <eon/io.h>
 
+enum
+{
+    EOF_CHARACTER = '\0',
+};
+
 internal inline char
 get_current_character(Lexer* lexer)
 {
-    ASSERT(lexer->current_index < lexer->code.length);
-    return lexer->code.data[lexer->current_index];
+    if (lexer->current_index < lexer->code.length)
+    {
+        return lexer->code.data[lexer->current_index];
+    }
+
+    return EOF_CHARACTER;
 }
 
 // TODO(vlad): Change the return type to 'void'?
@@ -23,6 +32,13 @@ move_to_next_character(Lexer* lexer)
     }
 
     return false;
+}
+
+internal inline char
+advance_and_get_current_character(Lexer* lexer)
+{
+    move_to_next_character(lexer);
+    return get_current_character(lexer);
 }
 
 internal inline char
@@ -138,9 +154,9 @@ get_next_token(Compilation_Context* context, Token* token)
     while (lexer->current_index < lexer->code.length)
     {
         // FIXME(vlad): Do not advance here.
-        const char current_char = consume_current_character(lexer);
+        const char previous_char = consume_current_character(lexer);
 
-        if (is_ascii_letter(current_char) || current_char == '_' || current_char == '#')
+        if (is_ascii_letter(previous_char) || previous_char == '_' || previous_char == '#')
         {
             consume_characters_while_preciate_is_true(lexer,
                                                       is_a_part_of_identifier_tail);
@@ -162,8 +178,46 @@ get_next_token(Compilation_Context* context, Token* token)
             return true;
         }
 
-        if (is_ascii_digit(current_char))
+        if (is_ascii_digit(previous_char))
         {
+            const String_View error_message_about_trailing_digit_separator
+                = string_view("Number literal cannot end with a digit separator");
+
+            if (previous_char == '0' && get_current_character(lexer) == 'x')
+            {
+                move_to_next_character(lexer);
+
+                char current_char = get_current_character(lexer);
+                if (!is_ascii_hexadecimal_digit(current_char))
+                {
+                    emit_error_for_current_character(context, string_view("Hexadecimal numbers must contain at least one digit after the '0x' prefix"));
+                    return false;
+                }
+
+                for (current_char = advance_and_get_current_character(lexer);
+                     current_char != EOF_CHARACTER;
+                     current_char = advance_and_get_current_character(lexer))
+                {
+                    if (current_char == DIGIT_SEPARATOR_SYMBOL)
+                    {
+                        current_char = advance_and_get_current_character(lexer);
+
+                        if (!is_ascii_hexadecimal_digit(current_char))
+                        {
+                            emit_error_for_current_character(context, error_message_about_trailing_digit_separator);
+                            return false;
+                        }
+                    }
+                    else if (!is_ascii_hexadecimal_digit(current_char))
+                    {
+                        break;
+                    }
+                }
+
+                create_token(lexer, token, TOKEN_NUMBER);
+                return true;
+            }
+
             Bool dot_was_already_encountered = false;
             while (lexer->current_index < lexer->code.length)
             {
@@ -171,27 +225,12 @@ get_next_token(Compilation_Context* context, Token* token)
 
                 if (character == DIGIT_SEPARATOR_SYMBOL)
                 {
-                    move_to_next_character(lexer);
+                    character = advance_and_get_current_character(lexer);
 
-                    const String_View error_message_about_trailing_digit_separator
-                        = string_view("Number literal cannot end with a digit separator");
-
-                    if (lexer->current_index >= lexer->code.length)
+                    if (!is_ascii_digit(character))
                     {
                         emit_error_for_current_character(context, error_message_about_trailing_digit_separator);
                         return false;
-                    }
-
-                    character = get_current_character(lexer);
-
-                    if (character == DIGIT_SEPARATOR_SYMBOL)
-                    {
-                        emit_error_for_current_character(context, error_message_about_trailing_digit_separator);
-                        return false;
-                    }
-                    else if (!is_ascii_digit(character))
-                    {
-                        break;
                     }
                 }
                 else if (character == '.')
@@ -203,20 +242,8 @@ get_next_token(Compilation_Context* context, Token* token)
                     }
 
                     dot_was_already_encountered = true;
-                    move_to_next_character(lexer);
 
-                    const String_View error_message_about_floating_point_with_empty_fraction
-                        = string_view("Floating-point fraction must have at least one digit. "
-                                      "You can insert '0' if you want the number literal to represent "
-                                      "a floating-point number with a zero fractional part");
-
-                    if (lexer->current_index >= lexer->code.length)
-                    {
-                        emit_error_for_current_character(context, error_message_about_floating_point_with_empty_fraction);
-                        return false;
-                    }
-
-                    character = get_current_character(lexer);
+                    character = advance_and_get_current_character(lexer);
 
                     if (character == DIGIT_SEPARATOR_SYMBOL)
                     {
@@ -226,7 +253,10 @@ get_next_token(Compilation_Context* context, Token* token)
                     }
                     else if (!is_ascii_digit(character))
                     {
-                        emit_error_for_current_character(context, error_message_about_floating_point_with_empty_fraction);
+                        emit_error_for_current_character(context,
+                                                         string_view("Floating-point fraction must have at least one digit. "
+                                                                     "You can insert '0' if you want the number literal to represent "
+                                                                     "a floating-point number with a zero fractional part"));
                         return false;
                     }
                 }
@@ -242,7 +272,7 @@ get_next_token(Compilation_Context* context, Token* token)
             return true;
         }
 
-        switch (current_char)
+        switch (previous_char)
         {
             case '(': { create_token(lexer, token, TOKEN_LEFT_PAREN); return true; } break;
             case ')': { create_token(lexer, token, TOKEN_RIGHT_PAREN); return true; } break;

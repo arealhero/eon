@@ -6,21 +6,27 @@ START: program;
 
 letter: "[a-zA-Z]";
 digit: "[0-9]";
-// hex_digit: "[a-fA-F0-9]";
+hexadecimal_digit: "[a-fA-F0-9]";
 wildcard: "_";
 digit_separator: "_";
 
 // TODO(vlad): Support scientific notation.
-// TODO(vlad): Support binary/octal/hexadecimal numbers.
+// TODO(vlad): Support binary/octal numbers.
 // XXX(vlad): Minus sign is already treated as an unary minus. Should we add the support for the plus sign by the means
 //            of an unary plus operation?
-number: digit number_tail;
+number: "0x" hexadecimal_digit hexadecimal_number_tail
+      | digit number_tail;
+
 number_tail: EPS
            | optional_digit_separator digit number_tail
            | "." floating_part;
 floating_part: digit floating_part_tail;
 floating_part_tail: EPS | optional_digit_separator digit floating_part_tail;
-optional_digit_separator: digit_separator | EPS;
+
+hexadecimal_number_tail: EPS
+                       | optional_digit_separator hexadecimal_digit hexadecimal_number_tail;
+
+optional_digit_separator: EPS | digit_separator;
 
 string_literal: "\"" ANY "\"";
 

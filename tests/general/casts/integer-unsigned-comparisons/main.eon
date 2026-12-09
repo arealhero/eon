@@ -1,6 +1,6 @@
 main: () -> s32 =
 {
-    first: u64 = 18446744073709551615; // -1 (s64).
+    first: u64 = 0xFFFF_FFFF_FFFF_FFFF; // -1 (s64).
     second: u64 = 5;
 
     if second >= first
