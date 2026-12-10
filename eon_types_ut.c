@@ -5510,6 +5510,36 @@ test_number_type_mismatches(Test_Context* test_context)
 
         destroy_compilation_context(&context);
     }
+
+    {
+        CREATE_TEST_COMPILATION_CONTEXT_FOR_CODE("foo: () -> u32 = {\n"
+                                                 "    a := -1;\n"
+                                                 "    return a;\n"
+                                                 "}");
+
+        parse_ast(&context);
+        ASSERT_THAT_THERE_ARE_NO_DIAGNOSTIC_MESSAGES();
+
+        validate_ast(&context);
+        ASSERT_THAT_THERE_ARE_NO_DIAGNOSTIC_MESSAGES();
+
+        create_lexical_scopes(&context);
+        ASSERT_THAT_THERE_ARE_NO_DIAGNOSTIC_MESSAGES();
+
+        resolve_and_validate_types(&context);
+        ASSERT_TRUE(has_diagnostic_messages(&context));
+
+        const String_View dumped_messages = dump_diagnostic_messages(test_context->arena,
+                                                                     &context,
+                                                                     MAX_MESSAGE_LEVEL);
+        // TODO(vlad): Emit a more descriptive error message: unification failed because of sign mismatch.
+        const String_View expected_output = string_view("<test-input>:3:12: error: Return type mismatch: expected 'u32', got 's8'\n"
+                                                        "  3 |     return a;\n"
+                                                        "    |            ^\n");
+        ASSERT_STRINGS_ARE_EQUAL(dumped_messages, expected_output);
+
+        destroy_compilation_context(&context);
+    }
 }
 
 internal void
