@@ -344,7 +344,7 @@ create_constraints_for_integer_value(Compilation_Context* context,
 
     if (constraints->value_is_negative)
     {
-        constraints->sign = SIGN_SIGNED;
+        constraints->sign_constraint = SIGN_CONSTRAINT_SIGNED;
 
         if (value <= (u64)(MAX_VALUE(s8)) + 1)
         {
@@ -380,12 +380,12 @@ create_constraints_for_integer_value(Compilation_Context* context,
     }
     else
     {
-        constraints->sign = SIGN_UNKNOWN;
+        constraints->sign_constraint = SIGN_CONSTRAINT_NONE;
         constraints->min_bit_width = 0;
 
         if (value > MAX_VALUE(s64))
         {
-            constraints->sign = SIGN_UNSIGNED;
+            constraints->sign_constraint = SIGN_CONSTRAINT_UNSIGNED;
             constraints->min_bit_width = 64;
         }
         else if (value > MAX_VALUE(u32))
@@ -460,17 +460,17 @@ try_to_unify_types(Compilation_Context* context,
 
         Number_Constraints* unified_constraints = &unified_type.number_constraints;
 
-        if (lhs_constraints->sign == SIGN_UNKNOWN)
+        if (lhs_constraints->sign_constraint == SIGN_CONSTRAINT_NONE)
         {
-            unified_constraints->sign = rhs_constraints->sign;
+            unified_constraints->sign_constraint = rhs_constraints->sign_constraint;
         }
-        else if (rhs_constraints->sign == SIGN_UNKNOWN)
+        else if (rhs_constraints->sign_constraint == SIGN_CONSTRAINT_NONE)
         {
-            unified_constraints->sign = lhs_constraints->sign;
+            unified_constraints->sign_constraint = lhs_constraints->sign_constraint;
         }
-        else if (lhs_constraints->sign == rhs_constraints->sign)
+        else if (lhs_constraints->sign_constraint == rhs_constraints->sign_constraint)
         {
-            unified_constraints->sign = lhs_constraints->sign;
+            unified_constraints->sign_constraint = lhs_constraints->sign_constraint;
         }
         else
         {
@@ -676,7 +676,7 @@ types_are_equal(Compilation_Context* context,
 
             return lhs_constraints->must_be_a_floating_point_number == rhs_constraints->must_be_a_floating_point_number
                 && lhs_constraints->min_bit_width == rhs_constraints->min_bit_width
-                && lhs_constraints->sign == rhs_constraints->sign;
+                && lhs_constraints->sign_constraint == rhs_constraints->sign_constraint;
         } break;
 
         case TYPE_INTEGER:
@@ -961,7 +961,7 @@ resolve_types_in_expression(Compilation_Context* context, Ast_Expression* expres
             else
             {
                 constraints->must_be_a_floating_point_number = false;
-                constraints->sign = SIGN_UNKNOWN;
+                constraints->sign_constraint = SIGN_CONSTRAINT_NONE;
 
                 u64 value;
                 if (!parse_integer(number->token.lexeme, &value))
@@ -988,7 +988,7 @@ resolve_types_in_expression(Compilation_Context* context, Ast_Expression* expres
                 {
                     // NOTE(vlad): We know that the only u64 can fit this value, but it might as well be a
                     //             floating-point number thus we are not inferring the concrete type here.
-                    constraints->sign = SIGN_UNSIGNED;
+                    constraints->sign_constraint = SIGN_CONSTRAINT_UNSIGNED;
                     constraints->min_bit_width = 64;
                 }
                 else if (value > MAX_VALUE(u32))
@@ -2436,7 +2436,7 @@ set_the_most_suitable_type_for_number_variable(struct Compilation_Context* conte
         {
             case 8:
             {
-                const Index index = (constraints->sign == SIGN_UNSIGNED
+                const Index index = (constraints->sign_constraint == SIGN_CONSTRAINT_UNSIGNED
                                      ? UNSIGNED_INT_8_TYPE_INDEX
                                      : SIGNED_INT_8_TYPE_INDEX);
 
@@ -2445,7 +2445,7 @@ set_the_most_suitable_type_for_number_variable(struct Compilation_Context* conte
 
             case 16:
             {
-                const Index index = (constraints->sign == SIGN_UNSIGNED
+                const Index index = (constraints->sign_constraint == SIGN_CONSTRAINT_UNSIGNED
                                      ? UNSIGNED_INT_16_TYPE_INDEX
                                      : SIGNED_INT_16_TYPE_INDEX);
 
@@ -2455,7 +2455,7 @@ set_the_most_suitable_type_for_number_variable(struct Compilation_Context* conte
             case 0:
             case 32:
             {
-                const Index index = (constraints->sign == SIGN_UNSIGNED
+                const Index index = (constraints->sign_constraint == SIGN_CONSTRAINT_UNSIGNED
                                      ? UNSIGNED_INT_32_TYPE_INDEX
                                      : SIGNED_INT_32_TYPE_INDEX);
 
@@ -2464,7 +2464,7 @@ set_the_most_suitable_type_for_number_variable(struct Compilation_Context* conte
 
             case 64:
             {
-                const Index index = (constraints->sign == SIGN_UNSIGNED
+                const Index index = (constraints->sign_constraint == SIGN_CONSTRAINT_UNSIGNED
                                      ? UNSIGNED_INT_64_TYPE_INDEX
                                      : SIGNED_INT_64_TYPE_INDEX);
 
