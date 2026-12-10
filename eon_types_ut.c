@@ -3345,6 +3345,93 @@ test_signed_integers(Test_Context* test_context)
             destroy_compilation_context(&context);
         }
     }
+
+    // NOTE(vlad): Test that min values of signed integers are assignable to these types.
+    {
+        {
+            CREATE_TEST_COMPILATION_CONTEXT_FOR_CODE("foo: () -> void = {\n"
+                                                     "    var: s8 = -128;\n"
+                                                     "}");
+
+            parse_ast(&context);
+            ASSERT_THAT_THERE_ARE_NO_DIAGNOSTIC_MESSAGES();
+
+            validate_ast(&context);
+            ASSERT_THAT_THERE_ARE_NO_DIAGNOSTIC_MESSAGES();
+
+            create_lexical_scopes(&context);
+            ASSERT_THAT_THERE_ARE_NO_DIAGNOSTIC_MESSAGES();
+
+            resolve_and_validate_types(&context);
+            ASSERT_THAT_THERE_ARE_NO_DIAGNOSTIC_MESSAGES();
+
+            ASSERT_EQUAL(context.ast.function_definitions_count, 1);
+
+            const Ast_Function_Definition* function_definition = &context.ast.function_definitions[0];
+
+            const Type_Id function_type_id = function_definition->type->type_id;
+            ASSERT_TYPE_IS_VALID(function_type_id);
+
+            const Type* function_type = get_type_by_id(&context, function_type_id);
+            ASSERT_ENUM_VALUES_ARE_EQUAL(function_type->kind, TYPE_FUNCTION);
+            ASSERT_TYPE_STRINGS_ARE_EQUAL(function_type_id, "() -> void");
+
+            const Function_Type_Info* info = &function_type->function_info;
+            ASSERT_EQUAL(info->parameter_type_ids_count, 0);
+
+            {
+                const Type_Id return_type_id = info->return_type_id;
+                ASSERT_TYPE_IS_VALID(return_type_id);
+                const Type* return_type = get_type_by_id(&context, return_type_id);
+                ASSERT_ENUM_VALUES_ARE_EQUAL(return_type->kind, TYPE_VOID);
+                ASSERT_TYPE_STRINGS_ARE_EQUAL(return_type_id, "void");
+            }
+
+            {
+                const Symbol* function_symbol = get_symbol_for_identifier(&context, &function_definition->name);
+                ASSERT_ENUM_VALUES_ARE_EQUAL(function_symbol->kind, SYMBOL_GLOBAL_FUNCTION);
+                ASSERT_STRINGS_ARE_EQUAL(function_symbol->name, function_definition->name.token.lexeme);
+                ASSERT_TYPE_IDS_ARE_EQUAL(function_type_id, function_symbol->type_id);
+
+                ASSERT_ENUM_VALUES_ARE_EQUAL(function_definition->type->kind, AST_TYPE_FUNCTION);
+                ASSERT_EQUAL(function_definition->type->function.parameters_count, 0);
+            }
+
+            const Ast_Code_Block* body = &function_definition->body;
+
+            ASSERT_EQUAL(body->statements_count, 1);
+            ASSERT_EQUAL(body->every_path_returns, true);
+
+            {
+                const Ast_Statement* statement = &body->statements[0];
+
+                ASSERT_ENUM_VALUES_ARE_EQUAL(statement->kind, AST_STATEMENT_VARIABLE_DEFINITION);
+                const Ast_Variable_Definition* definition = &statement->variable_definition;
+
+                {
+                    ASSERT_TRUE(definition->has_initial_value);
+
+                    const Ast_Expression* initial_value = &definition->initial_value;
+                    ASSERT_TYPE_STRINGS_ARE_EQUAL(initial_value->type_id, "s8");
+                    ASSERT_ENUM_VALUES_ARE_EQUAL(initial_value->kind, AST_EXPRESSION_NEGATE);
+
+                    const Ast_Unary_Expression* negation = &initial_value->unary_expression;
+                    ASSERT_ENUM_VALUES_ARE_EQUAL(negation->operand->kind, AST_EXPRESSION_NUMBER);
+                    ASSERT_TYPE_STRINGS_ARE_EQUAL(negation->operand->type_id, "s8");
+                }
+
+                const Ast_Type* ast_type = definition->type;
+                ASSERT_ENUM_VALUES_ARE_EQUAL(ast_type->kind, AST_TYPE_NAME);
+                ASSERT_LOCATION_STRINGS_ARE_EQUAL(&ast_type->location, "s8");
+
+                const Ast_Identifier* variable = &definition->name;
+                const Symbol* variable_symbol = get_symbol_for_identifier(&context, variable);
+                ASSERT_TYPE_STRINGS_ARE_EQUAL(variable_symbol->type_id, "s8");
+            }
+
+            destroy_compilation_context(&context);
+        }
+    }
 }
 
 internal void
@@ -5363,6 +5450,34 @@ test_number_type_mismatches(Test_Context* test_context)
         const String_View expected_output = string_view("<test-input>:4:10: error: Cannot multiply expressions of different types 's8' and 'f32'\n"
                                                         "  4 |     c := (a + 2) * b;\n"
                                                         "    |          ^~~~~~~~~~~\n");
+        ASSERT_STRINGS_ARE_EQUAL(dumped_messages, expected_output);
+
+        destroy_compilation_context(&context);
+    }
+
+    {
+        CREATE_TEST_COMPILATION_CONTEXT_FOR_CODE("foo: () -> void = {\n"
+                                                 "    a: s8 = -129;\n"
+                                                 "}");
+
+        parse_ast(&context);
+        ASSERT_THAT_THERE_ARE_NO_DIAGNOSTIC_MESSAGES();
+
+        validate_ast(&context);
+        ASSERT_THAT_THERE_ARE_NO_DIAGNOSTIC_MESSAGES();
+
+        create_lexical_scopes(&context);
+        ASSERT_THAT_THERE_ARE_NO_DIAGNOSTIC_MESSAGES();
+
+        resolve_and_validate_types(&context);
+        ASSERT_TRUE(has_diagnostic_messages(&context));
+
+        const String_View dumped_messages = dump_diagnostic_messages(test_context->arena,
+                                                                     &context,
+                                                                     MAX_MESSAGE_LEVEL);
+        const String_View expected_output = string_view("<test-input>:2:13: error: Cannot initialise variable of type 's8' with expression of type 's16'\n"
+                                                        "  2 |     a: s8 = -129;\n"
+                                                        "    |             ^~~~\n");
         ASSERT_STRINGS_ARE_EQUAL(dumped_messages, expected_output);
 
         destroy_compilation_context(&context);

@@ -62,6 +62,7 @@ typedef struct Function_Type_Info Function_Type_Info;
 
 enum Sign_Constraint
 {
+    // TODO(vlad): Rename these to SIGN_CONSTRAINT_*.
     SIGN_UNKNOWN = 0,
     SIGN_SIGNED,
     SIGN_UNSIGNED,
@@ -74,6 +75,7 @@ struct Number_Constraints
     Sign_Constraint sign;
     Index min_bit_width;
     u64 integer_value;
+    Bool value_is_negative;
 };
 typedef struct Number_Constraints Number_Constraints;
 

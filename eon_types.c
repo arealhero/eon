@@ -313,6 +313,98 @@ get_max_integer_value(const Integer_Type_Info* type_info)
     }
 }
 
+internal inline u64
+get_absolute_min_integer_value(const Integer_Type_Info* type_info)
+{
+    ASSERT(type_info->is_signed);
+
+    switch (type_info->width_in_bits)
+    {
+        case 8:  return (u64)(MAX_VALUE(s8)) + 1;
+        case 16: return (u64)(MAX_VALUE(s16)) + 1;
+        case 32: return (u64)(MAX_VALUE(s32)) + 1;
+        case 64: return (u64)(MAX_VALUE(s64)) + 1;
+
+        default:
+        {
+            FAIL("[TYPE] Unexpected integer width encountered.");
+        } break;
+    }
+}
+
+internal Bool
+create_constraints_for_integer_value(Compilation_Context* context,
+                                     Number_Constraints* constraints,
+                                     const u64 value,
+                                     const Bool value_is_negative,
+                                     const Source_Location* location)
+{
+    constraints->integer_value = value;
+    constraints->value_is_negative = value_is_negative && (value != 0); // NOTE(vlad): Integer zero is always positive.
+
+    if (constraints->value_is_negative)
+    {
+        constraints->sign = SIGN_SIGNED;
+
+        if (value <= (u64)(MAX_VALUE(s8)) + 1)
+        {
+            constraints->min_bit_width = 8;
+        }
+        else if (value <= (u64)(MAX_VALUE(s16)) + 1)
+        {
+            constraints->min_bit_width = 16;
+        }
+        else if (value <= (u64)(MAX_VALUE(s32)) + 1)
+        {
+            constraints->min_bit_width = 32;
+        }
+        else if (value <= (u64)(MAX_VALUE(s64)) + 1)
+        {
+            constraints->min_bit_width = 64;
+        }
+        else
+        {
+            Diagnostic_Message error = {0};
+            error.level = MESSAGE_LEVEL_ERROR;
+            error.location = *location;
+
+            const String error_text = format_string(context->diagnostic_message_texts_arena,
+                                                    "Number '-{}' does not fit in any signed integer type",
+                                                    value);
+
+            error.text = string_view(error_text);
+            emit_diagnostic_message(context, &error);
+
+            return false;
+        }
+    }
+    else
+    {
+        constraints->sign = SIGN_UNKNOWN;
+        constraints->min_bit_width = 0;
+
+        if (value > MAX_VALUE(s64))
+        {
+            constraints->sign = SIGN_UNSIGNED;
+            constraints->min_bit_width = 64;
+        }
+        else if (value > MAX_VALUE(u32))
+        {
+            constraints->min_bit_width = 64;
+        }
+        else if (value > MAX_VALUE(u16))
+        {
+            constraints->min_bit_width = 32;
+        }
+        else if (value > MAX_VALUE(u8))
+        {
+            constraints->min_bit_width = 16;
+        }
+    }
+
+    return true;
+}
+
 // FIXME(vlad): Add Source_Location that triggered this unification.
 internal Bool
 try_to_unify_types(Compilation_Context* context,
@@ -346,7 +438,7 @@ try_to_unify_types(Compilation_Context* context,
 
     if (rhs_root_type->kind == TYPE_VARIABLE)
     {
-        rhs_root_type->parent_type_id = lhs_root_type_id;
+ rhs_root_type->parent_type_id = lhs_root_type_id;
         return true;
     }
 
@@ -401,22 +493,38 @@ try_to_unify_types(Compilation_Context* context,
         Type* number_variable_type = lhs_root_type->kind == TYPE_NUMBER_VARIABLE ? lhs_root_type : rhs_root_type;
         Type* other_type           = lhs_root_type->kind != TYPE_NUMBER_VARIABLE ? lhs_root_type : rhs_root_type;
 
+        const Number_Constraints* constraints = &number_variable_type->number_constraints;
+
         if (other_type->kind == TYPE_INTEGER)
         {
-            if (number_variable_type->number_constraints.must_be_a_floating_point_number)
+            if (constraints->must_be_a_floating_point_number)
             {
                 return false;
             }
 
-            const u64 max_value = get_max_integer_value(&other_type->integer_info);
-            if (number_variable_type->number_constraints.integer_value > max_value)
-            {
-                return false;
-            }
+            const Integer_Type_Info* integer_info = &other_type->integer_info;
 
-            // TODO(vlad): Should we support negative numbers here? I guess not because number lexemes are unsigned
-            //             due to the unary minus is being treated as a separate unary operation and not as a
-            //             part of a number literal.
+            if (constraints->value_is_negative)
+            {
+                if (!integer_info->is_signed)
+                {
+                    return false;
+                }
+
+                const u64 absolute_min_value = get_absolute_min_integer_value(integer_info);
+                if (constraints->integer_value > absolute_min_value)
+                {
+                    return false;
+                }
+            }
+            else
+            {
+                const u64 max_value = get_max_integer_value(integer_info);
+                if (constraints->integer_value > max_value)
+                {
+                    return false;
+                }
+            }
         }
         else if (other_type->kind == TYPE_FLOAT)
         {
@@ -1116,7 +1224,78 @@ resolve_types_in_expression(Compilation_Context* context, Ast_Expression* expres
 
         case AST_EXPRESSION_NEGATE:
         {
-            FAIL("[TYPE] Negations are not supported yet");
+            Ast_Unary_Expression* negation = &expression->unary_expression;
+            ASSERT(strings_are_equal(negation->operator.lexeme, "-"));
+
+            const Expression_Result negated_expression_result = resolve_types_in_expression(context, negation->operand);
+            ASSERT(type_id_is_defined(negated_expression_result.type_id));
+
+            if (type_id_is_invalid(context, negated_expression_result.type_id))
+            {
+                expression->type_id.index = INVALID_TYPE_INDEX;
+                result.type_id.index = INVALID_TYPE_INDEX;
+                return result;
+            }
+
+            Type* expression_type = get_type_by_id(context, negated_expression_result.type_id);
+
+            // NOTE(vlad): If the operand is a number literal (possibly hidden under nested negations),
+            //             the minus sign is used to tighten the number variable constraints.
+            {
+                const Ast_Expression* core_expression = negation->operand;
+                while (core_expression->kind == AST_EXPRESSION_NEGATE)
+                {
+                    core_expression = core_expression->unary_expression.operand;
+                }
+
+                // TODO(vlad): Test the operand's sign constraint and forbid the negation of unsigned number literals.
+                //             That would essentially catch negations that would not fit in any signed integer type,
+                //             e.g. the '-UINT64_MAX' or something like that.
+
+                if (core_expression->kind == AST_EXPRESSION_NUMBER
+                    && expression_type->kind == TYPE_NUMBER_VARIABLE
+                    && !expression_type->number_constraints.must_be_a_floating_point_number)
+                {
+                    Number_Constraints* constraints = &expression_type->number_constraints;
+
+                    if (!create_constraints_for_integer_value(context,
+                                                              constraints,
+                                                              constraints->integer_value,
+                                                              !constraints->value_is_negative,
+                                                              &expression->location))
+                    {
+                        expression->type_id.index = INVALID_TYPE_INDEX;
+                        result.type_id.index = INVALID_TYPE_INDEX;
+                        return result;
+                    }
+                }
+                else if (expression_type->kind != TYPE_NUMBER_VARIABLE
+                         && expression_type->kind != TYPE_INTEGER
+                         && expression_type->kind != TYPE_FLOAT)
+                {
+                    Diagnostic_Message error = {0};
+                    error.level = MESSAGE_LEVEL_ERROR;
+                    error.location = negation->operand->location;
+
+                    const String_View expression_type_string = convert_type_to_string(context->diagnostic_message_texts_arena,
+                                                                                      context,
+                                                                                      negated_expression_result.type_id);
+
+                    const String error_text = format_string(context->diagnostic_message_texts_arena,
+                                                            "Cannot negate expression of type '{}'",
+                                                            expression_type_string);
+
+                    error.text = string_view(error_text);
+                    emit_diagnostic_message(context, &error);
+
+                    expression->type_id.index = INVALID_TYPE_INDEX;
+                    result.type_id.index = INVALID_TYPE_INDEX;
+                    return result;
+                }
+            }
+
+            expression->type_id = negated_expression_result.type_id;
+            result.type_id = negated_expression_result.type_id;
         } break;
 
         case AST_EXPRESSION_DEREFERENCE:
