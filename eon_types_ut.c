@@ -5475,9 +5475,37 @@ test_number_type_mismatches(Test_Context* test_context)
         const String_View dumped_messages = dump_diagnostic_messages(test_context->arena,
                                                                      &context,
                                                                      MAX_MESSAGE_LEVEL);
-        const String_View expected_output = string_view("<test-input>:2:13: error: Cannot initialise variable of type 's8' with expression of type 's16'\n"
+        const String_View expected_output = string_view("<test-input>:2:13: error: This number does not fit in type 's8': representable range is [-128, 127]\n"
                                                         "  2 |     a: s8 = -129;\n"
                                                         "    |             ^~~~\n");
+        ASSERT_STRINGS_ARE_EQUAL(dumped_messages, expected_output);
+
+        destroy_compilation_context(&context);
+    }
+
+    {
+        CREATE_TEST_COMPILATION_CONTEXT_FOR_CODE("foo: () -> void = {\n"
+                                                 "    a: u8 = -1;\n"
+                                                 "}");
+
+        parse_ast(&context);
+        ASSERT_THAT_THERE_ARE_NO_DIAGNOSTIC_MESSAGES();
+
+        validate_ast(&context);
+        ASSERT_THAT_THERE_ARE_NO_DIAGNOSTIC_MESSAGES();
+
+        create_lexical_scopes(&context);
+        ASSERT_THAT_THERE_ARE_NO_DIAGNOSTIC_MESSAGES();
+
+        resolve_and_validate_types(&context);
+        ASSERT_TRUE(has_diagnostic_messages(&context));
+
+        const String_View dumped_messages = dump_diagnostic_messages(test_context->arena,
+                                                                     &context,
+                                                                     MAX_MESSAGE_LEVEL);
+        const String_View expected_output = string_view("<test-input>:2:13: error: Cannot store negative number in a variable of unsigned type 'u8'\n"
+                                                        "  2 |     a: u8 = -1;\n"
+                                                        "    |             ^~\n");
         ASSERT_STRINGS_ARE_EQUAL(dumped_messages, expected_output);
 
         destroy_compilation_context(&context);

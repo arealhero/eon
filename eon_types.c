@@ -405,8 +405,16 @@ create_constraints_for_integer_value(Compilation_Context* context,
     return true;
 }
 
-// FIXME(vlad): Add Source_Location that triggered this unification.
-internal Bool
+enum Unification_Result
+{
+    UNIFICATION_OK = 0,
+    UNIFICATION_TYPE_MISMATCH,
+    UNIFICATION_NUMBER_OUT_OF_RANGE,
+    UNIFICATION_NUMBER_SIGN_MISMATCH,
+};
+typedef enum Unification_Result Unification_Result;
+
+internal Unification_Result
 try_to_unify_types(Compilation_Context* context,
                    const Type_Id lhs_type_id,
                    const Type_Id rhs_type_id)
@@ -419,7 +427,7 @@ try_to_unify_types(Compilation_Context* context,
 
     if (lhs_root_type_id.index == rhs_root_type_id.index)
     {
-        return true;
+        return UNIFICATION_OK;
     }
 
     Type* lhs_root_type = get_type_by_id(context, lhs_root_type_id);
@@ -427,19 +435,19 @@ try_to_unify_types(Compilation_Context* context,
 
     if (type_id_is_invalid(context, lhs_root_type_id) || type_id_is_invalid(context, rhs_root_type_id))
     {
-        return true;
+        return UNIFICATION_OK;
     }
 
     if (lhs_root_type->kind == TYPE_VARIABLE)
     {
         lhs_root_type->parent_type_id = rhs_root_type_id;
-        return true;
+        return UNIFICATION_OK;
     }
 
     if (rhs_root_type->kind == TYPE_VARIABLE)
     {
  rhs_root_type->parent_type_id = lhs_root_type_id;
-        return true;
+        return UNIFICATION_OK;
     }
 
     if (lhs_root_type->kind == TYPE_NUMBER_VARIABLE && rhs_root_type->kind == TYPE_NUMBER_VARIABLE)
@@ -466,7 +474,7 @@ try_to_unify_types(Compilation_Context* context,
         }
         else
         {
-            return false;
+            return UNIFICATION_NUMBER_SIGN_MISMATCH;
         }
 
         unified_constraints->must_be_a_floating_point_number = lhs_constraints->must_be_a_floating_point_number
@@ -484,7 +492,7 @@ try_to_unify_types(Compilation_Context* context,
         lhs_root_type->parent_type_id = unified_type_id;
         rhs_root_type->parent_type_id = unified_type_id;
 
-        return true;
+        return UNIFICATION_OK;
     }
     else if (lhs_root_type->kind == TYPE_NUMBER_VARIABLE || rhs_root_type->kind == TYPE_NUMBER_VARIABLE)
     {
@@ -499,7 +507,7 @@ try_to_unify_types(Compilation_Context* context,
         {
             if (constraints->must_be_a_floating_point_number)
             {
-                return false;
+                return UNIFICATION_TYPE_MISMATCH;
             }
 
             const Integer_Type_Info* integer_info = &other_type->integer_info;
@@ -508,13 +516,13 @@ try_to_unify_types(Compilation_Context* context,
             {
                 if (!integer_info->is_signed)
                 {
-                    return false;
+                    return UNIFICATION_NUMBER_SIGN_MISMATCH;
                 }
 
                 const u64 absolute_min_value = get_absolute_min_integer_value(integer_info);
                 if (constraints->integer_value > absolute_min_value)
                 {
-                    return false;
+                    return UNIFICATION_NUMBER_OUT_OF_RANGE;
                 }
             }
             else
@@ -522,7 +530,7 @@ try_to_unify_types(Compilation_Context* context,
                 const u64 max_value = get_max_integer_value(integer_info);
                 if (constraints->integer_value > max_value)
                 {
-                    return false;
+                    return UNIFICATION_NUMBER_OUT_OF_RANGE;
                 }
             }
         }
@@ -532,18 +540,17 @@ try_to_unify_types(Compilation_Context* context,
         }
         else
         {
-            return false;
+            return UNIFICATION_TYPE_MISMATCH;
         }
 
         number_variable_type->parent_type_id = other_type_id;
-        return true;
+        return UNIFICATION_OK;
     }
 
     // NOTE(vlad): Both types are concrete so their kinds should match.
     if (lhs_root_type->kind != rhs_root_type->kind)
     {
-        // XXX(vlad): Pass some information to the callee?
-        return false;
+        return UNIFICATION_TYPE_MISMATCH;
     }
 
     switch (lhs_root_type->kind)
@@ -557,7 +564,7 @@ try_to_unify_types(Compilation_Context* context,
 
         case TYPE_VOID:
         {
-            return true;
+            return UNIFICATION_OK;
         } break;
 
         case TYPE_VARIABLE:
@@ -569,18 +576,24 @@ try_to_unify_types(Compilation_Context* context,
 
         case TYPE_INTEGER:
         {
-            return lhs_root_type->integer_info.is_signed == rhs_root_type->integer_info.is_signed
-                && lhs_root_type->integer_info.width_in_bits == rhs_root_type->integer_info.width_in_bits;
+            if (lhs_root_type->integer_info.is_signed != rhs_root_type->integer_info.is_signed
+                || lhs_root_type->integer_info.width_in_bits != rhs_root_type->integer_info.width_in_bits)
+            {
+                return UNIFICATION_TYPE_MISMATCH;
+            }
         } break;
 
         case TYPE_FLOAT:
         {
-            return lhs_root_type->float_info.width_in_bits == rhs_root_type->float_info.width_in_bits;
+            if (lhs_root_type->float_info.width_in_bits != rhs_root_type->float_info.width_in_bits)
+            {
+                return UNIFICATION_TYPE_MISMATCH;
+            }
         } break;
 
         case TYPE_BOOLEAN:
         {
-            return true;
+            return UNIFICATION_OK;
         } break;
 
         case TYPE_POINTER:
@@ -590,7 +603,7 @@ try_to_unify_types(Compilation_Context* context,
 
             if (lhs_pointer_info->pointee_is_mutable && !rhs_pointer_info->pointee_is_mutable)
             {
-                return false;
+                return UNIFICATION_TYPE_MISMATCH;
             }
 
             return try_to_unify_types(context,
@@ -604,7 +617,7 @@ try_to_unify_types(Compilation_Context* context,
         } break;
     }
 
-    return true;
+    return UNIFICATION_OK;
 }
 
 internal Bool
@@ -1052,7 +1065,7 @@ resolve_types_in_expression(Compilation_Context* context, Ast_Expression* expres
                 } break;
             }
 
-            if (!try_to_unify_types(context, lhs_result.type_id, rhs_result.type_id))
+            if (try_to_unify_types(context, lhs_result.type_id, rhs_result.type_id) != UNIFICATION_OK)
             {
                 Diagnostic_Message error = {0};
                 error.level = MESSAGE_LEVEL_ERROR;
@@ -1143,7 +1156,7 @@ resolve_types_in_expression(Compilation_Context* context, Ast_Expression* expres
             const Expression_Result lhs_result = resolve_types_in_expression(context, comparison->lhs);
             const Expression_Result rhs_result = resolve_types_in_expression(context, comparison->rhs);
 
-            if (!try_to_unify_types(context, lhs_result.type_id, rhs_result.type_id))
+            if (try_to_unify_types(context, lhs_result.type_id, rhs_result.type_id) != UNIFICATION_OK)
             {
                 Diagnostic_Message error = {0};
                 error.level = MESSAGE_LEVEL_ERROR;
@@ -1440,7 +1453,7 @@ resolve_types_in_expression(Compilation_Context* context, Ast_Expression* expres
                 const Expression_Result parameter_result = resolve_types_in_expression(context, parameter);
                 const Type_Id expected_type_id = parameter_type_ids[parameter_index];
 
-                if (!try_to_unify_types(context, expected_type_id, parameter_result.type_id))
+                if (try_to_unify_types(context, expected_type_id, parameter_result.type_id) != UNIFICATION_OK)
                 {
                     Diagnostic_Message error = {0};
                     error.level = MESSAGE_LEVEL_ERROR;
@@ -1554,7 +1567,7 @@ resolve_types_in_expression(Compilation_Context* context, Ast_Expression* expres
                         //
                         if (cast->casted_expression->kind == AST_EXPRESSION_NUMBER)
                         {
-                            if (!try_to_unify_types(context, casted_expression.type_id, resulting_type_id))
+                            if (try_to_unify_types(context, casted_expression.type_id, resulting_type_id) != UNIFICATION_OK)
                             {
                                 Diagnostic_Message error = {0};
                                 error.level = MESSAGE_LEVEL_ERROR;
@@ -1657,27 +1670,93 @@ resolve_types_in_code_block(Compilation_Context* context,
                     const Expression_Result initial_value = resolve_types_in_expression(context,
                                                                                         &definition->initial_value);
 
-                    if (!try_to_unify_types(context, variable_symbol->type_id, initial_value.type_id))
+                    const Unification_Result unification_result = try_to_unify_types(context,
+                                                                                     variable_symbol->type_id,
+                                                                                     initial_value.type_id);
+
+                    switch (unification_result)
                     {
-                        Diagnostic_Message error = {0};
-                        error.level = MESSAGE_LEVEL_ERROR;
-                        error.location = definition->initial_value.location;
+                        case UNIFICATION_OK:
+                        {
+                            // NOTE(vlad): All is good, nothing to do here.
+                        } break;
 
-                        const String_View expected_type_string = convert_type_to_string(context->diagnostic_message_texts_arena,
-                                                                                        context,
-                                                                                        variable_symbol->type_id);
-                        const String_View actual_type_string = convert_type_to_string(context->diagnostic_message_texts_arena,
-                                                                                      context,
-                                                                                      initial_value.type_id);
+                        case UNIFICATION_TYPE_MISMATCH:
+                        {
+                            Diagnostic_Message error = {0};
+                            error.level = MESSAGE_LEVEL_ERROR;
+                            error.location = definition->initial_value.location;
 
-                        const String error_text = format_string(context->diagnostic_message_texts_arena,
-                                                                "Cannot initialise variable of type '{}' with expression of type '{}'",
-                                                                expected_type_string,
-                                                                actual_type_string);
+                            const String_View expected_type_string = convert_type_to_string(context->diagnostic_message_texts_arena,
+                                                                                            context,
+                                                                                            variable_symbol->type_id);
+                            const String_View actual_type_string = convert_type_to_string(context->diagnostic_message_texts_arena,
+                                                                                          context,
+                                                                                          initial_value.type_id);
 
-                        error.text = string_view(error_text);
-                        emit_diagnostic_message(context, &error);
-                        return false;
+                            const String error_text = format_string(context->diagnostic_message_texts_arena,
+                                                                    "Cannot initialise variable of type '{}' with expression of type '{}'",
+                                                                    expected_type_string,
+                                                                    actual_type_string);
+                            error.text = string_view(error_text);
+
+                            emit_diagnostic_message(context, &error);
+                            return false;
+                        } break;
+
+                        case UNIFICATION_NUMBER_OUT_OF_RANGE:
+                        {
+                            Diagnostic_Message error = {0};
+                            error.level = MESSAGE_LEVEL_ERROR;
+                            error.location = definition->initial_value.location;
+
+                            const Type* symbol_type = get_type_by_id(context, variable_symbol->type_id);
+                            ASSERT(symbol_type->kind == TYPE_INTEGER);
+
+                            const Integer_Type_Info* integer_info = &symbol_type->integer_info;
+
+                            const u64 absolute_min_value = get_absolute_min_integer_value(integer_info);
+                            const u64 max_value = get_max_integer_value(integer_info);
+
+                            const String_View expected_type_string = convert_type_to_string(context->diagnostic_message_texts_arena,
+                                                                                            context,
+                                                                                            variable_symbol->type_id);
+
+                            const String error_text = format_string(context->diagnostic_message_texts_arena,
+                                                                    "This number does not fit in type '{}': representable range is [-{}, {}]",
+                                                                    expected_type_string,
+                                                                    absolute_min_value,
+                                                                    max_value);
+                            error.text = string_view(error_text);
+
+                            emit_diagnostic_message(context, &error);
+                            return false;
+                        } break;
+
+                        case UNIFICATION_NUMBER_SIGN_MISMATCH:
+                        {
+                            Diagnostic_Message error = {0};
+                            error.level = MESSAGE_LEVEL_ERROR;
+                            error.location = definition->initial_value.location;
+
+                            const Type* symbol_type = get_type_by_id(context, variable_symbol->type_id);
+                            ASSERT(symbol_type->kind == TYPE_INTEGER);
+
+                            const Integer_Type_Info* integer_info = &symbol_type->integer_info;
+                            ASSERT(integer_info->is_signed == false);
+
+                            const String_View expected_type_string = convert_type_to_string(context->diagnostic_message_texts_arena,
+                                                                                            context,
+                                                                                            variable_symbol->type_id);
+
+                            const String error_text = format_string(context->diagnostic_message_texts_arena,
+                                                                    "Cannot store negative number in a variable of unsigned type '{}'",
+                                                                    expected_type_string);
+                            error.text = string_view(error_text);
+
+                            emit_diagnostic_message(context, &error);
+                            return false;
+                        } break;
                     }
                 }
                 else
@@ -1696,7 +1775,7 @@ resolve_types_in_code_block(Compilation_Context* context,
                 const Expression_Result lhs = resolve_types_in_expression(context, &assignment->lhs);
                 const Expression_Result rhs = resolve_types_in_expression(context, &assignment->rhs);
 
-                if (!try_to_unify_types(context, lhs.type_id, rhs.type_id))
+                if (try_to_unify_types(context, lhs.type_id, rhs.type_id) != UNIFICATION_OK)
                 {
                     Diagnostic_Message error = {0};
                     error.level = MESSAGE_LEVEL_ERROR;
@@ -1756,7 +1835,7 @@ resolve_types_in_code_block(Compilation_Context* context,
 
                 if (type_id_is_valid(context, return_result.type_id))
                 {
-                    if (!try_to_unify_types(context, return_result.type_id, expected_return_type_id))
+                    if (try_to_unify_types(context, return_result.type_id, expected_return_type_id) != UNIFICATION_OK)
                     {
                         Diagnostic_Message error = {0};
                         error.level = MESSAGE_LEVEL_ERROR;
@@ -1795,7 +1874,7 @@ resolve_types_in_code_block(Compilation_Context* context,
                 }
                 else
                 {
-                    ASSERT(try_to_unify_types(context, code_block->return_type_id, return_result.type_id));
+                    ASSERT(try_to_unify_types(context, code_block->return_type_id, return_result.type_id) == UNIFICATION_OK);
                 }
 
                 code_block->every_path_returns = true;
@@ -1811,7 +1890,7 @@ resolve_types_in_code_block(Compilation_Context* context,
                     const Expression_Result condition_result = resolve_types_in_expression(context, condition);
                     const Type_Id boolean_type_id = get_boolean_type_id(context);
 
-                    if (!try_to_unify_types(context, condition_result.type_id, boolean_type_id))
+                    if (try_to_unify_types(context, condition_result.type_id, boolean_type_id) != UNIFICATION_OK)
                     {
                         Diagnostic_Message error = {0};
                         error.level = MESSAGE_LEVEL_ERROR;
@@ -1845,7 +1924,7 @@ resolve_types_in_code_block(Compilation_Context* context,
 
                 if (body->every_path_returns)
                 {
-                    ASSERT(try_to_unify_types(context, body->return_type_id, expected_return_type_id));
+                    ASSERT(try_to_unify_types(context, body->return_type_id, expected_return_type_id) == UNIFICATION_OK);
                     code_block->every_path_returns = true;
                     code_block->return_type_id = expected_return_type_id;
                 }
@@ -1860,7 +1939,7 @@ resolve_types_in_code_block(Compilation_Context* context,
                     const Expression_Result condition_result = resolve_types_in_expression(context, condition);
                     const Type_Id boolean_type_id = get_boolean_type_id(context);
 
-                    if (!try_to_unify_types(context, condition_result.type_id, boolean_type_id))
+                    if (try_to_unify_types(context, condition_result.type_id, boolean_type_id) != UNIFICATION_OK)
                     {
                         Diagnostic_Message error = {0};
                         error.level = MESSAGE_LEVEL_ERROR;
@@ -1901,12 +1980,12 @@ resolve_types_in_code_block(Compilation_Context* context,
 
                 if (then_code_block->every_path_returns)
                 {
-                    ASSERT(try_to_unify_types(context, then_code_block->return_type_id, expected_return_type_id));
+                    ASSERT(try_to_unify_types(context, then_code_block->return_type_id, expected_return_type_id) == UNIFICATION_OK);
                 }
 
                 if (else_code_block->every_path_returns)
                 {
-                    ASSERT(try_to_unify_types(context, else_code_block->return_type_id, expected_return_type_id));
+                    ASSERT(try_to_unify_types(context, else_code_block->return_type_id, expected_return_type_id) == UNIFICATION_OK);
                 }
 
                 if (then_code_block->every_path_returns && else_code_block->every_path_returns)
@@ -1929,7 +2008,7 @@ resolve_types_in_code_block(Compilation_Context* context,
                 }
 
                 const Type_Id void_type_id = get_void_type_id(context);
-                if (!try_to_unify_types(context, return_result.type_id, void_type_id))
+                if (try_to_unify_types(context, return_result.type_id, void_type_id) != UNIFICATION_OK)
                 {
                     // FIXME(vlad): Test if returned value is discardable.
                 }
@@ -2033,7 +2112,7 @@ resolve_and_validate_types(Compilation_Context* context)
                 body->return_type_id = void_type_id;
                 body->every_path_returns = true;
             }
-            else if (!try_to_unify_types(context, body->return_type_id, void_type_id))
+            else if (try_to_unify_types(context, body->return_type_id, void_type_id) != UNIFICATION_OK)
             {
                 Diagnostic_Message error = {0};
                 error.level = MESSAGE_LEVEL_ERROR;
@@ -2075,7 +2154,7 @@ resolve_and_validate_types(Compilation_Context* context)
                 return;
             }
 
-            if (!try_to_unify_types(context, expected_return_type_id, body->return_type_id))
+            if (try_to_unify_types(context, expected_return_type_id, body->return_type_id) != UNIFICATION_OK)
             {
                 Diagnostic_Message error = {0};
                 error.level = MESSAGE_LEVEL_ERROR;
@@ -2400,7 +2479,7 @@ set_the_most_suitable_type_for_number_variable(struct Compilation_Context* conte
     }
 
     ASSERT(most_suitable_type_id.index != 0);
-    if (!try_to_unify_types(context, type_id, most_suitable_type_id))
+    if (try_to_unify_types(context, type_id, most_suitable_type_id) != UNIFICATION_OK)
     {
         FAIL("[types] Failed to unify types.");
     }
