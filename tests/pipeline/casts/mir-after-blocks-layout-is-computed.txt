@@ -17,3 +17,11 @@ s64_to_u8_cast:
      1 |           MOVE                RAX, IMM 256
      2 |           CAST                TRUNCATE RAX, RAX
      3 |           RETURN
+
+negative_number_truncation_test:
+       |
+       | LABEL_4:
+     1 |           MOVE                RAX, IMM 0xfffffffffffffff6
+     2 |           CAST                TRUNCATE RAX, RAX
+     3 |           CAST                SIGN EXTEND RAX, RAX
+     4 |           RETURN

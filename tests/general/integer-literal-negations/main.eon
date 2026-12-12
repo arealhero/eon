@@ -1,0 +1,67 @@
+get_negated_s8: () -> s8 =
+{
+    value := -128;
+    return value;
+}
+
+main: () -> s32 =
+{
+    // NOTE(vlad): Testing decimal literals.
+
+    s8_min: s8 = -128;
+    if s8_min != -128 { return 1; }
+
+    s16_min: s16 = -32768;
+    if s16_min != -32768 { return 2; }
+
+    s32_min: s32 = -2147483648;
+    if s32_min != -2147483648 { return 3; }
+
+    s64_min: s64 = -9223372036854775808;
+    if s64_min != -9223372036854775808 { return 4; }
+
+    // NOTE(vlad): Testing hexadecimal literals.
+
+    hex_s8_min: s8 = -0x80;
+    if hex_s8_min != s8_min { return 5; }
+
+    hex_s16_min: s16 = -0x8000;
+    if hex_s16_min != s16_min { return 6; }
+
+    hex_s32_min: s32 = -0x8000_0000;
+    if hex_s32_min != s32_min { return 7; }
+
+    hex_s64_min: s64 = -0x8000_0000_0000_0000;
+    if hex_s64_min != s64_min { return 8; }
+
+    // NOTE(vlad): Testing values right above the minimum value.
+
+    s8_above_min: s8 = -127;
+    if s8_above_min != -127 { return 9; }
+
+    s16_above_min: s16 = -32767;
+    if s16_above_min != -32767 { return 10; }
+
+    s32_above_min: s32 = -2147483647;
+    if s32_above_min != -2147483647 { return 11; }
+
+    s64_above_min: s64 = -9223372036854775807;
+    if s64_above_min != -9223372036854775807 { return 12; }
+
+    // NOTE(vlad): '-0' is not a negative number, hence we should be able to initialize the unsigned integer with it.
+    minus_zero: u8 = -0;
+    if minus_zero != 0 { return 13; }
+
+    double_negation: u8 = --5;
+    if double_negation != 5 { return 14; }
+
+    triple_negation: s8 = ---5;
+    if triple_negation != -5 { return 15; }
+
+    negated_cast := -(5 as s8);
+    if negated_cast != -5 { return 16; }
+
+    if get_negated_s8() != -128 { return 17; }
+
+    return 0;
+}

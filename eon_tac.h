@@ -31,6 +31,9 @@ enum Tac_Operation
     // FIXME(vlad): Add 'TAC_MOD'.
 
     TAC_COMPARE,
+
+    // NOTE(vlad): Unary operations.
+    TAC_NEGATE,
     TAC_CAST,
 
     // FIXME(vlad): Add logical operations.
@@ -193,6 +196,7 @@ typedef struct Tac_Operand Tac_Operand;
 
 struct Tac_Instruction
 {
+    // TODO(vlad): Rename to 'kind' for consistency?
     Tac_Operation operation;
     Tac_Operand destination;
     Tac_Operand first_argument;

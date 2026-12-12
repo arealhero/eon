@@ -165,6 +165,8 @@ enum MIR_Opcode
     MIR_DIVIDE,
     // TODO(vlad): MIR_AND, MIR_OR, etc.
 
+    MIR_NEGATE,
+
     MIR_COMPARE,
     MIR_CAST,
 
@@ -220,6 +222,7 @@ struct MIR_Instruction
     struct MIR_Instruction* previous_instruction;
     struct MIR_Instruction* next_instruction;
 
+    // TODO(vlad): Rename to 'kind' for consistency?
     MIR_Opcode opcode;
 
     array(Coalescing_Hint, coalescing_hints);

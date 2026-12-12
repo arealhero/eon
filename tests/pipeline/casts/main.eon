@@ -16,3 +16,10 @@ s64_to_u8_cast: () -> u8 =
     b := a as u8;
     return b;
 }
+
+negative_number_truncation_test: () -> s32 =
+{
+    value: s64 = -10;
+    truncated_value := value as s8;
+    return truncated_value as s32;
+}

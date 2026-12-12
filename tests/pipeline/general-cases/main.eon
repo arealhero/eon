@@ -77,3 +77,29 @@ function_calls: () -> s32 =
 
     return returning_value_from_a_function();
 }
+
+test_negations: () -> s32 =
+{
+    var := 10;
+    another_var := -var;
+    return another_var;
+}
+
+// FIXME(vlad): I commented out this test because we stop the compilation after type system pass if there are some
+//              errors present. We need to track which functions have no errors and proceed with the following passes
+//              to ensure that we catch as many errors as possible.
+/*
+test_repeated_negation_that_results_in_a_negative_constant: () -> u32 =
+{
+    var := ---10;
+    another_var := var;
+    return another_var; // NOTE(vlad): Return type mismatch.
+}
+*/
+
+test_repeated_negation_that_results_in_a_positive_constant: () -> u32 =
+{
+    var := ----10;
+    another_var := var;
+    return another_var; // NOTE(vlad): OK, can infer 'u32'.
+}

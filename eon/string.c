@@ -237,6 +237,7 @@ GCC_IGNORE_WARNING(-Wconversion)
             {                                                           \
                 const char c = string.data[i];                          \
                                                                         \
+                /* FIXME(vlad): Test integer overflows (underflows?) */ \
                 if (c == DIGIT_SEPARATOR_SYMBOL)                        \
                 {                                                       \
                     continue;                                           \

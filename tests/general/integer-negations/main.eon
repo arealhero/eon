@@ -1,0 +1,41 @@
+returns_five: () -> s32 =
+{
+    return 5;
+}
+
+main: () -> s32 =
+{
+    five: s8 = 5;
+    minus_five := -five;
+    if minus_five != -5 { return 1; }
+
+    minus_eight: s8 = -8;
+    eight := -minus_eight;
+    if eight != 8 { return 2; }
+
+    forty_two := 42;
+    if --forty_two != 42 { return 3; }
+
+    negated_call_result := -returns_five();
+    if negated_call_result != -5 { return 4; }
+
+    // NOTE(vlad): Testing negations as operands of comparisons.
+
+    if five < -10 { return 5; }
+    if -five >= 0 { return 6; }
+    if -five != minus_five { return 7; }
+
+    // NOTE(vlad): Testing negations in arithmetic expressions.
+
+    sum := five + -minus_eight;
+    if sum != 13 { return 8; }
+
+    negated_sum := -(five + minus_eight);
+    if negated_sum != 3 { return 9; }
+
+    negative_sum := -five - -minus_eight;
+    if negative_sum != -13 { return 10; }
+    if negative_sum != -sum { return 11; }
+
+    return 0;
+}

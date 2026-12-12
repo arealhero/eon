@@ -85,3 +85,18 @@ function_calls:
      4 |           CALL                parameter_reassignment, VREG 2
      5 |           CALL                VREG 3, returning_value_from_a_function
      6 |           RETURN              VREG 3
+
+test_negations:
+       |
+       | LABEL_14:
+     1 |           MOVE                VREG 1, IMM 10
+     2 |           NEGATE              VREG 2, VREG 1
+     3 |           MOVE                VREG 3, VREG 2
+     4 |           RETURN              VREG 3
+
+test_repeated_negation_that_results_in_a_positive_constant:
+       |
+       | LABEL_15:
+     1 |           MOVE                VREG 5, IMM 10
+     2 |           MOVE                VREG 6, VREG 5
+     3 |           RETURN              VREG 6

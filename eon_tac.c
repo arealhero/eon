@@ -529,7 +529,22 @@ lower_expression_to_tac(Compilation_Context* context,
 
         case AST_EXPRESSION_NEGATE:
         {
-            FAIL("[TAC] Negations are not supported yet");
+            const Ast_Unary_Expression* negation = &expression->unary_expression;
+
+            const Tac_Operand operand = lower_expression_to_tac(context,
+                                                                tac_function,
+                                                                parent_statement,
+                                                                negation->operand);
+
+            Tac_Instruction* instruction = add_new_instruction_to_tac_function(context,
+                                                                               tac_function,
+                                                                               parent_statement,
+                                                                               expression);
+            instruction->operation = TAC_NEGATE;
+            instruction->destination = create_tac_temporary_variable(context, expression->type_id);
+            instruction->first_argument = operand;
+
+            result = instruction->destination;
         } break;
 
         case AST_EXPRESSION_DEREFERENCE:

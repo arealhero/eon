@@ -21,3 +21,13 @@ s64_to_u8_cast:
      3 |           MOVE                VREG 3, VREG 2
      4 |           MOVE                RAX, VREG 3
      5 |           RETURN
+
+negative_number_truncation_test:
+       |
+       | LABEL_4:
+     1 |           MOVE                VREG 2, IMM 0xfffffffffffffff6
+     2 |           CAST                TRUNCATE VREG 3, VREG 2
+     3 |           MOVE                VREG 4, VREG 3
+     4 |           CAST                SIGN EXTEND VREG 5, VREG 4
+     5 |           MOVE                RAX, VREG 5
+     6 |           RETURN

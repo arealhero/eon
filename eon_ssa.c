@@ -961,7 +961,8 @@ perform_constant_folding(Compilation_Context* context)
                         continue;
                     }
 
-                    const Bool is_a_foldable_unary_operation = (instruction->operation == TAC_CAST
+                    const Bool is_a_foldable_unary_operation = ((instruction->operation == TAC_CAST
+                                                                 || instruction->operation == TAC_NEGATE)
                                                                 && instruction->first_argument.kind == TAC_OPERAND_CONSTANT);
                     const Bool is_a_foldable_binary_operation = ((instruction->operation == TAC_ADD
                                                                   || instruction->operation == TAC_SUBTRACT
@@ -991,105 +992,149 @@ perform_constant_folding(Compilation_Context* context)
 
                     if (is_a_foldable_unary_operation)
                     {
-                        ASSERT(instruction->operation == TAC_CAST);
-
-                        ASSERT(instruction->cast_kind != CAST_TRIVIAL);
-
-                        const Tac_Constant* source_argument = get_tac_constant_by_id(tac, instruction->first_argument.constant_id);
-
-                        const Type* destination_type = get_type_by_id(context, destination->type_id);
-                        const Type* constant_type = get_type_by_id(context, source_argument->type_id);
-
-                        folded_constant.type_id = destination->type_id;
-
-                        if (destination_type->kind == TYPE_BOOLEAN)
+                        if (instruction->operation == TAC_CAST)
                         {
-                            FAIL("[MIR] Create a separate Cast_Type for BOOLEAN -> INTEGER casts?");
+                            ASSERT(instruction->cast_kind != CAST_TRIVIAL);
 
-                            // NOTE(vlad): Constant cannot be boolean, because in that case the CAST would not be
-                            //             created at all due to its triviality.
-                            ASSERT(constant_type->kind != TYPE_BOOLEAN);
+                            const Tac_Constant* source_argument = get_tac_constant_by_id(tac, instruction->first_argument.constant_id);
 
-                            ASSERT(constant_type->kind == TYPE_INTEGER);
-                            folded_constant.boolean_value = source_argument->integer_value != 0;
-                        }
-                        else if (destination_type->kind == TYPE_INTEGER)
-                        {
-                            if (constant_type->kind == TYPE_BOOLEAN)
+                            const Type* destination_type = get_type_by_id(context, destination->type_id);
+                            const Type* constant_type = get_type_by_id(context, source_argument->type_id);
+
+                            folded_constant.type_id = destination->type_id;
+
+                            if (destination_type->kind == TYPE_BOOLEAN)
                             {
-                                ASSERT(instruction->cast_kind == CAST_ZERO_EXTEND);
-                                folded_constant.integer_value = source_argument->boolean_value ? 1 : 0;
+                                // NOTE(vlad): Constant cannot be boolean, because in that case the CAST would not be
+                                //             created at all due to its triviality.
+                                ASSERT(constant_type->kind != TYPE_BOOLEAN);
+
+                                ASSERT(constant_type->kind == TYPE_INTEGER);
+                                folded_constant.boolean_value = source_argument->integer_value != 0;
+
+                                FAIL("[MIR] Create a separate Cast_Type for BOOLEAN -> INTEGER casts?");
                             }
-                            else if (constant_type->kind == TYPE_INTEGER)
+                            else if (destination_type->kind == TYPE_INTEGER)
                             {
-                                const Integer_Type_Info* destination_info = &destination_type->integer_info;
-                                const Integer_Type_Info* constant_info = &constant_type->integer_info;
-
-                                // NOTE(vlad): We normalize the resulting value here. That is basically what we need
-                                //             to do at runtime, but in this case we have the information needed
-                                //             to perform it at compile time.
-
-                                const Bool to_type_is_signed = destination_info->is_signed;
-                                const Size to_width_in_bits = destination_info->width_in_bits;
-                                const Size from_width_in_bits = constant_info->width_in_bits;
-
-                                ASSERT(to_width_in_bits != 0);
-                                ASSERT(from_width_in_bits != 0);
-                                ASSERT(to_width_in_bits != from_width_in_bits);
-
-                                Bool result_is_signed = false;
-                                switch (instruction->cast_kind)
+                                if (constant_type->kind == TYPE_BOOLEAN)
                                 {
-                                    case CAST_TRIVIAL:
+                                    ASSERT(instruction->cast_kind == CAST_ZERO_EXTEND);
+                                    folded_constant.integer_value = source_argument->boolean_value ? 1 : 0;
+                                }
+                                else if (constant_type->kind == TYPE_INTEGER)
+                                {
+                                    const Integer_Type_Info* destination_info = &destination_type->integer_info;
+                                    const Integer_Type_Info* constant_info = &constant_type->integer_info;
+
+                                    // NOTE(vlad): We normalize the resulting value here. That is basically what we need
+                                    //             to do at runtime, but in this case we have the information needed
+                                    //             to perform it at compile time.
+
+                                    const Bool to_type_is_signed = destination_info->is_signed;
+                                    const Size to_width_in_bits = destination_info->width_in_bits;
+                                    const Size from_width_in_bits = constant_info->width_in_bits;
+
+                                    ASSERT(to_width_in_bits != 0);
+                                    ASSERT(from_width_in_bits != 0);
+                                    ASSERT(to_width_in_bits != from_width_in_bits);
+
+                                    Bool result_is_signed = false;
+                                    switch (instruction->cast_kind)
                                     {
-                                        UNREACHABLE();
+                                        case CAST_TRIVIAL:
+                                        {
+                                            UNREACHABLE();
+                                        }
+
+                                        case CAST_TRUNCATE:
+                                        {
+                                            ASSERT(from_width_in_bits > to_width_in_bits);
+                                            result_is_signed = to_type_is_signed;
+                                        } break;
+
+                                        case CAST_ZERO_EXTEND:
+                                        {
+                                            ASSERT(from_width_in_bits < to_width_in_bits);
+                                            result_is_signed = false;
+                                        } break;
+
+                                        case CAST_SIGN_EXTEND:
+                                        {
+                                            ASSERT(from_width_in_bits < to_width_in_bits);
+                                            result_is_signed = true;
+                                        } break;
                                     }
 
-                                    case CAST_TRUNCATE:
+                                    // NOTE(vlad): For truncate: destination width, for extend: source width.
+                                    const Size extension_width = MIN(from_width_in_bits, to_width_in_bits);
+
+                                    // NOTE(vlad): Casts with extension width = 64 are trivial.
+                                    ASSERT(extension_width == 8 || extension_width == 16 || extension_width == 32);
+
+                                    u64 value = source_argument->integer_value;
+
+                                    const u64 mask = (1 << extension_width) - 1;
+                                    value &= mask;
+
+                                    if (result_is_signed)
                                     {
-                                        ASSERT(from_width_in_bits > to_width_in_bits);
-                                        result_is_signed = to_type_is_signed;
-                                    } break;
+                                        const u64 sign_bit = (u64)(1) << (extension_width - 1);
 
-                                    case CAST_ZERO_EXTEND:
-                                    {
-                                        ASSERT(from_width_in_bits < to_width_in_bits);
-                                        result_is_signed = false;
-                                    } break;
-
-                                    case CAST_SIGN_EXTEND:
-                                    {
-                                        ASSERT(from_width_in_bits < to_width_in_bits);
-                                        result_is_signed = true;
-                                    } break;
-                                }
-
-                                // NOTE(vlad): For truncate: destination width, for extend: source width.
-                                const Size extension_width = MIN(from_width_in_bits, to_width_in_bits);
-
-                                // NOTE(vlad): Casts with extension width = 64 are trivial.
-                                ASSERT(extension_width == 8 || extension_width == 16 || extension_width == 32);
-
-                                u64 value = source_argument->integer_value;
-
-                                const u64 mask = (1 << extension_width) - 1;
-                                value &= mask;
-
-                                if (result_is_signed)
-                                {
-                                    const u64 sign_bit = 1 << (extension_width - 1);
-
-                                    if (value & sign_bit)
-                                    {
-                                        value |= ~mask;
+                                        if (value & sign_bit)
+                                        {
+                                            value |= ~mask;
+                                        }
                                     }
-                                }
 
-                                folded_constant.integer_value = value;
+                                    folded_constant.integer_value = value;
+                                }
+                                else
+                                {
+                                    UNREACHABLE();
+                                }
                             }
                             else
                             {
                                 UNREACHABLE();
+                            }
+                        }
+                        else if (instruction->operation == TAC_NEGATE)
+                        {
+                            const Tac_Constant* source_argument = get_tac_constant_by_id(tac, instruction->first_argument.constant_id);
+                            const Type* constant_type = get_type_by_id(context, source_argument->type_id);
+
+                            folded_constant.type_id = destination->type_id;
+
+                            switch (constant_type->kind)
+                            {
+                                case TYPE_INTEGER:
+                                {
+                                    // FIXME(vlad): Test overflows (and underflows?) here.
+                                    folded_constant.integer_value = ~source_argument->integer_value + 1;
+                                } break;
+
+                                case TYPE_FLOAT:
+                                {
+                                    const Float_Type_Info* info = &constant_type->float_info;
+
+                                    if (info->width_in_bits == 0 || info->width_in_bits == 32)
+                                    {
+                                        folded_constant.float32_value = -source_argument->float32_value;
+                                    }
+                                    else if (info->width_in_bits == 64)
+                                    {
+                                        folded_constant.float64_value = -source_argument->float64_value;
+                                    }
+                                    else
+                                    {
+                                        UNREACHABLE();
+                                    }
+                                } break;
+
+                                default:
+                                {
+                                    UNREACHABLE();
+                                } break;
                             }
                         }
                         else

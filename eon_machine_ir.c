@@ -25,6 +25,7 @@ instruction_is_a_block_terminator(const MIR_Instruction* instruction)
         case MIR_SUBTRACT:
         case MIR_MULTIPLY:
         case MIR_DIVIDE:
+        case MIR_NEGATE:
         case MIR_COMPARE:
         case MIR_CAST:
         case MIR_LOAD:
@@ -704,6 +705,45 @@ lower_ssa_block_to_mir(Compilation_Context* context,
                 ASSERT(instruction->to_width_in_bits != 0);
             } break;
 
+            case TAC_NEGATE:
+            {
+                ASSERT(ssa_destination->kind == TAC_OPERAND_VARIABLE);
+                ASSERT(ssa_first_argument->kind != TAC_OPERAND_NONE);
+                ASSERT(ssa_second_argument->kind == TAC_OPERAND_NONE);
+
+                MIR_Instruction* instruction = add_new_instruction_to_mir_block(context, this_block);
+                instruction->opcode = MIR_NEGATE;
+
+                MIR_Operand* def = add_new_def_operand(instruction);
+                *def = get_operand_for_tac_variable(context, ssa_destination->variable_id);
+
+                {
+                    MIR_Operand* argument = add_new_use_operand(instruction);
+                    switch (ssa_first_argument->kind)
+                    {
+                        case TAC_OPERAND_VARIABLE:
+                        {
+                            *argument = get_operand_for_tac_variable(context, ssa_first_argument->variable_id);
+                        } break;
+
+                        case TAC_OPERAND_CONSTANT:
+                        {
+                            make_immediate_value_for_constant(context, argument, ssa_first_argument->constant_id);
+                        } break;
+
+                        case TAC_OPERAND_NONE:
+                        case TAC_OPERAND_FUNCTION_LABEL:
+                        case TAC_OPERAND_FOREIGN_FUNCTION:
+                        case TAC_OPERAND_LABEL:
+                        case TAC_OPERAND_PARAMETER_INDEX:
+                        case TAC_OPERAND_NUMBER_OF_ARGUMENTS:
+                        {
+                            FAIL("[MIR] Unexpected negation operand kind encountered.");
+                        } break;
+                    }
+                }
+            } break;
+
             case TAC_ADD:
             case TAC_SUBTRACT:
             case TAC_MULTIPLY:
@@ -1313,7 +1353,7 @@ add_isa_constraints_to_mir_instruction(Compilation_Context* context,
             if (first_argument->kind == MIR_OPERAND_IMMEDIATE_VALUE
                 && second_argument->kind == MIR_OPERAND_IMMEDIATE_VALUE)
             {
-                FAIL("[MIR] Found instruction with both arguments being immediage values. "
+                FAIL("[MIR] Found instruction with both arguments being immediate values. "
                         "Seems like we have a bug in the constant folding pass.");
             }
 
@@ -1403,7 +1443,7 @@ add_isa_constraints_to_mir_instruction(Compilation_Context* context,
             if (first_argument->kind == MIR_OPERAND_IMMEDIATE_VALUE
                 && second_argument->kind == MIR_OPERAND_IMMEDIATE_VALUE)
             {
-                FAIL("[MIR] Found instruction with both arguments being immediage values. "
+                FAIL("[MIR] Found instruction with both arguments being immediate values. "
                         "Seems like we have a bug in the constant folding pass.");
             }
 
@@ -1481,8 +1521,6 @@ add_isa_constraints_to_mir_instruction(Compilation_Context* context,
 
         case MIR_DIVIDE:
         {
-            FAIL("[MIR] DIVIDE instructions are not supported yet.");
-
             // NOTE(vlad): 'imul' instruction expects the dividend, quotient and remainder to be
             //             in specific registers, so we create temporary virtual registers and force them
             //             to be in these specific registers.
@@ -1573,6 +1611,54 @@ add_isa_constraints_to_mir_instruction(Compilation_Context* context,
 
                 add_isa_constraints_to_mir_instruction(context, function, block, move_instruction);
             }
+
+            FAIL("[MIR] DIVIDE instructions are not supported yet.");
+        } break;
+
+        case MIR_NEGATE:
+        {
+            ASSERT(instruction->definitions_count == 1);
+            ASSERT(instruction->uses_count == 1);
+
+            MIR_Operand* destination = &instruction->definitions[0];
+            ASSERT(destination->kind == MIR_OPERAND_VIRTUAL_REGISTER);
+
+            MIR_Operand* argument_operand = &instruction->uses[0];
+            if (argument_operand->kind == MIR_OPERAND_IMMEDIATE_VALUE)
+            {
+                FAIL("[MIR] Found instruction with immediate value argument. "
+                        "Seems like we have a bug in the constant folding pass.");
+            }
+
+            ASSERT(argument_operand->kind == MIR_OPERAND_VIRTUAL_REGISTER);
+
+            // NOTE(vlad): Converting
+            //
+            //                 VREG1 = -VREG2
+            //
+            //             into
+            //
+            //                 VREG1 = VREG2
+            //                 VREG1 = -VREG1
+            //
+            //             due to the two-address nature of the 'neg' instruction on x86.
+
+            {
+                MIR_Instruction* move_instruction = prepend_instruction(context, block, instruction);
+                move_instruction->opcode = MIR_MOVE;
+
+                MIR_Operand* move_destination_operand = add_new_def_operand(move_instruction);
+                *move_destination_operand = *destination;
+
+                MIR_Operand* move_source_operand = add_new_use_operand(move_instruction);
+                *move_source_operand = *argument_operand;
+
+                add_isa_constraints_to_mir_instruction(context, function, block, move_instruction);
+            }
+
+            {
+                *argument_operand = *destination;
+            }
         } break;
 
         case MIR_COMPARE:
@@ -1593,7 +1679,7 @@ add_isa_constraints_to_mir_instruction(Compilation_Context* context,
             {
                 if (second_argument->kind == MIR_OPERAND_IMMEDIATE_VALUE)
                 {
-                    FAIL("[MIR] Found instruction with both arguments being immediage values. "
+                    FAIL("[MIR] Found instruction with both arguments being immediate values. "
                          "Seems like we have a bug in the constant folding pass.");
                 }
                 else if (second_argument->kind == MIR_OPERAND_VIRTUAL_REGISTER)

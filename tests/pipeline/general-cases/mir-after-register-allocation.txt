@@ -105,3 +105,16 @@ function_calls:
     12 |           CALL                returning_value_from_a_function
     13 |           SHRINK_STACK        IMM 40
     14 |           RETURN
+
+test_negations:
+       |
+       | LABEL_14:
+     1 |           MOVE                RAX, IMM 10
+     2 |           NEGATE              RAX, RAX
+     3 |           RETURN
+
+test_repeated_negation_that_results_in_a_positive_constant:
+       |
+       | LABEL_15:
+     1 |           MOVE                RAX, IMM 10
+     2 |           RETURN

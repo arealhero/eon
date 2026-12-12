@@ -12,3 +12,10 @@ s64_to_u8_cast:
      2 |           CAST             TRUNCATE VARIABLE u8 <temp_1>@1, VARIABLE s64 a@1
      3 |           ASSIGN           VARIABLE u8 b@1, VARIABLE u8 <temp_1>@1
      4 |           RETURN           VARIABLE u8 b@1
+
+negative_number_truncation_test:
+     1 |           ASSIGN           VARIABLE s64 value@1, CONSTANT s64 -10
+     2 |           CAST             TRUNCATE VARIABLE s8 <temp_1>@1, VARIABLE s64 value@1
+     3 |           ASSIGN           VARIABLE s8 truncated_value@1, VARIABLE s8 <temp_1>@1
+     4 |           CAST             SIGN EXTEND VARIABLE s32 <temp_3>@1, VARIABLE s8 truncated_value@1
+     5 |           RETURN           VARIABLE s32 <temp_3>@1
