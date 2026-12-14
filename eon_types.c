@@ -1036,10 +1036,10 @@ resolve_types_in_expression(Compilation_Context* context, Ast_Expression* expres
         case AST_EXPRESSION_MULTIPLY:
         case AST_EXPRESSION_DIVIDE:
         {
-            Ast_Binary_Expression* comparison = &expression->binary_expression;
+            Ast_Binary_Expression* binary_expression = &expression->binary_expression;
 
-            const Expression_Result lhs_result = resolve_types_in_expression(context, comparison->lhs);
-            const Expression_Result rhs_result = resolve_types_in_expression(context, comparison->rhs);
+            const Expression_Result lhs_result = resolve_types_in_expression(context, binary_expression->lhs);
+            const Expression_Result rhs_result = resolve_types_in_expression(context, binary_expression->rhs);
 
             String_View operation = {0};
             switch (expression->kind)
@@ -1103,12 +1103,12 @@ resolve_types_in_expression(Compilation_Context* context, Ast_Expression* expres
             switch (expression_type->kind)
             {
                 case TYPE_UNDEFINED:
-                case TYPE_INVALID:
                 case TYPE_KIND_COUNT:
                 {
                     UNREACHABLE();
                 } break;
 
+                case TYPE_INVALID:
                 case TYPE_INTEGER:
                 case TYPE_FLOAT:
                 case TYPE_BOOLEAN:
@@ -1193,12 +1193,12 @@ resolve_types_in_expression(Compilation_Context* context, Ast_Expression* expres
             switch (expression_type->kind)
             {
                 case TYPE_UNDEFINED:
-                case TYPE_INVALID:
                 case TYPE_KIND_COUNT:
                 {
                     UNREACHABLE();
                 } break;
 
+                case TYPE_INVALID:
                 case TYPE_INTEGER:
                 case TYPE_FLOAT:
                 case TYPE_BOOLEAN:

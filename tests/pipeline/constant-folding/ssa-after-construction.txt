@@ -29,3 +29,14 @@ else_branch_elimination:
      5 |           RETURN           CONSTANT s32 10
      6 | LABEL_1:
      7 |           RETURN           CONSTANT s32 20
+
+test_signed_integer_overflow:
+     1 |           ADD              VARIABLE u8 <temp_1>@1, CONSTANT u8 200, CONSTANT u8 100
+     2 |           EQUAL            VARIABLE bool <temp_2>@1, VARIABLE u8 <temp_1>@1, CONSTANT u8 44
+     3 |           ASSIGN           VARIABLE bool condition@1, VARIABLE bool <temp_2>@1
+     4 |           JUMP_IF_FALSE    LABEL_1, VARIABLE bool condition@1
+     5 |           JUMP             LABEL_3
+     6 | LABEL_3:
+     7 |           RETURN           CONSTANT s32 1
+     8 | LABEL_1:
+     9 |           RETURN           CONSTANT s32 0

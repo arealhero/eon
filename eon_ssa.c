@@ -930,6 +930,32 @@ find_unused_ssa_assignments(Compilation_Context* context)
     }
 }
 
+internal inline u64
+normalize_integer_value(u64 value,
+                        const Size extension_width,
+                        const Bool is_signed)
+{
+    if (extension_width == 64)
+    {
+        return value;
+    }
+
+    const u64 mask = ((u64)(1) << extension_width) - 1;
+    value &= mask;
+
+    if (is_signed)
+    {
+        const u64 sign_bit = (u64)(1) << (extension_width - 1);
+
+        if (value & sign_bit)
+        {
+            value |= ~mask;
+        }
+    }
+
+    return value;
+}
+
 internal void
 perform_constant_folding(Compilation_Context* context)
 {
@@ -1071,22 +1097,9 @@ perform_constant_folding(Compilation_Context* context)
                                     // NOTE(vlad): Casts with extension width = 64 are trivial.
                                     ASSERT(extension_width == 8 || extension_width == 16 || extension_width == 32);
 
-                                    u64 value = source_argument->integer_value;
-
-                                    const u64 mask = (1 << extension_width) - 1;
-                                    value &= mask;
-
-                                    if (result_is_signed)
-                                    {
-                                        const u64 sign_bit = (u64)(1) << (extension_width - 1);
-
-                                        if (value & sign_bit)
-                                        {
-                                            value |= ~mask;
-                                        }
-                                    }
-
-                                    folded_constant.integer_value = value;
+                                    folded_constant.integer_value = normalize_integer_value(source_argument->integer_value,
+                                                                                            extension_width,
+                                                                                            result_is_signed);
                                 }
                                 else
                                 {
@@ -1109,8 +1122,12 @@ perform_constant_folding(Compilation_Context* context)
                             {
                                 case TYPE_INTEGER:
                                 {
-                                    // FIXME(vlad): Test overflows (and underflows?) here.
-                                    folded_constant.integer_value = ~source_argument->integer_value + 1;
+                                    const Integer_Type_Info* info = &constant_type->integer_info;
+
+                                    const u64 value = ~source_argument->integer_value + 1;
+                                    folded_constant.integer_value = normalize_integer_value(value,
+                                                                                            info->width_in_bits,
+                                                                                            info->is_signed);
                                 } break;
 
                                 case TYPE_FLOAT:
@@ -1166,9 +1183,14 @@ perform_constant_folding(Compilation_Context* context)
                                 {                                       \
                                     case TYPE_INTEGER:                  \
                                     {                                   \
-                                        folded_constant.integer_value = (first_argument->integer_value \
-                                                                         operator \
-                                                                         second_argument->integer_value); \
+                                        const Integer_Type_Info* info = &argument_type->integer_info; \
+                                                                        \
+                                        const u64 value = (first_argument->integer_value \
+                                                           operator     \
+                                                           second_argument->integer_value); \
+                                        folded_constant.integer_value = normalize_integer_value(value, \
+                                                                                                info->width_in_bits, \
+                                                                                                info->is_signed); \
                                     } break;                            \
                                                                         \
                                     case TYPE_FLOAT:                    \

@@ -28,3 +28,18 @@ else_branch_elimination:
        | LABEL_6:
      2 |           MOVE                RAX, IMM 10
      3 |           RETURN
+
+test_signed_integer_overflow:
+       |
+       | LABEL_7:
+     1 |           MOVE                RAX, IMM 1
+     2 |           JUMP_IF_FALSE       RAX, LABEL_9
+     3 |           JUMP                LABEL_8
+       |
+       | LABEL_8:
+     4 |           MOVE                RAX, IMM 1
+     5 |           RETURN
+       |
+       | LABEL_9:
+     6 |           MOVE                RAX, IMM 0
+     7 |           RETURN

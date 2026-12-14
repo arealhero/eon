@@ -25,3 +25,16 @@ else_branch_elimination:
        |
        | LABEL_6:
      2 |           RETURN              IMM 10
+
+test_signed_integer_overflow:
+       |
+       | LABEL_7:
+     1 |           MOVE                VREG 3, IMM 1
+     2 |           JUMP_IF_FALSE       VREG 3, LABEL_9
+     3 |           JUMP                LABEL_8
+       |
+       | LABEL_8:
+     4 |           RETURN              IMM 1
+       |
+       | LABEL_9:
+     5 |           RETURN              IMM 0

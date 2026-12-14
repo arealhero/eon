@@ -32,3 +32,20 @@ else_branch_elimination: () -> s32 =
         return 20;
     }
 }
+
+test_signed_integer_overflow: () -> s32 =
+{
+    condition := (200 as u8 + 100 as u8) == 44;
+    if condition { return 1; }
+    else { return 0; }
+
+    // FIXME(vlad): Rewrite this test like this, but we need to fix the error message beforehand.
+    // if (200 as u8 + 100 as u8) == 44
+    // {
+    //     return 0;
+    // }
+    // else
+    // {
+    //     return 1;
+    // }
+}
