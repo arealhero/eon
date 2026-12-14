@@ -1268,7 +1268,7 @@ perform_constant_folding(Compilation_Context* context)
                                     DECLARE_COMPARISON_CASE(COMPARISON_SIGNED_LESS, <);
 
                                     DECLARE_COMPARISON_CASE(COMPARISON_UNSIGNED_GREATER_OR_EQUAL, >=);
-                                    DECLARE_COMPARISON_CASE(COMPARISON_SIGNED_GREATER_OR_EQUAL, <);
+                                    DECLARE_COMPARISON_CASE(COMPARISON_SIGNED_GREATER_OR_EQUAL, >=);
 
                                     DECLARE_COMPARISON_CASE(COMPARISON_UNSIGNED_GREATER, >);
                                     DECLARE_COMPARISON_CASE(COMPARISON_SIGNED_GREATER, >);
