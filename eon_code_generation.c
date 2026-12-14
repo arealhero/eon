@@ -827,6 +827,7 @@ x86_64_emit_load(Arena* binary_code_arena,
     u8 source_register_number = 0;
     u32 displacement = 0;
     Size pointee_size_in_bytes = 0;
+    Bool pointee_is_signed = false;
 
     // NOTE(vlad): Resolving where we are loading from.
     switch (source->kind)
@@ -838,6 +839,7 @@ x86_64_emit_load(Arena* binary_code_arena,
             source_register_number = 4; // TODO(vlad): Change to the RSP register number.
             displacement = (u32)(stack_slot->offset_in_bytes);
             pointee_size_in_bytes = stack_slot->size_in_bytes;
+            pointee_is_signed = stack_slot->is_signed;
         } break;
 
         case MIR_OPERAND_POINTER:
@@ -858,6 +860,7 @@ x86_64_emit_load(Arena* binary_code_arena,
                     source_register_number = 4; // TODO(vlad): Change to the RSP register number.
                     displacement = (u32)(stack_slot->offset_in_bytes);
                     pointee_size_in_bytes = stack_slot->size_in_bytes;
+                    pointee_is_signed = stack_slot->is_signed;
 
                     // NOTE(vlad): Sanity check.
                     ASSERT(info->pointee_size_in_bytes == pointee_size_in_bytes);
@@ -873,6 +876,7 @@ x86_64_emit_load(Arena* binary_code_arena,
                     source_register_number = get_x86_64_register_number(pointer_register->assigned_physical_register);
                     displacement = 0;
                     pointee_size_in_bytes = info->pointee_size_in_bytes;
+                    pointee_is_signed = info->pointee_is_signed;
                 } break;
             }
         } break;
@@ -896,13 +900,11 @@ x86_64_emit_load(Arena* binary_code_arena,
 
     const u8 destination_register_number = get_x86_64_register_number(destination_register->assigned_physical_register);
 
-    // FIXME(vlad): We are always zero-extending here. For signed 8-bit and 16-bit pointees we need to emit 'movsx'
-    //              instead of 'movzx'.
-
     {
         x86_64_REX rex = {0};
 
-        if (pointee_size_in_bytes == 8)
+        // NOTE(vlad): Signed values must be extended into the full 64-bit register to keep them normalized.
+        if (pointee_is_signed || pointee_size_in_bytes == 8)
         {
             rex.w = true;
         }
@@ -928,16 +930,25 @@ x86_64_emit_load(Arena* binary_code_arena,
         case 1:
         {
             emit_byte(binary_code_arena, binary_code_buffer, 0x0F);
-            emit_byte(binary_code_arena, binary_code_buffer, 0xB6);
+
+            const Byte opcode = (pointee_is_signed ? 0xBE : 0xB6);
+            emit_byte(binary_code_arena, binary_code_buffer, opcode);
         } break;
 
         case 2:
         {
             emit_byte(binary_code_arena, binary_code_buffer, 0x0F);
-            emit_byte(binary_code_arena, binary_code_buffer, 0xB7);
+
+            const Byte opcode = (pointee_is_signed ? 0xBF : 0xB7);
+            emit_byte(binary_code_arena, binary_code_buffer, opcode);
         } break;
 
         case 4:
+        {
+            const Byte opcode = (pointee_is_signed ? 0x63 : 0x8B);
+            emit_byte(binary_code_arena, binary_code_buffer, opcode);
+        } break;
+
         case 8:
         {
             emit_byte(binary_code_arena, binary_code_buffer, 0x8B);

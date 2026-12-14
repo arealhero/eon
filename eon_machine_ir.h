@@ -83,6 +83,10 @@ struct MIR_Stack_Slot
 {
     Index offset_in_bytes;
     Size size_in_bytes;
+
+    // NOTE(vlad): This field is used only for slots holding integer values. Spill slots are always 8 bytes wide
+    //             and hold normalized values, so this flag is 'false' for them.
+    Bool is_signed;
 };
 typedef struct MIR_Stack_Slot MIR_Stack_Slot;
 
@@ -98,6 +102,7 @@ struct MIR_Pointer_Info
 {
     MIR_Pointer_Location location;
     Size pointee_size_in_bytes;
+    Bool pointee_is_signed;
 
     union
     {

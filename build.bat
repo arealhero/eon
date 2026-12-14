@@ -103,6 +103,7 @@ call :run_general_test tests\general\foreign-functions-win32 || exit /B 1
 call :run_general_test tests\general\integer-comparisons || exit /B 1
 call :run_general_test tests\general\integer-literal-negations || exit /B 1
 call :run_general_test tests\general\integer-negations || exit /B 1
+call :run_general_test tests\general\integer-signed-loads || exit /B 1
 call :run_general_test tests\general\pointers-basic || exit /B 1
 call :run_general_test tests\general\stack-slots-basic || exit /B 1
 

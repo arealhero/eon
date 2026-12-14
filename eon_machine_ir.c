@@ -168,11 +168,12 @@ create_virtual_register(MIR_Function* function)
 }
 
 internal inline Index
-create_stack_slot(MIR_Function* function, const Size size_in_bytes)
+create_stack_slot(MIR_Function* function, const Size size_in_bytes, const Bool is_signed)
 {
     MIR_Stack_Slot stack_slot = {0};
     stack_slot.offset_in_bytes = function->current_stack_offset_in_bytes;
     stack_slot.size_in_bytes = size_in_bytes;
+    stack_slot.is_signed = is_signed;
 
     function->current_stack_offset_in_bytes += size_in_bytes;
 
@@ -559,6 +560,12 @@ lower_ssa_block_to_mir(Compilation_Context* context,
 
                     const Type* type = get_type_by_id(context, pointer->type_id);
                     ASSERT(type->kind == TYPE_POINTER);
+
+                    const Type* pointee_type = get_type_by_id(context, type->pointer_info.points_to_type_id);
+                    const Bool pointee_is_signed = (pointee_type->kind == TYPE_INTEGER
+                                                    && pointee_type->integer_info.is_signed);
+
+                    use->pointer_info.pointee_is_signed = pointee_is_signed;
 
                     if (pointer->must_be_on_stack)
                     {
@@ -1105,7 +1112,13 @@ lower_ssa_to_mir(Compilation_Context* context)
                 const Size variable_size_in_bytes = get_type_size_in_bytes(context, ssa_variable->type_id);
                 ASSERT(variable_size_in_bytes != 0);
 
-                ssa_variable->stack_slot_index = create_stack_slot(mir_function, variable_size_in_bytes);
+                const Type* variable_type = get_type_by_id(context, ssa_variable->type_id);
+                const Bool stack_slot_must_be_signed = (variable_type->kind == TYPE_INTEGER
+                                                        && variable_type->integer_info.is_signed);
+
+                ssa_variable->stack_slot_index = create_stack_slot(mir_function,
+                                                                   variable_size_in_bytes,
+                                                                   stack_slot_must_be_signed);
             }
             else
             {
@@ -3231,7 +3244,7 @@ allocate_registers(Compilation_Context* context)
 
                 if (this_register->fixed_physical_register == SPILLED_TO_STACK)
                 {
-                    const Index stack_slot = create_stack_slot(function, /* size_in_bytes */ 8);
+                    const Index stack_slot = create_stack_slot(function, /* size_in_bytes */ 8, /* is_signed */ false);
                     this_register->stack_slot_index = stack_slot;
                 }
             }

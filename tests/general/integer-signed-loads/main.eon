@@ -1,0 +1,40 @@
+main: () -> s32 =
+{
+    value: mutable s8 = 0;
+    pointer := value&;
+
+    value = -1;
+    if value != -1 { return 1; }
+    if pointer* != -1 { return 2; }
+
+    value = 10;
+    if value != 10 { return 3; }
+    if pointer* != 10 { return 4; }
+
+    value = -value;
+    if value != -10 { return 5; }
+    if pointer* != -10 { return 6; }
+
+    s16_value: mutable s16 = 0;
+    s16_pointer := s16_value&;
+
+    s16_value = -1;
+    if s16_value != -1 { return 7; }
+    if s16_pointer* != -1 { return 8; }
+
+    s32_value: mutable s32 = 0;
+    s32_pointer := s32_value&;
+
+    s32_value = -1;
+    if s32_value != -1 { return 7; }
+    if s32_pointer* != -1 { return 8; }
+
+    u8_value: mutable u8 = 0;
+    u8_pointer := u8_value&;
+
+    u8_value = 255;
+    if u8_value != 255 { return 9; }
+    if u8_pointer* != 255 { return 10; }
+
+    return 0;
+}
