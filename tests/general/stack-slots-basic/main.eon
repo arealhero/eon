@@ -29,5 +29,31 @@ main: () -> s32 =
     if -4 != -value { return 15; }
     if -4 != -(pointer*) { return 16; }
 
+    other_value := 2;
+
+    if other_value + value != 6 { return 17; }
+    if value + other_value != 6 { return 18; }
+
+    if other_value - value != -2 { return 19; }
+    if value - other_value != 2 { return 20; }
+
+    if other_value * value != 8 { return 21; }
+    if value * other_value != 8 { return 22; }
+
+    if value != 4 { return 23; }
+    if 4 != value { return 24; }
+
+    if value < 4 { return 25; }
+    if 4 > value { return 26; }
+
+    if value > 4 { return 27; }
+    if 4 < value { return 28; }
+
+    if value <= 3 { return 29; }
+    if 3 >= value { return 30; }
+
+    if value >= 5 { return 31; }
+    if 5 <= value { return 32; }
+
     return 0;
 }
