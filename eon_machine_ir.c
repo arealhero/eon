@@ -1298,6 +1298,65 @@ get_calling_convention_info(const Calling_Convention calling_convention)
     return info;
 }
 
+internal inline void
+swap_mir_operands(MIR_Operand* lhs, MIR_Operand* rhs)
+{
+    MIR_Operand temp = *lhs;
+    *lhs = *rhs;
+    *rhs = temp;
+}
+
+internal void add_isa_constraints_to_mir_instruction(Compilation_Context* context,
+                                                     MIR_Function* function,
+                                                     MIR_Block* block,
+                                                     MIR_Instruction* instruction);
+
+internal void
+materialize_value_into_existing_register(Compilation_Context* context,
+                                         MIR_Function* function,
+                                         MIR_Block* block,
+                                         MIR_Instruction* instruction,
+                                         const MIR_Operand* destination,
+                                         const MIR_Operand* source)
+{
+    ASSERT(destination->kind == MIR_OPERAND_VIRTUAL_REGISTER);
+
+    MIR_Instruction* move_instruction = prepend_instruction(context, block, instruction);
+    move_instruction->opcode = MIR_MOVE;
+
+    MIR_Operand* move_destination_operand = add_new_def_operand(move_instruction);
+    *move_destination_operand = *destination;
+
+    MIR_Operand* move_source_operand = add_new_use_operand(move_instruction);
+    *move_source_operand = *source;
+
+    add_isa_constraints_to_mir_instruction(context, function, block, move_instruction);
+}
+
+internal MIR_Operand*
+materialize_value_into_new_register(Compilation_Context* context,
+                                    MIR_Function* function,
+                                    MIR_Block* block,
+                                    MIR_Instruction* instruction,
+                                    const MIR_Operand* source)
+{
+    MIR_Instruction* move_instruction = prepend_instruction(context, block, instruction);
+    move_instruction->opcode = MIR_MOVE;
+
+    const Index move_destination_register_index = create_virtual_register(function);
+
+    MIR_Operand* move_destination_operand = add_new_def_operand(move_instruction);
+    move_destination_operand->kind = MIR_OPERAND_VIRTUAL_REGISTER;
+    move_destination_operand->virtual_register_index = move_destination_register_index;
+
+    MIR_Operand* move_source_operand = add_new_use_operand(move_instruction);
+    *move_source_operand = *source;
+
+    add_isa_constraints_to_mir_instruction(context, function, block, move_instruction);
+
+    return move_destination_operand;
+}
+
 internal void
 add_isa_constraints_to_mir_instruction(Compilation_Context* context,
                                        MIR_Function* function,
@@ -1339,6 +1398,115 @@ add_isa_constraints_to_mir_instruction(Compilation_Context* context,
         } break;
 
         case MIR_ADD:
+        {
+            ASSERT(instruction->definitions_count == 1);
+            ASSERT(instruction->uses_count == 2);
+
+            MIR_Operand* destination = &instruction->definitions[0];
+            ASSERT(destination->kind == MIR_OPERAND_VIRTUAL_REGISTER);
+
+            MIR_Operand* first_argument = &instruction->uses[0];
+            MIR_Operand* second_argument = &instruction->uses[1];
+
+            if (first_argument->kind == MIR_OPERAND_IMMEDIATE_VALUE)
+            {
+                if (second_argument->kind == MIR_OPERAND_IMMEDIATE_VALUE)
+                {
+                    FAIL("[MIR] Found instruction with both arguments being immediate values. "
+                         "Seems like we have a bug in the constant folding pass.");
+                }
+                else
+                {
+                    swap_mir_operands(first_argument, second_argument);
+                }
+            }
+
+            switch (first_argument->kind)
+            {
+                case MIR_OPERAND_NONE:
+                case MIR_OPERAND_PHYSICAL_REGISTER:
+                case MIR_OPERAND_IMMEDIATE_VALUE:
+                case MIR_OPERAND_BLOCK:
+                case MIR_OPERAND_POINTER:
+                {
+                    UNREACHABLE();
+                } break;
+
+                case MIR_OPERAND_VIRTUAL_REGISTER:
+                case MIR_OPERAND_STACK_SLOT:
+                {
+                    // NOTE(vlad): Converting
+                    //
+                    //                 VREG1 = VREG2 + ARG
+                    //
+                    //             into
+                    //
+                    //                 VREG1 = VREG2
+                    //                 VREG1 += ARG
+                    //
+                    //             due to the two-address nature of the 'add' instruction on x86.
+
+                    materialize_value_into_existing_register(context,
+                                                             function,
+                                                             block,
+                                                             instruction,
+                                                             destination,
+                                                             first_argument);
+
+                    *first_argument = *destination;
+                } break;
+            }
+
+            switch (second_argument->kind)
+            {
+                case MIR_OPERAND_NONE:
+                case MIR_OPERAND_PHYSICAL_REGISTER:
+                case MIR_OPERAND_BLOCK:
+                case MIR_OPERAND_POINTER:
+                {
+                    UNREACHABLE();
+                } break;
+
+                case MIR_OPERAND_VIRTUAL_REGISTER:
+                {
+                    // NOTE(vlad): All is good, nothing to do here.
+                } break;
+
+                case MIR_OPERAND_IMMEDIATE_VALUE:
+                {
+                    if (!x86_fits_imm32(second_argument->immediate_value))
+                    {
+                        // NOTE(vlad): 'add r64, imm' supports at most a sign-extended imm32,
+                        //             so we need to materialize imm64 into a fresh virtual register.
+
+                        const MIR_Operand* materialized_value_operand
+                            = materialize_value_into_new_register(context,
+                                                                  function,
+                                                                  block,
+                                                                  instruction,
+                                                                  second_argument);
+
+                        *second_argument = *materialized_value_operand;
+                    }
+                } break;
+
+                case MIR_OPERAND_STACK_SLOT:
+                {
+                    // NOTE(vlad): We need to load the stack value to the register beforehand.
+                    // STUDY(vlad): Is there a 'add r64, r/m64' variant? If so then we don't actually need to
+                    //              materialize the stack value here.
+                    const MIR_Operand* materialized_value_operand
+                        = materialize_value_into_new_register(context,
+                                                              function,
+                                                              block,
+                                                              instruction,
+                                                              second_argument);
+
+                    *second_argument = *materialized_value_operand;
+                } break;
+            }
+        } break;
+
         case MIR_SUBTRACT:
         {
             ASSERT(instruction->definitions_count == 1);
@@ -1362,13 +1530,14 @@ add_isa_constraints_to_mir_instruction(Compilation_Context* context,
                 case MIR_OPERAND_NONE:
                 case MIR_OPERAND_PHYSICAL_REGISTER:
                 case MIR_OPERAND_BLOCK:
-                case MIR_OPERAND_STACK_SLOT:
                 case MIR_OPERAND_POINTER:
                 {
                     UNREACHABLE();
                 } break;
 
                 case MIR_OPERAND_VIRTUAL_REGISTER:
+                case MIR_OPERAND_IMMEDIATE_VALUE:
+                case MIR_OPERAND_STACK_SLOT:
                 {
                     // NOTE(vlad): Converting
                     //
@@ -1379,53 +1548,68 @@ add_isa_constraints_to_mir_instruction(Compilation_Context* context,
                     //                 VREG1 = VREG2
                     //                 VREG1 += ARG
                     //
-                    //             due to the two-address nature of the add/sub instructions on x86.
+                    //             due to the two-address nature of the sub instructions on x86.
 
-                    {
-                        MIR_Instruction* move_instruction = prepend_instruction(context, block, instruction);
-                        move_instruction->opcode = MIR_MOVE;
+                    // NOTE(vlad): We also materialize the immediate value here because subtraction is not commutative.
 
-                        MIR_Operand* move_destination_operand = add_new_def_operand(move_instruction);
-                        *move_destination_operand = *destination;
+                    materialize_value_into_existing_register(context,
+                                                             function,
+                                                             block,
+                                                             instruction,
+                                                             destination,
+                                                             first_argument);
 
-                        MIR_Operand* move_source_operand = add_new_use_operand(move_instruction);
-                        *move_source_operand = *first_argument;
+                    *first_argument = *destination;
+                } break;
+            }
 
-                        add_isa_constraints_to_mir_instruction(context, function, block, move_instruction);
-                    }
+            switch (second_argument->kind)
+            {
+                case MIR_OPERAND_NONE:
+                case MIR_OPERAND_PHYSICAL_REGISTER:
+                case MIR_OPERAND_BLOCK:
+                case MIR_OPERAND_POINTER:
+                {
+                    UNREACHABLE();
+                } break;
 
-                    {
-                        *first_argument = *destination;
-                    }
+                case MIR_OPERAND_VIRTUAL_REGISTER:
+                {
+                    // NOTE(vlad): All is good, nothing to do here.
                 } break;
 
                 case MIR_OPERAND_IMMEDIATE_VALUE:
                 {
-                    FAIL("[MIR] Should we swap first and second arguments here?");
+                    if (!x86_fits_imm32(second_argument->immediate_value))
+                    {
+                        // NOTE(vlad): 'add r64, imm' supports at most a sign-extended imm32,
+                        //             so we need to materialize imm64 into a fresh virtual register.
+
+                        const MIR_Operand* materialized_value_operand
+                            = materialize_value_into_new_register(context,
+                                                                  function,
+                                                                  block,
+                                                                  instruction,
+                                                                  second_argument);
+
+                        *second_argument = *materialized_value_operand;
+                    }
                 } break;
-            }
 
-            if (second_argument->kind == MIR_OPERAND_IMMEDIATE_VALUE
-                && !x86_fits_imm32(second_argument->immediate_value))
-            {
-                // NOTE(vlad): 'add/sub r64, imm' supports at most a sign-extended imm32,
-                //             so we need to materialize imm64 into a fresh virtual register.
+                case MIR_OPERAND_STACK_SLOT:
+                {
+                    // NOTE(vlad): We need to load the stack value to the register beforehand.
+                    // STUDY(vlad): Is there a 'sub r64, r/m64' variant? If so then we don't actually need to
+                    //              materialize the stack value here.
+                    const MIR_Operand* materialized_value_operand
+                        = materialize_value_into_new_register(context,
+                                                              function,
+                                                              block,
+                                                              instruction,
+                                                              second_argument);
 
-                MIR_Instruction* move_instruction = prepend_instruction(context, block, instruction);
-                move_instruction->opcode = MIR_MOVE;
-
-                const Index temp_register_index = create_virtual_register(function);
-
-                MIR_Operand* temp_operand = add_new_def_operand(move_instruction);
-                temp_operand->kind = MIR_OPERAND_VIRTUAL_REGISTER;
-                temp_operand->virtual_register_index = temp_register_index;
-
-                MIR_Operand* immediate_value_operand = add_new_use_operand(move_instruction);
-                *immediate_value_operand = *second_argument;
-
-                add_isa_constraints_to_mir_instruction(context, function, block, move_instruction);
-
-                *second_argument = *temp_operand;
+                    *second_argument = *materialized_value_operand;
+                } break;
             }
         } break;
 
@@ -1440,25 +1624,32 @@ add_isa_constraints_to_mir_instruction(Compilation_Context* context,
             MIR_Operand* first_argument = &instruction->uses[0];
             MIR_Operand* second_argument = &instruction->uses[1];
 
-            if (first_argument->kind == MIR_OPERAND_IMMEDIATE_VALUE
-                && second_argument->kind == MIR_OPERAND_IMMEDIATE_VALUE)
+            if (first_argument->kind == MIR_OPERAND_IMMEDIATE_VALUE)
             {
-                FAIL("[MIR] Found instruction with both arguments being immediate values. "
-                        "Seems like we have a bug in the constant folding pass.");
+                if (second_argument->kind == MIR_OPERAND_IMMEDIATE_VALUE)
+                {
+                    FAIL("[MIR] Found instruction with both arguments being immediate values. "
+                         "Seems like we have a bug in the constant folding pass.");
+                }
+                else
+                {
+                    swap_mir_operands(first_argument, second_argument);
+                }
             }
 
             switch (first_argument->kind)
             {
                 case MIR_OPERAND_NONE:
                 case MIR_OPERAND_PHYSICAL_REGISTER:
+                case MIR_OPERAND_IMMEDIATE_VALUE:
                 case MIR_OPERAND_BLOCK:
-                case MIR_OPERAND_STACK_SLOT:
                 case MIR_OPERAND_POINTER:
                 {
                     UNREACHABLE();
                 } break;
 
                 case MIR_OPERAND_VIRTUAL_REGISTER:
+                case MIR_OPERAND_STACK_SLOT:
                 {
                     // NOTE(vlad): Converting
                     //
@@ -1471,51 +1662,64 @@ add_isa_constraints_to_mir_instruction(Compilation_Context* context,
                     //
                     //             due to the two-address nature of the imul instruction on x86.
 
-                    {
-                        MIR_Instruction* move_instruction = prepend_instruction(context, block, instruction);
-                        move_instruction->opcode = MIR_MOVE;
+                    materialize_value_into_existing_register(context,
+                                                             function,
+                                                             block,
+                                                             instruction,
+                                                             destination,
+                                                             first_argument);
 
-                        MIR_Operand* move_destination_operand = add_new_def_operand(move_instruction);
-                        *move_destination_operand = *destination;
+                    *first_argument = *destination;
+                } break;
+            }
 
-                        MIR_Operand* move_source_operand = add_new_use_operand(move_instruction);
-                        *move_source_operand = *first_argument;
+            switch (second_argument->kind)
+            {
+                case MIR_OPERAND_NONE:
+                case MIR_OPERAND_PHYSICAL_REGISTER:
+                case MIR_OPERAND_BLOCK:
+                case MIR_OPERAND_POINTER:
+                {
+                    UNREACHABLE();
+                } break;
 
-                        add_isa_constraints_to_mir_instruction(context, function, block, move_instruction);
-                    }
-
-                    {
-                        *first_argument = *destination;
-                    }
+                case MIR_OPERAND_VIRTUAL_REGISTER:
+                {
+                    // NOTE(vlad): All is good, nothing to do here.
                 } break;
 
                 case MIR_OPERAND_IMMEDIATE_VALUE:
                 {
-                    FAIL("[MIR] Should we swap first and second arguments here?");
+                    if (!x86_fits_imm32(second_argument->immediate_value))
+                    {
+                        // NOTE(vlad): 'imul r64, r64, imm' supports at most a sign-extended imm32,
+                        //             so we need to materialize imm64 into a fresh virtual register.
+
+                        const MIR_Operand* materialized_value_operand
+                            = materialize_value_into_new_register(context,
+                                                                  function,
+                                                                  block,
+                                                                  instruction,
+                                                                  second_argument);
+
+                        *second_argument = *materialized_value_operand;
+                    }
                 } break;
-            }
 
-            if (second_argument->kind == MIR_OPERAND_IMMEDIATE_VALUE
-                && !x86_fits_imm32(second_argument->immediate_value))
-            {
-                // NOTE(vlad): 'imul r64, r64, imm' supports at most a sign-extended imm32,
-                //             so we need to materialize imm64 into a fresh virtual register.
+                case MIR_OPERAND_STACK_SLOT:
+                {
+                    // NOTE(vlad): We need to load the stack value to the register beforehand.
+                    // STUDY(vlad): Is there a 'imul r64, r64, r/m64' variant or something like that? If so then we
+                    //              don't actually need to materialize the stack value here.
+                    const MIR_Operand* materialized_value_operand
+                        = materialize_value_into_new_register(context,
+                                                              function,
+                                                              block,
+                                                              instruction,
+                                                              second_argument);
 
-                MIR_Instruction* move_instruction = prepend_instruction(context, block, instruction);
-                move_instruction->opcode = MIR_MOVE;
-
-                const Index temp_register_index = create_virtual_register(function);
-
-                MIR_Operand* temp_operand = add_new_def_operand(move_instruction);
-                temp_operand->kind = MIR_OPERAND_VIRTUAL_REGISTER;
-                temp_operand->virtual_register_index = temp_register_index;
-
-                MIR_Operand* immediate_value_operand = add_new_use_operand(move_instruction);
-                *immediate_value_operand = *second_argument;
-
-                add_isa_constraints_to_mir_instruction(context, function, block, move_instruction);
-
-                *second_argument = *temp_operand;
+                    *second_argument = *materialized_value_operand;
+                } break;
             }
         } break;
 
@@ -1624,40 +1828,46 @@ add_isa_constraints_to_mir_instruction(Compilation_Context* context,
             ASSERT(destination->kind == MIR_OPERAND_VIRTUAL_REGISTER);
 
             MIR_Operand* argument_operand = &instruction->uses[0];
-            if (argument_operand->kind == MIR_OPERAND_IMMEDIATE_VALUE)
+
+            switch (argument_operand->kind)
             {
-                FAIL("[MIR] Found instruction with immediate value argument. "
-                        "Seems like we have a bug in the constant folding pass.");
-            }
+                case MIR_OPERAND_NONE:
+                case MIR_OPERAND_PHYSICAL_REGISTER:
+                case MIR_OPERAND_BLOCK:
+                case MIR_OPERAND_POINTER:
+                {
+                    UNREACHABLE();
+                } break;
 
-            ASSERT(argument_operand->kind == MIR_OPERAND_VIRTUAL_REGISTER);
+                case MIR_OPERAND_VIRTUAL_REGISTER:
+                case MIR_OPERAND_STACK_SLOT:
+                {
+                    // NOTE(vlad): Converting
+                    //
+                    //                 VREG1 = -VREG2
+                    //
+                    //             into
+                    //
+                    //                 VREG1 = VREG2
+                    //                 VREG1 = -VREG1
+                    //
+                    //             due to the two-address nature of the 'neg' instruction on x86.
 
-            // NOTE(vlad): Converting
-            //
-            //                 VREG1 = -VREG2
-            //
-            //             into
-            //
-            //                 VREG1 = VREG2
-            //                 VREG1 = -VREG1
-            //
-            //             due to the two-address nature of the 'neg' instruction on x86.
+                    materialize_value_into_existing_register(context,
+                                                             function,
+                                                             block,
+                                                             instruction,
+                                                             destination,
+                                                             argument_operand);
 
-            {
-                MIR_Instruction* move_instruction = prepend_instruction(context, block, instruction);
-                move_instruction->opcode = MIR_MOVE;
+                    *argument_operand = *destination;
+                } break;
 
-                MIR_Operand* move_destination_operand = add_new_def_operand(move_instruction);
-                *move_destination_operand = *destination;
-
-                MIR_Operand* move_source_operand = add_new_use_operand(move_instruction);
-                *move_source_operand = *argument_operand;
-
-                add_isa_constraints_to_mir_instruction(context, function, block, move_instruction);
-            }
-
-            {
-                *argument_operand = *destination;
+                case MIR_OPERAND_IMMEDIATE_VALUE:
+                {
+                    FAIL("[MIR] Found instruction with immediate value argument. "
+                         "Seems like we have a bug in the constant folding pass.");
+                } break;
             }
         } break;
 
@@ -1682,14 +1892,9 @@ add_isa_constraints_to_mir_instruction(Compilation_Context* context,
                     FAIL("[MIR] Found instruction with both arguments being immediate values. "
                          "Seems like we have a bug in the constant folding pass.");
                 }
-                else if (second_argument->kind == MIR_OPERAND_VIRTUAL_REGISTER)
+                else
                 {
-                    // NOTE(vlad): Swapping the arguments so the virtual register one is always first.
-                    {
-                        MIR_Operand temp = *first_argument;
-                        *first_argument = *second_argument;
-                        *second_argument = temp;
-                    }
+                    swap_mir_operands(first_argument, second_argument);
 
                     switch (instruction->comparison_kind)
                     {
@@ -1714,33 +1919,79 @@ add_isa_constraints_to_mir_instruction(Compilation_Context* context,
                         } break;
                     }
                 }
-                else
-                {
-                    UNREACHABLE();
-                }
             }
 
-            if (second_argument->kind == MIR_OPERAND_IMMEDIATE_VALUE
-                && !x86_fits_imm32(second_argument->immediate_value))
+            switch (first_argument->kind)
             {
-                // NOTE(vlad): x86_64 supports comparisons with at most a sign-extended imm32,
-                //             so we need to materialize imm64 into a fresh virtual register.
+                case MIR_OPERAND_NONE:
+                case MIR_OPERAND_PHYSICAL_REGISTER:
+                case MIR_OPERAND_IMMEDIATE_VALUE:
+                case MIR_OPERAND_BLOCK:
+                case MIR_OPERAND_POINTER:
+                    break;
 
-                MIR_Instruction* move_instruction = prepend_instruction(context, block, instruction);
-                move_instruction->opcode = MIR_MOVE;
+                case MIR_OPERAND_VIRTUAL_REGISTER:
+                {
+                    // NOTE(vlad): All is good, nothing to do here.
+                } break;
 
-                const Index immediate_value_register_index = create_virtual_register(function);
+                case MIR_OPERAND_STACK_SLOT:
+                {
+                    const MIR_Operand* materialized_value_operand
+                        = materialize_value_into_new_register(context,
+                                                              function,
+                                                              block,
+                                                              instruction,
+                                                              first_argument);
 
-                MIR_Operand* immediate_value_register_operand = add_new_def_operand(move_instruction);
-                immediate_value_register_operand->kind = MIR_OPERAND_VIRTUAL_REGISTER;
-                immediate_value_register_operand->virtual_register_index = immediate_value_register_index;
+                    *first_argument = *materialized_value_operand;
+                } break;
+            }
 
-                MIR_Operand* immediate_value_operand = add_new_use_operand(move_instruction);
-                *immediate_value_operand = *second_argument;
+            switch (second_argument->kind)
+            {
+                case MIR_OPERAND_NONE:
+                case MIR_OPERAND_PHYSICAL_REGISTER:
+                case MIR_OPERAND_BLOCK:
+                case MIR_OPERAND_POINTER:
+                {
+                    UNREACHABLE();
+                } break;
 
-                add_isa_constraints_to_mir_instruction(context, function, block, move_instruction);
+                case MIR_OPERAND_VIRTUAL_REGISTER:
+                {
+                    // NOTE(vlad): All is good, nothing to do here.
+                } break;
 
-                *second_argument = *immediate_value_register_operand;
+                case MIR_OPERAND_IMMEDIATE_VALUE:
+                {
+                    if (!x86_fits_imm32(second_argument->immediate_value))
+                    {
+                        // NOTE(vlad): x86_64 supports comparisons with at most a sign-extended imm32,
+                        //             so we need to materialize imm64 into a fresh virtual register.
+
+                        const MIR_Operand* materialized_value_operand
+                            = materialize_value_into_new_register(context,
+                                                                  function,
+                                                                  block,
+                                                                  instruction,
+                                                                  second_argument);
+
+                        *second_argument = *materialized_value_operand;
+                    }
+                } break;
+
+                case MIR_OPERAND_STACK_SLOT:
+                {
+                    const MIR_Operand* materialized_value_operand
+                        = materialize_value_into_new_register(context,
+                                                              function,
+                                                              block,
+                                                              instruction,
+                                                              second_argument);
+
+                    *second_argument = *materialized_value_operand;
+                } break;
             }
         } break;
 
