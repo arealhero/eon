@@ -219,7 +219,9 @@ run_general_test tests/general/foreign-functions-macos
 run_general_test tests/general/integer-comparisons
 run_general_test tests/general/integer-literal-negations
 run_general_test tests/general/integer-negations
+run_general_test tests/general/integer-signed-loads
 run_general_test tests/general/pointers-basic
+run_general_test tests/general/stack-slots-basic
 
 run_general_test tests/general/casts/integer-16-bit-casts
 run_general_test tests/general/casts/integer-32-bit-boundary
