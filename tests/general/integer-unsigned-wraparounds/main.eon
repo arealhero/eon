@@ -1,0 +1,34 @@
+main: () -> s32 =
+{
+    overflow_u8_lhs: u8 = 100;
+    overflow_u8_rhs: u8 = 200;
+    if overflow_u8_lhs + overflow_u8_rhs != 44 { return 1; }
+    if overflow_u8_lhs + 200 != 44 { return 1; }
+    if 200 + overflow_u8_lhs != 44 { return 1; }
+    if 100 + overflow_u8_rhs != 44 { return 1; }
+    if overflow_u8_rhs + 100 != 44 { return 1; }
+
+    underflow_u8_lhs: u8 = 0;
+    underflow_u8_rhs: u8 = 1;
+    if underflow_u8_lhs - underflow_u8_rhs != 255 { return 2; }
+    if underflow_u8_lhs - 1 != 255 { return 2; }
+
+    overflow_u8: u8 = 16;
+    if overflow_u8 * overflow_u8 != 0 { return 3; }
+    if 16 * overflow_u8 != 0 { return 3; }
+    if overflow_u8 * 16 != 0 { return 3; }
+
+    overflow_u16_lhs: u16 = 0xFFFF;
+    overflow_u16_rhs: u16 = 1;
+    if overflow_u16_lhs + overflow_u16_rhs != 0 { return 4; }
+    if overflow_u16_lhs + 1 != 0 { return 4; }
+    if 1 + overflow_u16_lhs != 0 { return 4; }
+
+    overflow_u32_lhs: u32 = 0xFFFF_FFFF;
+    overflow_u32_rhs: u32 = 1;
+    if overflow_u32_lhs + overflow_u32_rhs != 0 { return 5; }
+    if overflow_u32_lhs + 1 != 0 { return 5; }
+    if 1 + overflow_u32_lhs != 0 { return 5; }
+
+    return 0;
+}

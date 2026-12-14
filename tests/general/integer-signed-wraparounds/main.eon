@@ -1,0 +1,41 @@
+main: () -> s32 =
+{
+    overflow_s8_lhs: s8 = 100;
+    overflow_s8_rhs: s8 = 100;
+    if overflow_s8_lhs + overflow_s8_rhs != -56 { return 1; }
+    if overflow_s8_lhs + 100 != -56 { return 2; }
+    if 100 + overflow_s8_rhs != -56 { return 3; }
+
+    underflow_s8_lhs: s8 = -128;
+    underflow_s8_rhs: s8 = 1;
+    if underflow_s8_lhs - underflow_s8_rhs != 127 { return 4; }
+    if underflow_s8_lhs - 1 != 127 { return 5; }
+
+    multiplication_overflow_lhs: s8 = 100;
+    multiplication_overflow_rhs: s8 = 2;
+    if multiplication_overflow_lhs * multiplication_overflow_rhs != -56 { return 6; }
+    if multiplication_overflow_lhs * 2 != -56 { return 7; }
+    if 2 * multiplication_overflow_lhs != -56 { return 8; }
+    if 100 * multiplication_overflow_rhs != -56 { return 9; }
+    if multiplication_overflow_rhs * 100 != -56 { return 10; }
+
+    overflow_s16_lhs: s16 = 32767;
+    overflow_s16_rhs: s16 = 1;
+    if overflow_s16_lhs + overflow_s16_rhs != -32768 { return 11; }
+    if overflow_s16_lhs + 1 != -32768 { return 12; }
+    if 1 + overflow_s16_lhs != -32768 { return 13; }
+
+    overflow_s32_lhs: s32 = 0x7FFF_FFFF;
+    overflow_s32_rhs: s32 = 1;
+    if overflow_s32_lhs + overflow_s32_rhs >= 0 { return 14; }
+    if overflow_s32_lhs + 1 >= 0 { return 15; }
+    if 1 + overflow_s32_lhs >= 0 { return 16; }
+
+    // FIXME(vlad): Fix type unification here.
+    // if overflow_s32_lhs + overflow_s32_rhs != 0x8000_0000 { return 17; }
+
+    s8_min: s8 = -128;
+    if -s8_min != -128 { return 17; }
+
+    return 0;
+}

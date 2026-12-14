@@ -749,6 +749,19 @@ lower_ssa_block_to_mir(Compilation_Context* context,
                         } break;
                     }
                 }
+
+                if (ssa_instruction->operation != TAC_COMPARE)
+                {
+                    const Tac_Variable* variable = get_tac_variable_by_id(&context->tac, ssa_destination->variable_id);
+                    const Type* type = get_type_by_id(context, variable->type_id);
+
+                    ASSERT(type->kind == TYPE_INTEGER);
+
+                    const Integer_Type_Info* info = &type->integer_info;
+
+                    instruction->operand_width_in_bits = info->width_in_bits;
+                    instruction->operand_is_signed = info->is_signed;
+                }
             } break;
 
             case TAC_ADD:
@@ -849,6 +862,19 @@ lower_ssa_block_to_mir(Compilation_Context* context,
                             FAIL("[MIR] Unexpected binary operand kind encountered.");
                         } break;
                     }
+                }
+
+                if (ssa_instruction->operation != TAC_COMPARE)
+                {
+                    const Tac_Variable* variable = get_tac_variable_by_id(&context->tac, ssa_destination->variable_id);
+                    const Type* type = get_type_by_id(context, variable->type_id);
+
+                    ASSERT(type->kind == TYPE_INTEGER);
+
+                    const Integer_Type_Info* info = &type->integer_info;
+
+                    instruction->operand_width_in_bits = info->width_in_bits;
+                    instruction->operand_is_signed = info->is_signed;
                 }
             } break;
 

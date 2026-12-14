@@ -316,19 +316,24 @@ get_max_integer_value(const Integer_Type_Info* type_info)
 internal inline u64
 get_absolute_min_integer_value(const Integer_Type_Info* type_info)
 {
-    ASSERT(type_info->is_signed);
-
-    switch (type_info->width_in_bits)
+    if (type_info->is_signed)
     {
-        case 8:  return (u64)(MAX_VALUE(s8)) + 1;
-        case 16: return (u64)(MAX_VALUE(s16)) + 1;
-        case 32: return (u64)(MAX_VALUE(s32)) + 1;
-        case 64: return (u64)(MAX_VALUE(s64)) + 1;
-
-        default:
+        switch (type_info->width_in_bits)
         {
-            FAIL("[TYPE] Unexpected integer width encountered.");
-        } break;
+            case 8:  return (u64)(MAX_VALUE(s8)) + 1;
+            case 16: return (u64)(MAX_VALUE(s16)) + 1;
+            case 32: return (u64)(MAX_VALUE(s32)) + 1;
+            case 64: return (u64)(MAX_VALUE(s64)) + 1;
+
+            default:
+            {
+                FAIL("[TYPE] Unexpected integer width encountered.");
+            } break;
+        }
+    }
+    else
+    {
+        return 0;
     }
 }
 

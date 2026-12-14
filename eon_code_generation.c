@@ -171,6 +171,132 @@ x86_64_emit_memory_operand(Arena* binary_code_arena,
 }
 
 internal void
+x86_64_emit_register_extension(Arena* binary_code_arena,
+                               Buffer* binary_code_buffer,
+                               const Index destination_register,
+                               const Index source_register,
+                               const Size extension_width,
+                               const Bool result_is_signed)
+{
+    // NOTE(vlad): Casts with extension width = 64 are trivial.
+    ASSERT(extension_width == 8
+           || extension_width == 16
+           || extension_width == 32);
+
+    ASSERT(source_register != NO_REGISTER);
+    ASSERT(source_register != SPILLED_TO_STACK);
+
+    ASSERT(destination_register != NO_REGISTER);
+    ASSERT(destination_register != SPILLED_TO_STACK);
+
+    const Byte source_register_number = get_x86_64_register_number(source_register);
+    const Byte destination_register_number = get_x86_64_register_number(destination_register);
+
+    if (!result_is_signed && extension_width == 32)
+    {
+        // NOTE(vlad): Emitting 'mov r/m32, r32'. This move clears the upper half of the register, which is exactly
+        //             what we need to do to normalize the resulting value.
+
+        x86_64_REX rex = {0};
+
+        if (source_register >= X86_64_R8)
+        {
+            rex.r = true;
+        }
+
+        if (destination_register >= X86_64_R8)
+        {
+            rex.b = true;
+        }
+
+        if (x86_64_rex_byte_is_not_zero(rex))
+        {
+            emit_x86_64_rex_byte(binary_code_arena, binary_code_buffer, rex);
+        }
+
+        emit_byte(binary_code_arena, binary_code_buffer, 0x89);
+
+        Byte modrm = 0xC0;
+        modrm |= (source_register_number & 0x07) << 3;
+        modrm |= (destination_register_number & 0x07);
+
+        emit_byte(binary_code_arena, binary_code_buffer, modrm);
+    }
+    else
+    {
+        // NOTE(vlad): Emitting 'movsx/movzx/movsxd'.
+
+        x86_64_REX rex = {0};
+
+        // NOTE(vlad): We need to extend the signed result into the full 64-bit register to keep the value normalized.
+        //             If the result is unsigned then writing into the 32-bit register is enough as it zeroes the upper
+        //             half.
+        if (result_is_signed)
+        {
+            rex.w = true;
+        }
+
+        if (source_register >= X86_64_R8)
+        {
+            rex.r = true;
+        }
+
+        if (destination_register >= X86_64_R8)
+        {
+            rex.b = true;
+        }
+
+        // NOTE(vlad): Byte-sized source operands in registers 4-7 (SPL, BPL, SIL, SDL) are only encodable with a REX
+        //             byte; without it those register numbers would address the legacy high-byte registers AH, CH, DH, BH.
+        const Bool must_emit_the_rex_byte = (x86_64_rex_byte_is_not_zero(rex)
+                                             || (extension_width == 8 && source_register_number >= 4));
+
+        if (must_emit_the_rex_byte)
+        {
+            emit_x86_64_rex_byte(binary_code_arena, binary_code_buffer, rex);
+        }
+
+        if (result_is_signed && extension_width == 32)
+        {
+            // NOTE(vlad): Emitting 'movsxd'.
+            emit_byte(binary_code_arena, binary_code_buffer, 0x63);
+        }
+        else
+        {
+            emit_byte(binary_code_arena, binary_code_buffer, 0x0F);
+
+            Byte opcode = 0;
+            switch (extension_width)
+            {
+                case 8:
+                {
+                    opcode = (result_is_signed ? 0xBE : 0xB6);
+                } break;
+
+                case 16:
+                {
+                    opcode = (result_is_signed ? 0xBF : 0xB7);
+                } break;
+
+                default:
+                {
+                    UNREACHABLE();
+                } break;
+            }
+
+            ASSERT(opcode != 0);
+            emit_byte(binary_code_arena, binary_code_buffer, opcode);
+        }
+
+        Byte modrm = 0xC0;
+        modrm |= (destination_register_number & 0x07) << 3;
+        modrm |= (source_register_number & 0x07);
+
+        emit_byte(binary_code_arena, binary_code_buffer, modrm);
+    }
+}
+
+internal void
 x86_64_emit_add_or_subtract(Arena* binary_code_arena,
                             Buffer* binary_code_buffer,
                             const MIR_Function* function,
@@ -293,6 +419,18 @@ x86_64_emit_add_or_subtract(Arena* binary_code_arena,
             }
         } break;
     }
+
+    ASSERT(instruction->operand_width_in_bits != 0);
+
+    if (instruction->operand_width_in_bits != 64)
+    {
+        x86_64_emit_register_extension(binary_code_arena,
+                                       binary_code_buffer,
+                                       destination_register,
+                                       destination_register,
+                                       instruction->operand_width_in_bits,
+                                       instruction->operand_is_signed);
+    }
 }
 
 internal void
@@ -412,6 +550,18 @@ x86_64_emit_multiply(Arena* binary_code_arena,
             }
         } break;
     }
+
+    ASSERT(instruction->operand_width_in_bits != 0);
+
+    if (instruction->operand_width_in_bits != 64)
+    {
+        x86_64_emit_register_extension(binary_code_arena,
+                                       binary_code_buffer,
+                                       destination_register,
+                                       destination_register,
+                                       instruction->operand_width_in_bits,
+                                       instruction->operand_is_signed);
+    }
 }
 
 internal void
@@ -465,6 +615,18 @@ x86_64_emit_negate(Arena* binary_code_arena,
     modrm |= (register_number & 0x07);
 
     emit_byte(binary_code_arena, binary_code_buffer, modrm);
+
+    ASSERT(instruction->operand_width_in_bits != 0);
+
+    if (instruction->operand_width_in_bits != 64)
+    {
+        x86_64_emit_register_extension(binary_code_arena,
+                                       binary_code_buffer,
+                                       destination_register,
+                                       destination_register,
+                                       instruction->operand_width_in_bits,
+                                       instruction->operand_is_signed);
+    }
 }
 
 internal void
@@ -659,8 +821,6 @@ x86_64_emit_cast(Arena* binary_code_arena,
     ASSERT(destination_register != NO_REGISTER);
     ASSERT(destination_register != SPILLED_TO_STACK);
 
-    const Byte destination_register_number = get_x86_64_register_number(destination_register);
-
     // TODO(vlad): Remove code duplication: see SSA constant folding for TAC_CAST instructions.
     Bool result_is_signed = false;
     switch (instruction->cast_kind)
@@ -692,11 +852,6 @@ x86_64_emit_cast(Arena* binary_code_arena,
     // NOTE(vlad): For truncate: destination width, for extend: source width.
     const Size extension_width = MIN(instruction->from_width_in_bits, instruction->to_width_in_bits);
 
-    // NOTE(vlad): Casts with extension width = 64 are trivial.
-    ASSERT(extension_width == 8
-           || extension_width == 16
-           || extension_width == 32);
-
     const MIR_Operand* source_operand = &instruction->uses[0];
     ASSERT(source_operand->kind == MIR_OPERAND_VIRTUAL_REGISTER);
 
@@ -706,110 +861,12 @@ x86_64_emit_cast(Arena* binary_code_arena,
     ASSERT(source_register != NO_REGISTER);
     ASSERT(source_register != SPILLED_TO_STACK);
 
-    const Byte source_register_number = get_x86_64_register_number(source_register);
-
-    if (!result_is_signed && extension_width == 32)
-    {
-        // NOTE(vlad): Emitting 'mov r/m32, r32'. This move clears the upper half of the register, which is exactly
-        //             what we need to do to normalize the resulting value.
-
-        x86_64_REX rex = {0};
-
-        if (source_register >= X86_64_R8)
-        {
-            rex.r = true;
-        }
-
-        if (destination_register >= X86_64_R8)
-        {
-            rex.b = true;
-        }
-
-        if (x86_64_rex_byte_is_not_zero(rex))
-        {
-            emit_x86_64_rex_byte(binary_code_arena, binary_code_buffer, rex);
-        }
-
-        emit_byte(binary_code_arena, binary_code_buffer, 0x89);
-
-        Byte modrm = 0xC0;
-        modrm |= (source_register_number & 0x07) << 3;
-        modrm |= (destination_register_number & 0x07);
-
-        emit_byte(binary_code_arena, binary_code_buffer, modrm);
-    }
-    else
-    {
-        // NOTE(vlad): Emitting 'movsx/movzx/movsxd'.
-
-        x86_64_REX rex = {0};
-
-        // NOTE(vlad): We need to extend the signed result into the full 64-bit register to keep the value normalized.
-        //             If the result is unsigned then writing into the 32-bit register is enough as it zeroes the upper
-        //             half.
-        if (result_is_signed)
-        {
-            rex.w = true;
-        }
-
-        if (source_register >= X86_64_R8)
-        {
-            rex.r = true;
-        }
-
-        if (destination_register >= X86_64_R8)
-        {
-            rex.b = true;
-        }
-
-        // NOTE(vlad): Byte-sized source operands in registers 4-7 (SPL, BPL, SIL, SDL) are only encodable with a REX
-        //             byte; without it those register numbers would address the legacy high-byte registers AH, CH, DH, BH.
-        const Bool must_emit_the_rex_byte = (x86_64_rex_byte_is_not_zero(rex)
-                                             || (extension_width == 8 && source_register_number >= 4));
-
-        if (must_emit_the_rex_byte)
-        {
-            emit_x86_64_rex_byte(binary_code_arena, binary_code_buffer, rex);
-        }
-
-        if (result_is_signed && extension_width == 32)
-        {
-            // NOTE(vlad): Emitting 'movsxd'.
-            emit_byte(binary_code_arena, binary_code_buffer, 0x63);
-        }
-        else
-        {
-            emit_byte(binary_code_arena, binary_code_buffer, 0x0F);
-
-            Byte opcode = 0;
-            switch (extension_width)
-            {
-                case 8:
-                {
-                    opcode = (result_is_signed ? 0xBE : 0xB6);
-                } break;
-
-                case 16:
-                {
-                    opcode = (result_is_signed ? 0xBF : 0xB7);
-                } break;
-
-                default:
-                {
-                    UNREACHABLE();
-                } break;
-            }
-
-            ASSERT(opcode != 0);
-            emit_byte(binary_code_arena, binary_code_buffer, opcode);
-        }
-
-        Byte modrm = 0xC0;
-        modrm |= (destination_register_number & 0x07) << 3;
-        modrm |= (source_register_number & 0x07);
-
-        emit_byte(binary_code_arena, binary_code_buffer, modrm);
-    }
+    x86_64_emit_register_extension(binary_code_arena,
+                                   binary_code_buffer,
+                                   destination_register,
+                                   source_register,
+                                   extension_width,
+                                   result_is_signed);
 }
 
 internal void

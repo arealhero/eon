@@ -305,6 +305,13 @@ struct MIR_Instruction
             Size to_width_in_bits;
             Bool to_type_is_signed;
         };
+
+        // NOTE(vlad): For arithmetic operations.
+        struct
+        {
+            Size operand_width_in_bits;
+            Bool operand_is_signed;
+        };
     };
 };
 typedef struct MIR_Instruction MIR_Instruction;
