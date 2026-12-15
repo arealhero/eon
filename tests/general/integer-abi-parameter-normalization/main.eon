@@ -1,0 +1,54 @@
+main: () -> s32 =
+{
+    if check_u8(255) != 0 { return 1; }
+    if check_s8(-1) != 0 { return 2; }
+    if check_u16(0xFFFF) != 0 { return 3; }
+    if check_s16(-32768) != 0 { return 4; }
+    if check_u32(0xFFFF_FFFF) != 0 { return 5; }
+    if check_s32(-1) != 0 { return 6; }
+
+    if calculate_sum_u8(100, 100, 100, 100) != 144 { return 7; }
+
+    return 0;
+}
+
+check_u8: (value: u8) -> s32 =
+{
+    if value == 255 { return 0; }
+    return 1;
+}
+
+check_s8: (value: s8) -> s32 =
+{
+    if value == -1 { return 0; }
+    return 1;
+}
+
+check_u16: (value: u16) -> s32 =
+{
+    if value == 0xFFFF { return 0; }
+    return 1;
+}
+
+check_s16: (value: s16) -> s32 =
+{
+    if value == -32768 { return 0; }
+    return 1;
+}
+
+check_u32: (value: u32) -> s32 =
+{
+    if value == 0xFFFF_FFFF { return 0; }
+    return 1;
+}
+
+check_s32: (value: s32) -> s32 =
+{
+    if value == -1 { return 0; }
+    return 1;
+}
+
+calculate_sum_u8: (a: u8, b: u8, c: u8, d: u8) -> u8 =
+{
+    return a + b + c + d;
+}

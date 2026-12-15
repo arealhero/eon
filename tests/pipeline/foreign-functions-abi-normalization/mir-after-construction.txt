@@ -1,0 +1,136 @@
+main:
+       |
+       | LABEL_1:
+     1 |           CALL                VREG 1, external_get_max_u8 FROM "mylib"
+     2 |           NOT_EQUAL           VREG 2, VREG 1, IMM 255
+     3 |           JUMP_IF_FALSE       VREG 2, LABEL_3
+     4 |           JUMP                LABEL_2
+       |
+       | LABEL_2:
+     5 |           RETURN              IMM 1
+       |
+       | LABEL_3:
+     6 |           JUMP                LABEL_4
+       |
+       | LABEL_4:
+     7 |           CALL                VREG 3, external_get_max_s8 FROM "mylib"
+     8 |           NOT_EQUAL           VREG 4, VREG 3, IMM 127
+     9 |           JUMP_IF_FALSE       VREG 4, LABEL_6
+    10 |           JUMP                LABEL_5
+       |
+       | LABEL_5:
+    11 |           RETURN              IMM 2
+       |
+       | LABEL_6:
+    12 |           JUMP                LABEL_7
+       |
+       | LABEL_7:
+    13 |           CALL                VREG 5, external_get_min_s8 FROM "mylib"
+    14 |           NOT_EQUAL           VREG 7, VREG 5, IMM 0xffffffffffffff80
+    15 |           JUMP_IF_FALSE       VREG 7, LABEL_9
+    16 |           JUMP                LABEL_8
+       |
+       | LABEL_8:
+    17 |           RETURN              IMM 3
+       |
+       | LABEL_9:
+    18 |           JUMP                LABEL_10
+       |
+       | LABEL_10:
+    19 |           CALL                VREG 8, external_get_max_u16 FROM "mylib"
+    20 |           NOT_EQUAL           VREG 9, VREG 8, IMM 65535
+    21 |           JUMP_IF_FALSE       VREG 9, LABEL_12
+    22 |           JUMP                LABEL_11
+       |
+       | LABEL_11:
+    23 |           RETURN              IMM 4
+       |
+       | LABEL_12:
+    24 |           JUMP                LABEL_13
+       |
+       | LABEL_13:
+    25 |           CALL                VREG 10, external_get_max_s16 FROM "mylib"
+    26 |           NOT_EQUAL           VREG 11, VREG 10, IMM 32767
+    27 |           JUMP_IF_FALSE       VREG 11, LABEL_15
+    28 |           JUMP                LABEL_14
+       |
+       | LABEL_14:
+    29 |           RETURN              IMM 5
+       |
+       | LABEL_15:
+    30 |           JUMP                LABEL_16
+       |
+       | LABEL_16:
+    31 |           CALL                VREG 12, external_get_min_s16 FROM "mylib"
+    32 |           NOT_EQUAL           VREG 14, VREG 12, IMM 0xffffffffffff8000
+    33 |           JUMP_IF_FALSE       VREG 14, LABEL_18
+    34 |           JUMP                LABEL_17
+       |
+       | LABEL_17:
+    35 |           RETURN              IMM 6
+       |
+       | LABEL_18:
+    36 |           JUMP                LABEL_19
+       |
+       | LABEL_19:
+    37 |           CALL                VREG 15, external_get_max_u32 FROM "mylib"
+    38 |           NOT_EQUAL           VREG 16, VREG 15, IMM 4294967295
+    39 |           JUMP_IF_FALSE       VREG 16, LABEL_21
+    40 |           JUMP                LABEL_20
+       |
+       | LABEL_20:
+    41 |           RETURN              IMM 7
+       |
+       | LABEL_21:
+    42 |           JUMP                LABEL_22
+       |
+       | LABEL_22:
+    43 |           CALL                VREG 17, external_get_max_s32 FROM "mylib"
+    44 |           NOT_EQUAL           VREG 18, VREG 17, IMM 2147483647
+    45 |           JUMP_IF_FALSE       VREG 18, LABEL_24
+    46 |           JUMP                LABEL_23
+       |
+       | LABEL_23:
+    47 |           RETURN              IMM 8
+       |
+       | LABEL_24:
+    48 |           JUMP                LABEL_25
+       |
+       | LABEL_25:
+    49 |           CALL                VREG 19, external_get_negative_one_s32 FROM "mylib"
+    50 |           NOT_EQUAL           VREG 21, VREG 19, IMM 0xffffffffffffffff
+    51 |           JUMP_IF_FALSE       VREG 21, LABEL_27
+    52 |           JUMP                LABEL_26
+       |
+       | LABEL_26:
+    53 |           RETURN              IMM 9
+       |
+       | LABEL_27:
+    54 |           JUMP                LABEL_28
+       |
+       | LABEL_28:
+    55 |           CALL                VREG 22, external_get_random_u8 FROM "mylib"
+    56 |           MOVE                VREG 23, VREG 22
+    57 |           CALL                external_take_u8 FROM "mylib", VREG 23
+    58 |           CALL                VREG 24, calculate_sum, IMM 100
+    59 |           MOVE                VREG 25, VREG 24
+    60 |           NOT_EQUAL           VREG 26, VREG 25, IMM 200
+    61 |           JUMP_IF_FALSE       VREG 26, LABEL_30
+    62 |           JUMP                LABEL_29
+       |
+       | LABEL_29:
+    63 |           RETURN              IMM 10
+       |
+       | LABEL_30:
+    64 |           JUMP                LABEL_31
+       |
+       | LABEL_31:
+    65 |           RETURN              IMM 0
+
+calculate_sum:
+       |
+       | LABEL_32:
+     1 |           GET_PARAMETER       VREG 1, IMM 0
+     2 |           CALL                VREG 2, external_get_random_u8 FROM "mylib"
+     3 |           ADD                 VREG 3, VREG 2, VREG 1
+     4 |           RETURN              VREG 3

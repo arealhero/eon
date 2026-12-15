@@ -13,12 +13,13 @@ good_example:
        | LABEL_3:
      7 |           MOVE                RAX, RBX
      8 |           SUBTRACT            RAX, RAX, IMM 1
-     9 |           MOVE                RBX, RAX
-    10 |           JUMP                LABEL_2
+     9 |           CAST                SIGN EXTEND RAX, RAX
+    10 |           MOVE                RBX, RAX
+    11 |           JUMP                LABEL_2
        |
        | LABEL_4:
-    11 |           POP                 RBX
-    12 |           RETURN
+    12 |           POP                 RBX
+    13 |           RETURN
 
 bad_example:
        |
@@ -38,9 +39,10 @@ bad_example:
        | LABEL_8:
      8 |           MOVE                RAX, RBX
      9 |           SUBTRACT            RAX, RAX, IMM 1
-    10 |           MOVE                RBX, RAX
-    11 |           JUMP                LABEL_7
+    10 |           CAST                SIGN EXTEND RAX, RAX
+    11 |           MOVE                RBX, RAX
+    12 |           JUMP                LABEL_7
        |
        | LABEL_9:
-    12 |           POP                 RBX
-    13 |           RETURN
+    13 |           POP                 RBX
+    14 |           RETURN

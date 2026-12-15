@@ -31,12 +31,13 @@ redundant_continue:
        | LABEL_7:
      7 |           MOVE                RAX, RBX
      8 |           SUBTRACT            RAX, RAX, IMM 1
-     9 |           MOVE                RBX, RAX
-    10 |           JUMP                LABEL_6
+     9 |           CAST                SIGN EXTEND RAX, RAX
+    10 |           MOVE                RBX, RAX
+    11 |           JUMP                LABEL_6
        |
        | LABEL_8:
-    11 |           POP                 RBX
-    12 |           RETURN
+    12 |           POP                 RBX
+    13 |           RETURN
 
 while_loops:
        |
@@ -56,34 +57,36 @@ while_loops:
        | LABEL_12:
      8 |           MOVE                RAX, RBX
      9 |           SUBTRACT            RAX, RAX, IMM 1
-    10 |           MOVE                RBX, RAX
-    11 |           JUMP                LABEL_11
+    10 |           CAST                SIGN EXTEND RAX, RAX
+    11 |           MOVE                RBX, RAX
+    12 |           JUMP                LABEL_11
        |
        | LABEL_13:
-    12 |           MOVE                RBX, IMM 20
-    13 |           JUMP                LABEL_14
+    13 |           MOVE                RBX, IMM 20
+    14 |           JUMP                LABEL_14
        |
        | LABEL_14:
-    14 |           JUMP                LABEL_15
+    15 |           JUMP                LABEL_15
        |
        | LABEL_15:
-    15 |           MOVE                RAX, RBX
-    16 |           SUBTRACT            RAX, RAX, IMM 1
-    17 |           MOVE                RBX, RAX
-    18 |           LESS                RAX, RBX, IMM 0
-    19 |           JUMP_IF_FALSE       RAX, LABEL_17
-    20 |           JUMP                LABEL_16
+    16 |           MOVE                RAX, RBX
+    17 |           SUBTRACT            RAX, RAX, IMM 1
+    18 |           CAST                SIGN EXTEND RAX, RAX
+    19 |           MOVE                RBX, RAX
+    20 |           LESS                RAX, RBX, IMM 0
+    21 |           JUMP_IF_FALSE       RAX, LABEL_17
+    22 |           JUMP                LABEL_16
        |
        | LABEL_16:
-    21 |           MOVE                RAX, RBX
-    22 |           JUMP                LABEL_19
+    23 |           MOVE                RAX, RBX
+    24 |           JUMP                LABEL_19
        |
        | LABEL_19:
-    23 |           POP                 RBX
-    24 |           RETURN
+    25 |           POP                 RBX
+    26 |           RETURN
        |
        | LABEL_17:
-    25 |           JUMP                LABEL_18
+    27 |           JUMP                LABEL_18
        |
        | LABEL_18:
-    26 |           JUMP                LABEL_14
+    28 |           JUMP                LABEL_14

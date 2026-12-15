@@ -74,14 +74,15 @@ echo === Running pipeline tests ===
 if not exist build\tests\pipeline mkdir build\tests\pipeline
 call :compile tests\pipeline\run_pipeline_test.c build\tests\pipeline\run_pipeline_test || exit /B 1
 
-call :run_pipeline_test tests\pipeline\general-cases || exit /B 1
+call :run_pipeline_test tests\pipeline\cast-constant-folding || exit /B 1
+call :run_pipeline_test tests\pipeline\casts || exit /B 1
 call :run_pipeline_test tests\pipeline\constant-folding || exit /B 1
-call :run_pipeline_test tests\pipeline\loops || exit /B 1
-call :run_pipeline_test tests\pipeline\parallel-copy || exit /B 1
 call :run_pipeline_test tests\pipeline\fibonacci-with-recursion || exit /B 1
 call :run_pipeline_test tests\pipeline\foreign-functions || exit /B 1
-call :run_pipeline_test tests\pipeline\casts || exit /B 1
-call :run_pipeline_test tests\pipeline\cast-constant-folding || exit /B 1
+call :run_pipeline_test tests\pipeline\foreign-functions-abi-normalization || exit /B 1
+call :run_pipeline_test tests\pipeline\general-cases || exit /B 1
+call :run_pipeline_test tests\pipeline\loops || exit /B 1
+call :run_pipeline_test tests\pipeline\parallel-copy || exit /B 1
 call :run_pipeline_test tests\pipeline\pointers-basic || exit /B 1
 
 call :run_pipeline_test tests\pipeline\regressions\if-statement-with-return || exit /B 1
@@ -100,6 +101,8 @@ call :run_general_test tests\general\factorial-without-recursion || exit /B 1
 call :run_general_test tests\general\fibonacci-with-recursion || exit /B 1
 call :run_general_test tests\general\fibonacci-without-recursion || exit /B 1
 call :run_general_test tests\general\foreign-functions-win32 || exit /B 1
+call :run_general_test tests\general\integer-abi-call-result-normalization || exit /B 1
+call :run_general_test tests\general\integer-abi-parameter-normalization || exit /B 1
 call :run_general_test tests\general\integer-comparisons || exit /B 1
 call :run_general_test tests\general\integer-literal-negations || exit /B 1
 call :run_general_test tests\general\integer-negations || exit /B 1

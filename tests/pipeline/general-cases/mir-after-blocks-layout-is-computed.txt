@@ -8,8 +8,9 @@ simple_reassignment:
 parameter_reassignment:
        |
        | LABEL_2:
-     1 |           MOVE                RAX, IMM 20
-     2 |           RETURN
+     1 |           CAST                SIGN EXTEND RCX, RCX
+     2 |           MOVE                RAX, IMM 20
+     3 |           RETURN
 
 returning_value_from_a_function:
        |
@@ -47,15 +48,19 @@ conditional_assignment_of_multiple_variables:
        |
        | LABEL_10:
      5 |           ADD                 RAX, RAX, RBX
-     6 |           POP                 RBX
-     7 |           RETURN
+     6 |           CAST                SIGN EXTEND RAX, RAX
+     7 |           POP                 RBX
+     8 |           RETURN
 
 add:
        |
        | LABEL_11:
-     1 |           MOVE                RAX, RCX
-     2 |           ADD                 RAX, RAX, RDX
-     3 |           RETURN
+     1 |           CAST                SIGN EXTEND RCX, RCX
+     2 |           CAST                SIGN EXTEND RDX, RDX
+     3 |           MOVE                RAX, RCX
+     4 |           ADD                 RAX, RAX, RDX
+     5 |           CAST                SIGN EXTEND RAX, RAX
+     6 |           RETURN
 
 test_register_swaps:
        |
@@ -70,19 +75,22 @@ test_register_swaps:
      8 |           GROW_STACK          IMM 32
      9 |           CALL                add
     10 |           SHRINK_STACK        IMM 32
-    11 |           MOVE                RSI, RAX
-    12 |           MOVE                RCX, RBX
-    13 |           MOVE                RDX, RDI
-    14 |           GROW_STACK          IMM 32
-    15 |           CALL                add
-    16 |           SHRINK_STACK        IMM 32
-    17 |           MOVE                RBX, RAX
-    18 |           MOVE                RAX, RSI
-    19 |           ADD                 RAX, RAX, RBX
-    20 |           POP                 RBX
-    21 |           POP                 RDI
-    22 |           POP                 RSI
-    23 |           RETURN
+    11 |           CAST                SIGN EXTEND RAX, RAX
+    12 |           MOVE                RSI, RAX
+    13 |           MOVE                RCX, RBX
+    14 |           MOVE                RDX, RDI
+    15 |           GROW_STACK          IMM 32
+    16 |           CALL                add
+    17 |           SHRINK_STACK        IMM 32
+    18 |           CAST                SIGN EXTEND RAX, RAX
+    19 |           MOVE                RBX, RAX
+    20 |           MOVE                RAX, RSI
+    21 |           ADD                 RAX, RAX, RBX
+    22 |           CAST                SIGN EXTEND RAX, RAX
+    23 |           POP                 RBX
+    24 |           POP                 RDI
+    25 |           POP                 RSI
+    26 |           RETURN
 
 function_calls:
        |
@@ -93,21 +101,24 @@ function_calls:
      4 |           GROW_STACK          IMM 40
      5 |           CALL                returning_value_from_a_function
      6 |           SHRINK_STACK        IMM 40
-     7 |           MOVE                RCX, RAX
-     8 |           GROW_STACK          IMM 40
-     9 |           CALL                parameter_reassignment
-    10 |           SHRINK_STACK        IMM 40
-    11 |           GROW_STACK          IMM 40
-    12 |           CALL                returning_value_from_a_function
-    13 |           SHRINK_STACK        IMM 40
-    14 |           RETURN
+     7 |           CAST                SIGN EXTEND RAX, RAX
+     8 |           MOVE                RCX, RAX
+     9 |           GROW_STACK          IMM 40
+    10 |           CALL                parameter_reassignment
+    11 |           SHRINK_STACK        IMM 40
+    12 |           GROW_STACK          IMM 40
+    13 |           CALL                returning_value_from_a_function
+    14 |           SHRINK_STACK        IMM 40
+    15 |           CAST                SIGN EXTEND RAX, RAX
+    16 |           RETURN
 
 test_negations:
        |
        | LABEL_14:
      1 |           MOVE                RAX, IMM 10
      2 |           NEGATE              RAX, RAX
-     3 |           RETURN
+     3 |           CAST                SIGN EXTEND RAX, RAX
+     4 |           RETURN
 
 test_repeated_negation_that_results_in_a_positive_constant:
        |

@@ -2,44 +2,50 @@ fibonacci:
        |
        | LABEL_1:
      1 |           MOVE                VREG 1, RCX
-     2 |           EQUAL               VREG 2, VREG 1, IMM 0
-     3 |           JUMP_IF_FALSE       VREG 2, LABEL_3
-     4 |           JUMP                LABEL_2
+     2 |           CAST                SIGN EXTEND VREG 1, VREG 1
+     3 |           EQUAL               VREG 2, VREG 1, IMM 0
+     4 |           JUMP_IF_FALSE       VREG 2, LABEL_3
+     5 |           JUMP                LABEL_2
        |
        | LABEL_2:
-     5 |           MOVE                RAX, IMM 0
-     6 |           RETURN
+     6 |           MOVE                RAX, IMM 0
+     7 |           RETURN
        |
        | LABEL_3:
-     7 |           JUMP                LABEL_4
+     8 |           JUMP                LABEL_4
        |
        | LABEL_4:
-     8 |           EQUAL               VREG 3, VREG 1, IMM 1
-     9 |           JUMP_IF_FALSE       VREG 3, LABEL_6
-    10 |           JUMP                LABEL_5
+     9 |           EQUAL               VREG 3, VREG 1, IMM 1
+    10 |           JUMP_IF_FALSE       VREG 3, LABEL_6
+    11 |           JUMP                LABEL_5
        |
        | LABEL_5:
-    11 |           MOVE                RAX, IMM 1
-    12 |           RETURN
+    12 |           MOVE                RAX, IMM 1
+    13 |           RETURN
        |
        | LABEL_6:
-    13 |           JUMP                LABEL_7
+    14 |           JUMP                LABEL_7
        |
        | LABEL_7:
-    14 |           MOVE                VREG 4, VREG 1
-    15 |           SUBTRACT            VREG 4, VREG 4, IMM 1
-    16 |           MOVE                RCX, VREG 4
-    17 |           CALL                fibonacci
-    18 |           MOVE                VREG 5, RAX
-    19 |           MOVE                VREG 6, VREG 1
-    20 |           SUBTRACT            VREG 6, VREG 6, IMM 2
-    21 |           MOVE                RCX, VREG 6
-    22 |           CALL                fibonacci
-    23 |           MOVE                VREG 7, RAX
-    24 |           MOVE                VREG 8, VREG 5
-    25 |           ADD                 VREG 8, VREG 8, VREG 7
-    26 |           MOVE                RAX, VREG 8
-    27 |           RETURN
+    15 |           MOVE                VREG 4, VREG 1
+    16 |           SUBTRACT            VREG 4, VREG 4, IMM 1
+    17 |           CAST                SIGN EXTEND VREG 4, VREG 4
+    18 |           MOVE                RCX, VREG 4
+    19 |           CALL                fibonacci
+    20 |           MOVE                VREG 5, RAX
+    21 |           CAST                SIGN EXTEND VREG 5, VREG 5
+    22 |           MOVE                VREG 6, VREG 1
+    23 |           SUBTRACT            VREG 6, VREG 6, IMM 2
+    24 |           CAST                SIGN EXTEND VREG 6, VREG 6
+    25 |           MOVE                RCX, VREG 6
+    26 |           CALL                fibonacci
+    27 |           MOVE                VREG 7, RAX
+    28 |           CAST                SIGN EXTEND VREG 7, VREG 7
+    29 |           MOVE                VREG 8, VREG 5
+    30 |           ADD                 VREG 8, VREG 8, VREG 7
+    31 |           CAST                SIGN EXTEND VREG 8, VREG 8
+    32 |           MOVE                RAX, VREG 8
+    33 |           RETURN
 
 main:
        |
@@ -47,5 +53,6 @@ main:
      1 |           MOVE                RCX, IMM 12
      2 |           CALL                fibonacci
      3 |           MOVE                VREG 1, RAX
-     4 |           MOVE                RAX, VREG 1
-     5 |           RETURN
+     4 |           CAST                SIGN EXTEND VREG 1, VREG 1
+     5 |           MOVE                RAX, VREG 1
+     6 |           RETURN

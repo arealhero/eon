@@ -21,6 +21,7 @@ integer_truncation_test:
      6 |           MOVE                VREG 6, VREG 5
      7 |           MOVE                VREG 7, VREG 3
      8 |           ADD                 VREG 7, VREG 7, VREG 6
-     9 |           CAST                ZERO EXTEND VREG 8, VREG 7
-    10 |           MOVE                RAX, VREG 8
-    11 |           RETURN
+     9 |           CAST                ZERO EXTEND VREG 7, VREG 7
+    10 |           CAST                ZERO EXTEND VREG 8, VREG 7
+    11 |           MOVE                RAX, VREG 8
+    12 |           RETURN

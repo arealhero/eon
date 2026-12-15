@@ -412,6 +412,25 @@ convert_move_to_load_or_store_if_needed(MIR_Instruction* instruction)
     return false;
 }
 
+internal inline void
+set_mir_operand_width_and_sign_if_needed(Compilation_Context* context,
+                                         MIR_Instruction* instruction,
+                                         const Tac_Variable_Id destination_variable_id)
+{
+    const Tac_Variable* variable = get_tac_variable_by_id(&context->tac, destination_variable_id);
+    const Type* type = get_type_by_id(context, variable->type_id);
+
+    if (type->kind != TYPE_INTEGER)
+    {
+        return;
+    }
+
+    const Integer_Type_Info* info = &type->integer_info;
+
+    instruction->operand_width_in_bits = info->width_in_bits;
+    instruction->operand_is_signed = info->is_signed;
+}
+
 // TODO(vlad): Inline this function.
 internal void
 lower_ssa_block_to_mir(Compilation_Context* context,
@@ -750,18 +769,7 @@ lower_ssa_block_to_mir(Compilation_Context* context,
                     }
                 }
 
-                if (ssa_instruction->operation != TAC_COMPARE)
-                {
-                    const Tac_Variable* variable = get_tac_variable_by_id(&context->tac, ssa_destination->variable_id);
-                    const Type* type = get_type_by_id(context, variable->type_id);
-
-                    ASSERT(type->kind == TYPE_INTEGER);
-
-                    const Integer_Type_Info* info = &type->integer_info;
-
-                    instruction->operand_width_in_bits = info->width_in_bits;
-                    instruction->operand_is_signed = info->is_signed;
-                }
+                set_mir_operand_width_and_sign_if_needed(context, instruction, ssa_destination->variable_id);
             } break;
 
             case TAC_ADD:
@@ -864,18 +872,7 @@ lower_ssa_block_to_mir(Compilation_Context* context,
                     }
                 }
 
-                if (ssa_instruction->operation != TAC_COMPARE)
-                {
-                    const Tac_Variable* variable = get_tac_variable_by_id(&context->tac, ssa_destination->variable_id);
-                    const Type* type = get_type_by_id(context, variable->type_id);
-
-                    ASSERT(type->kind == TYPE_INTEGER);
-
-                    const Integer_Type_Info* info = &type->integer_info;
-
-                    instruction->operand_width_in_bits = info->width_in_bits;
-                    instruction->operand_is_signed = info->is_signed;
-                }
+                set_mir_operand_width_and_sign_if_needed(context, instruction, ssa_destination->variable_id);
             } break;
 
             case TAC_LABEL:
@@ -973,6 +970,8 @@ lower_ssa_block_to_mir(Compilation_Context* context,
                 MIR_Operand* use = add_new_use_operand(instruction);
                 use->kind = MIR_OPERAND_IMMEDIATE_VALUE;
                 use->immediate_value = (u64)(ssa_first_argument->parameter_index.index);
+
+                set_mir_operand_width_and_sign_if_needed(context, instruction, ssa_destination->variable_id);
             } break;
 
             case TAC_CALL:
@@ -990,6 +989,8 @@ lower_ssa_block_to_mir(Compilation_Context* context,
 
                     instruction->has_return_value = true;
                     instruction->return_operand = get_operand_for_tac_variable(context, ssa_destination->variable_id);
+
+                    set_mir_operand_width_and_sign_if_needed(context, instruction, ssa_destination->variable_id);
                 }
 
                 if (ssa_first_argument->kind == TAC_OPERAND_FUNCTION_LABEL)
@@ -1397,6 +1398,44 @@ materialize_value_into_new_register(Compilation_Context* context,
 }
 
 internal void
+append_normalization_cast_if_needed(Compilation_Context* context,
+                                    MIR_Block* block,
+                                    MIR_Instruction* instruction,
+                                    const MIR_Operand* destination)
+{
+    if (instruction->operand_width_in_bits == 0 || instruction->operand_width_in_bits == 64)
+    {
+        return;
+    }
+
+    if (destination->kind != MIR_OPERAND_VIRTUAL_REGISTER)
+    {
+        return;
+    }
+
+    MIR_Instruction* cast_instruction = append_instruction(context, block, instruction);
+    cast_instruction->opcode = MIR_CAST;
+
+    if (instruction->operand_is_signed)
+    {
+        cast_instruction->cast_kind = CAST_SIGN_EXTEND;
+    }
+    else
+    {
+        cast_instruction->cast_kind = CAST_ZERO_EXTEND;
+    }
+
+    cast_instruction->from_width_in_bits = instruction->operand_width_in_bits;
+    cast_instruction->to_width_in_bits = 64;
+
+    MIR_Operand* cast_destination = add_new_def_operand(cast_instruction);
+    *cast_destination = *destination;
+
+    MIR_Operand* cast_source = add_new_use_operand(cast_instruction);
+    *cast_source = *destination;
+}
+
+internal void
 add_isa_constraints_to_mir_instruction(Compilation_Context* context,
                                        MIR_Function* function,
                                        MIR_Block* block,
@@ -1408,6 +1447,8 @@ add_isa_constraints_to_mir_instruction(Compilation_Context* context,
     {
         FAIL("[MIR] This architecture is not supported yet.");
     }
+
+    const MIR_Opcode original_opcode = instruction->opcode;
 
     switch (instruction->opcode)
     {
@@ -1441,9 +1482,6 @@ add_isa_constraints_to_mir_instruction(Compilation_Context* context,
             ASSERT(instruction->definitions_count == 1);
             ASSERT(instruction->uses_count == 2);
 
-            MIR_Operand* destination = &instruction->definitions[0];
-            ASSERT(destination->kind == MIR_OPERAND_VIRTUAL_REGISTER);
-
             MIR_Operand* first_argument = &instruction->uses[0];
             MIR_Operand* second_argument = &instruction->uses[1];
 
@@ -1459,6 +1497,9 @@ add_isa_constraints_to_mir_instruction(Compilation_Context* context,
                     swap_mir_operands(first_argument, second_argument);
                 }
             }
+
+            MIR_Operand* destination = &instruction->definitions[0];
+            ASSERT(destination->kind == MIR_OPERAND_VIRTUAL_REGISTER);
 
             switch (first_argument->kind)
             {
@@ -1851,8 +1892,6 @@ add_isa_constraints_to_mir_instruction(Compilation_Context* context,
 
                 MIR_Operand* move_argument = add_new_use_operand(move_instruction);
                 *move_argument = rax_operand;
-
-                add_isa_constraints_to_mir_instruction(context, function, block, move_instruction);
             }
 
             FAIL("[MIR] DIVIDE instructions are not supported yet.");
@@ -1967,7 +2006,9 @@ add_isa_constraints_to_mir_instruction(Compilation_Context* context,
                 case MIR_OPERAND_IMMEDIATE_VALUE:
                 case MIR_OPERAND_BLOCK:
                 case MIR_OPERAND_POINTER:
-                    break;
+                {
+                    UNREACHABLE();
+                } break;
 
                 case MIR_OPERAND_VIRTUAL_REGISTER:
                 {
@@ -2037,6 +2078,19 @@ add_isa_constraints_to_mir_instruction(Compilation_Context* context,
         case MIR_CAST:
         {
             // NOTE(vlad): Casts have no ISA constraints that we care of.
+
+            ASSERT(instruction->definitions_count == 1);
+            ASSERT(instruction->uses_count == 1);
+
+            const MIR_Operand* destination = &instruction->definitions[0];
+            const MIR_Operand* source = &instruction->uses[0];
+            ASSERT(destination->kind == MIR_OPERAND_VIRTUAL_REGISTER);
+            ASSERT(source->kind == MIR_OPERAND_VIRTUAL_REGISTER);
+
+            add_coalescing_hint_to_instruction(context,
+                                               instruction,
+                                               destination->virtual_register_index,
+                                               source->virtual_register_index);
         } break;
 
         case MIR_LOAD:
@@ -2169,8 +2223,8 @@ add_isa_constraints_to_mir_instruction(Compilation_Context* context,
             }
 
             for (Index argument_index = 0;
-                    argument_index < instruction->function_arguments_count;
-                    ++argument_index)
+                 argument_index < instruction->function_arguments_count;
+                 ++argument_index)
             {
                 const MIR_Operand* argument = &instruction->function_arguments[argument_index];
 
@@ -2212,8 +2266,8 @@ add_isa_constraints_to_mir_instruction(Compilation_Context* context,
 
             // NOTE(vlad): Treat caller-saved registers as clobbered.
             for (Index register_index = 0;
-                    register_index < calling_convention_info.caller_saved_registers_count;
-                    ++register_index)
+                 register_index < calling_convention_info.caller_saved_registers_count;
+                 ++register_index)
             {
                 MIR_Operand* operand = add_new_implicit_def_operand(instruction);
 
@@ -2249,10 +2303,13 @@ add_isa_constraints_to_mir_instruction(Compilation_Context* context,
                 MIR_Operand* move_argument = add_new_use_operand(return_value_retrieving_instruction);
                 *move_argument = *return_value_operand;
 
-                add_isa_constraints_to_mir_instruction(context,
-                                                        function,
-                                                        block,
-                                                        return_value_retrieving_instruction);
+                {
+                    return_value_retrieving_instruction->operand_width_in_bits = instruction->operand_width_in_bits;
+                    return_value_retrieving_instruction->operand_is_signed = instruction->operand_is_signed;
+
+                    instruction->operand_width_in_bits = 0;
+                    instruction->operand_is_signed = false;
+                }
 
                 instruction->return_value_retrieving_instruction = return_value_retrieving_instruction;
             }
@@ -2300,6 +2357,52 @@ add_isa_constraints_to_mir_instruction(Compilation_Context* context,
                     *return_register_use = return_register_operand;
                 }
             }
+        } break;
+    }
+
+    // NOTE(vlad): Normalizing resulting operand to 64-bit value if needed.
+    switch (original_opcode)
+    {
+        case MIR_ADD:
+        case MIR_SUBTRACT:
+        case MIR_MULTIPLY:
+        case MIR_DIVIDE:
+        case MIR_GET_PARAMETER:
+        case MIR_NEGATE:
+        {
+            ASSERT(instruction->definitions_count == 1);
+            append_normalization_cast_if_needed(context, block, instruction, &instruction->definitions[0]);
+        } break;
+
+        case MIR_CALL:
+        {
+            if (instruction->has_return_value)
+            {
+                append_normalization_cast_if_needed(context,
+                                                    block,
+                                                    instruction->return_value_retrieving_instruction,
+                                                    &instruction->return_operand);
+            }
+        } break;
+
+        case MIR_UNDEFINED:
+        case MIR_NOP:
+        case MIR_COMPARE:
+        case MIR_CAST:
+        case MIR_LOAD:
+        case MIR_STORE:
+        case MIR_GET_ADDRESS:
+        case MIR_PUSH_REGISTER_ON_STACK:
+        case MIR_POP_REGISTER_FROM_STACK:
+        case MIR_GROW_STACK:
+        case MIR_SHRINK_STACK:
+        case MIR_MOVE:
+        case MIR_JUMP:
+        case MIR_JUMP_IF_FALSE:
+        case MIR_PHI:
+        case MIR_RETURN:
+        {
+            // NOTE(vlad): These instructions don't need normalization.
         } break;
     }
 }

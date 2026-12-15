@@ -1,0 +1,107 @@
+main:
+     1 |           CALL             VARIABLE u8 <temp_1>@1, external_get_max_u8 FROM "mylib", ARGUMENTS COUNT 0
+     2 |           NOT_EQUAL        VARIABLE bool <temp_2>@1, VARIABLE u8 <temp_1>@1, CONSTANT u8 255
+     3 |           JUMP_IF_FALSE    LABEL_1, VARIABLE bool <temp_2>@1
+     4 |           JUMP             LABEL_21
+     5 | LABEL_21:
+     6 |           RETURN           CONSTANT s32 1
+     7 | LABEL_1:
+     8 |           JUMP             LABEL_2
+     9 | LABEL_2:
+    10 |           CALL             VARIABLE s8 <temp_3>@1, external_get_max_s8 FROM "mylib", ARGUMENTS COUNT 0
+    11 |           NOT_EQUAL        VARIABLE bool <temp_4>@1, VARIABLE s8 <temp_3>@1, CONSTANT s8 127
+    12 |           JUMP_IF_FALSE    LABEL_3, VARIABLE bool <temp_4>@1
+    13 |           JUMP             LABEL_22
+    14 | LABEL_22:
+    15 |           RETURN           CONSTANT s32 2
+    16 | LABEL_3:
+    17 |           JUMP             LABEL_4
+    18 | LABEL_4:
+    19 |           CALL             VARIABLE s8 <temp_5>@1, external_get_min_s8 FROM "mylib", ARGUMENTS COUNT 0
+    20 |           NEGATE           VARIABLE s8 <temp_6>@1, CONSTANT s8 128
+    21 |           NOT_EQUAL        VARIABLE bool <temp_7>@1, VARIABLE s8 <temp_5>@1, VARIABLE s8 <temp_6>@1
+    22 |           JUMP_IF_FALSE    LABEL_5, VARIABLE bool <temp_7>@1
+    23 |           JUMP             LABEL_23
+    24 | LABEL_23:
+    25 |           RETURN           CONSTANT s32 3
+    26 | LABEL_5:
+    27 |           JUMP             LABEL_6
+    28 | LABEL_6:
+    29 |           CALL             VARIABLE u16 <temp_8>@1, external_get_max_u16 FROM "mylib", ARGUMENTS COUNT 0
+    30 |           NOT_EQUAL        VARIABLE bool <temp_9>@1, VARIABLE u16 <temp_8>@1, CONSTANT u16 65535
+    31 |           JUMP_IF_FALSE    LABEL_7, VARIABLE bool <temp_9>@1
+    32 |           JUMP             LABEL_24
+    33 | LABEL_24:
+    34 |           RETURN           CONSTANT s32 4
+    35 | LABEL_7:
+    36 |           JUMP             LABEL_8
+    37 | LABEL_8:
+    38 |           CALL             VARIABLE s16 <temp_10>@1, external_get_max_s16 FROM "mylib", ARGUMENTS COUNT 0
+    39 |           NOT_EQUAL        VARIABLE bool <temp_11>@1, VARIABLE s16 <temp_10>@1, CONSTANT s16 32767
+    40 |           JUMP_IF_FALSE    LABEL_9, VARIABLE bool <temp_11>@1
+    41 |           JUMP             LABEL_25
+    42 | LABEL_25:
+    43 |           RETURN           CONSTANT s32 5
+    44 | LABEL_9:
+    45 |           JUMP             LABEL_10
+    46 | LABEL_10:
+    47 |           CALL             VARIABLE s16 <temp_12>@1, external_get_min_s16 FROM "mylib", ARGUMENTS COUNT 0
+    48 |           NEGATE           VARIABLE s16 <temp_13>@1, CONSTANT s16 32768
+    49 |           NOT_EQUAL        VARIABLE bool <temp_14>@1, VARIABLE s16 <temp_12>@1, VARIABLE s16 <temp_13>@1
+    50 |           JUMP_IF_FALSE    LABEL_11, VARIABLE bool <temp_14>@1
+    51 |           JUMP             LABEL_26
+    52 | LABEL_26:
+    53 |           RETURN           CONSTANT s32 6
+    54 | LABEL_11:
+    55 |           JUMP             LABEL_12
+    56 | LABEL_12:
+    57 |           CALL             VARIABLE u32 <temp_15>@1, external_get_max_u32 FROM "mylib", ARGUMENTS COUNT 0
+    58 |           NOT_EQUAL        VARIABLE bool <temp_16>@1, VARIABLE u32 <temp_15>@1, CONSTANT u32 4294967295
+    59 |           JUMP_IF_FALSE    LABEL_13, VARIABLE bool <temp_16>@1
+    60 |           JUMP             LABEL_27
+    61 | LABEL_27:
+    62 |           RETURN           CONSTANT s32 7
+    63 | LABEL_13:
+    64 |           JUMP             LABEL_14
+    65 | LABEL_14:
+    66 |           CALL             VARIABLE s32 <temp_17>@1, external_get_max_s32 FROM "mylib", ARGUMENTS COUNT 0
+    67 |           NOT_EQUAL        VARIABLE bool <temp_18>@1, VARIABLE s32 <temp_17>@1, CONSTANT s32 2147483647
+    68 |           JUMP_IF_FALSE    LABEL_15, VARIABLE bool <temp_18>@1
+    69 |           JUMP             LABEL_28
+    70 | LABEL_28:
+    71 |           RETURN           CONSTANT s32 8
+    72 | LABEL_15:
+    73 |           JUMP             LABEL_16
+    74 | LABEL_16:
+    75 |           CALL             VARIABLE s32 <temp_19>@1, external_get_negative_one_s32 FROM "mylib", ARGUMENTS COUNT 0
+    76 |           NEGATE           VARIABLE s32 <temp_20>@1, CONSTANT s32 1
+    77 |           NOT_EQUAL        VARIABLE bool <temp_21>@1, VARIABLE s32 <temp_19>@1, VARIABLE s32 <temp_20>@1
+    78 |           JUMP_IF_FALSE    LABEL_17, VARIABLE bool <temp_21>@1
+    79 |           JUMP             LABEL_29
+    80 | LABEL_29:
+    81 |           RETURN           CONSTANT s32 9
+    82 | LABEL_17:
+    83 |           JUMP             LABEL_18
+    84 | LABEL_18:
+    85 |           CALL             VARIABLE u8 <temp_22>@1, external_get_random_u8 FROM "mylib", ARGUMENTS COUNT 0
+    86 |           ASSIGN           VARIABLE u8 value@1, VARIABLE u8 <temp_22>@1
+    87 |           SET_PARAMETER    VARIABLE u8 value@1
+    88 |           CALL             external_take_u8 FROM "mylib", ARGUMENTS COUNT 1
+    89 |           SET_PARAMETER    CONSTANT u8 100
+    90 |           CALL             VARIABLE u8 <temp_24>@1, calculate_sum, ARGUMENTS COUNT 1
+    91 |           ASSIGN           VARIABLE u8 sum@1, VARIABLE u8 <temp_24>@1
+    92 |           NOT_EQUAL        VARIABLE bool <temp_26>@1, VARIABLE u8 sum@1, CONSTANT u8 200
+    93 |           JUMP_IF_FALSE    LABEL_19, VARIABLE bool <temp_26>@1
+    94 |           JUMP             LABEL_30
+    95 | LABEL_30:
+    96 |           RETURN           CONSTANT s32 10
+    97 | LABEL_19:
+    98 |           JUMP             LABEL_20
+    99 | LABEL_20:
+   100 |           RETURN           CONSTANT s32 0
+
+calculate_sum:
+     1 |           GET_PARAMETER    VARIABLE u8 value@1, ARGUMENT 0
+     2 |           CALL             VARIABLE u8 <temp_1>@1, external_get_random_u8 FROM "mylib", ARGUMENTS COUNT 0
+     3 |           ADD              VARIABLE u8 <temp_2>@1, VARIABLE u8 <temp_1>@1, VARIABLE u8 value@1
+     4 |           RETURN           VARIABLE u8 <temp_2>@1

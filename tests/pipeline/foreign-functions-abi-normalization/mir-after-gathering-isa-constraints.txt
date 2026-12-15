@@ -1,0 +1,178 @@
+main:
+       |
+       | LABEL_1:
+     1 |           CALL                external_get_max_u8 FROM "mylib"
+     2 |           MOVE                VREG 1, RAX
+     3 |           CAST                ZERO EXTEND VREG 1, VREG 1
+     4 |           NOT_EQUAL           VREG 2, VREG 1, IMM 255
+     5 |           JUMP_IF_FALSE       VREG 2, LABEL_3
+     6 |           JUMP                LABEL_2
+       |
+       | LABEL_2:
+     7 |           MOVE                RAX, IMM 1
+     8 |           RETURN
+       |
+       | LABEL_3:
+     9 |           JUMP                LABEL_4
+       |
+       | LABEL_4:
+    10 |           CALL                external_get_max_s8 FROM "mylib"
+    11 |           MOVE                VREG 3, RAX
+    12 |           CAST                SIGN EXTEND VREG 3, VREG 3
+    13 |           NOT_EQUAL           VREG 4, VREG 3, IMM 127
+    14 |           JUMP_IF_FALSE       VREG 4, LABEL_6
+    15 |           JUMP                LABEL_5
+       |
+       | LABEL_5:
+    16 |           MOVE                RAX, IMM 2
+    17 |           RETURN
+       |
+       | LABEL_6:
+    18 |           JUMP                LABEL_7
+       |
+       | LABEL_7:
+    19 |           CALL                external_get_min_s8 FROM "mylib"
+    20 |           MOVE                VREG 5, RAX
+    21 |           CAST                SIGN EXTEND VREG 5, VREG 5
+    22 |           NOT_EQUAL           VREG 7, VREG 5, IMM 0xffffffffffffff80
+    23 |           JUMP_IF_FALSE       VREG 7, LABEL_9
+    24 |           JUMP                LABEL_8
+       |
+       | LABEL_8:
+    25 |           MOVE                RAX, IMM 3
+    26 |           RETURN
+       |
+       | LABEL_9:
+    27 |           JUMP                LABEL_10
+       |
+       | LABEL_10:
+    28 |           CALL                external_get_max_u16 FROM "mylib"
+    29 |           MOVE                VREG 8, RAX
+    30 |           CAST                ZERO EXTEND VREG 8, VREG 8
+    31 |           NOT_EQUAL           VREG 9, VREG 8, IMM 65535
+    32 |           JUMP_IF_FALSE       VREG 9, LABEL_12
+    33 |           JUMP                LABEL_11
+       |
+       | LABEL_11:
+    34 |           MOVE                RAX, IMM 4
+    35 |           RETURN
+       |
+       | LABEL_12:
+    36 |           JUMP                LABEL_13
+       |
+       | LABEL_13:
+    37 |           CALL                external_get_max_s16 FROM "mylib"
+    38 |           MOVE                VREG 10, RAX
+    39 |           CAST                SIGN EXTEND VREG 10, VREG 10
+    40 |           NOT_EQUAL           VREG 11, VREG 10, IMM 32767
+    41 |           JUMP_IF_FALSE       VREG 11, LABEL_15
+    42 |           JUMP                LABEL_14
+       |
+       | LABEL_14:
+    43 |           MOVE                RAX, IMM 5
+    44 |           RETURN
+       |
+       | LABEL_15:
+    45 |           JUMP                LABEL_16
+       |
+       | LABEL_16:
+    46 |           CALL                external_get_min_s16 FROM "mylib"
+    47 |           MOVE                VREG 12, RAX
+    48 |           CAST                SIGN EXTEND VREG 12, VREG 12
+    49 |           NOT_EQUAL           VREG 14, VREG 12, IMM 0xffffffffffff8000
+    50 |           JUMP_IF_FALSE       VREG 14, LABEL_18
+    51 |           JUMP                LABEL_17
+       |
+       | LABEL_17:
+    52 |           MOVE                RAX, IMM 6
+    53 |           RETURN
+       |
+       | LABEL_18:
+    54 |           JUMP                LABEL_19
+       |
+       | LABEL_19:
+    55 |           CALL                external_get_max_u32 FROM "mylib"
+    56 |           MOVE                VREG 15, RAX
+    57 |           CAST                ZERO EXTEND VREG 15, VREG 15
+    58 |           MOVE                VREG 82, IMM 4294967295
+    59 |           NOT_EQUAL           VREG 16, VREG 15, VREG 82
+    60 |           JUMP_IF_FALSE       VREG 16, LABEL_21
+    61 |           JUMP                LABEL_20
+       |
+       | LABEL_20:
+    62 |           MOVE                RAX, IMM 7
+    63 |           RETURN
+       |
+       | LABEL_21:
+    64 |           JUMP                LABEL_22
+       |
+       | LABEL_22:
+    65 |           CALL                external_get_max_s32 FROM "mylib"
+    66 |           MOVE                VREG 17, RAX
+    67 |           CAST                SIGN EXTEND VREG 17, VREG 17
+    68 |           NOT_EQUAL           VREG 18, VREG 17, IMM 2147483647
+    69 |           JUMP_IF_FALSE       VREG 18, LABEL_24
+    70 |           JUMP                LABEL_23
+       |
+       | LABEL_23:
+    71 |           MOVE                RAX, IMM 8
+    72 |           RETURN
+       |
+       | LABEL_24:
+    73 |           JUMP                LABEL_25
+       |
+       | LABEL_25:
+    74 |           CALL                external_get_negative_one_s32 FROM "mylib"
+    75 |           MOVE                VREG 19, RAX
+    76 |           CAST                SIGN EXTEND VREG 19, VREG 19
+    77 |           NOT_EQUAL           VREG 21, VREG 19, IMM 0xffffffffffffffff
+    78 |           JUMP_IF_FALSE       VREG 21, LABEL_27
+    79 |           JUMP                LABEL_26
+       |
+       | LABEL_26:
+    80 |           MOVE                RAX, IMM 9
+    81 |           RETURN
+       |
+       | LABEL_27:
+    82 |           JUMP                LABEL_28
+       |
+       | LABEL_28:
+    83 |           CALL                external_get_random_u8 FROM "mylib"
+    84 |           MOVE                VREG 22, RAX
+    85 |           CAST                ZERO EXTEND VREG 22, VREG 22
+    86 |           MOVE                VREG 23, VREG 22
+    87 |           MOVE                RCX, VREG 23
+    88 |           CALL                external_take_u8 FROM "mylib"
+    89 |           MOVE                RCX, IMM 100
+    90 |           CALL                calculate_sum
+    91 |           MOVE                VREG 24, RAX
+    92 |           CAST                ZERO EXTEND VREG 24, VREG 24
+    93 |           MOVE                VREG 25, VREG 24
+    94 |           NOT_EQUAL           VREG 26, VREG 25, IMM 200
+    95 |           JUMP_IF_FALSE       VREG 26, LABEL_30
+    96 |           JUMP                LABEL_29
+       |
+       | LABEL_29:
+    97 |           MOVE                RAX, IMM 10
+    98 |           RETURN
+       |
+       | LABEL_30:
+    99 |           JUMP                LABEL_31
+       |
+       | LABEL_31:
+   100 |           MOVE                RAX, IMM 0
+   101 |           RETURN
+
+calculate_sum:
+       |
+       | LABEL_32:
+     1 |           MOVE                VREG 1, RCX
+     2 |           CAST                ZERO EXTEND VREG 1, VREG 1
+     3 |           CALL                external_get_random_u8 FROM "mylib"
+     4 |           MOVE                VREG 2, RAX
+     5 |           CAST                ZERO EXTEND VREG 2, VREG 2
+     6 |           MOVE                VREG 3, VREG 2
+     7 |           ADD                 VREG 3, VREG 3, VREG 1
+     8 |           CAST                ZERO EXTEND VREG 3, VREG 3
+     9 |           MOVE                RAX, VREG 3
+    10 |           RETURN

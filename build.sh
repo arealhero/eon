@@ -177,14 +177,15 @@ run_pipeline_test()
 echo
 echo " === Running pipeline tests ==="
 
-run_pipeline_test tests/pipeline/general-cases
+run_pipeline_test tests/pipeline/cast-constant-folding
+run_pipeline_test tests/pipeline/casts
 run_pipeline_test tests/pipeline/constant-folding
-run_pipeline_test tests/pipeline/loops
-run_pipeline_test tests/pipeline/parallel-copy
 run_pipeline_test tests/pipeline/fibonacci-with-recursion
 run_pipeline_test tests/pipeline/foreign-functions
-run_pipeline_test tests/pipeline/casts
-run_pipeline_test tests/pipeline/cast-constant-folding
+run_pipeline_test tests/pipeline/foreign-functions-abi-normalization
+run_pipeline_test tests/pipeline/general-cases
+run_pipeline_test tests/pipeline/loops
+run_pipeline_test tests/pipeline/parallel-copy
 run_pipeline_test tests/pipeline/pointers-basic
 
 run_pipeline_test tests/pipeline/regressions/if-statement-with-return
@@ -216,6 +217,8 @@ run_general_test tests/general/factorial-without-recursion
 run_general_test tests/general/fibonacci-with-recursion
 run_general_test tests/general/fibonacci-without-recursion
 run_general_test tests/general/foreign-functions-macos
+run_general_test tests/general/integer-abi-call-result-normalization
+run_general_test tests/general/integer-abi-parameter-normalization
 run_general_test tests/general/integer-comparisons
 run_general_test tests/general/integer-literal-negations
 run_general_test tests/general/integer-negations

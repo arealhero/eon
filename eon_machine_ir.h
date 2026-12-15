@@ -212,7 +212,7 @@ enum
     MAX_USES_IN_MIR_INSTRUCTION = 3,
 
     MAX_IMPLICIT_DEFINITIONS_IN_MIR_INSTRUCTION = 10,
-    MAX_IMPLICIT_USES_IN_MIR_INSTRUCTION = 3,
+    MAX_IMPLICIT_USES_IN_MIR_INSTRUCTION = 10,
 };
 
 struct Coalescing_Hint
@@ -232,6 +232,7 @@ struct MIR_Instruction
 
     array(Coalescing_Hint, coalescing_hints);
 
+    // TODO(vlad): Move these out of MIR_Instruction, otherwise each instruction is way too heavy.
     MIR_Operand definitions[MAX_DEFINITIONS_IN_MIR_INSTRUCTION];
     Size definitions_count;
 
@@ -243,6 +244,9 @@ struct MIR_Instruction
 
     MIR_Operand implicit_uses[MAX_IMPLICIT_USES_IN_MIR_INSTRUCTION];
     Size implicit_uses_count;
+
+    Size operand_width_in_bits;
+    Bool operand_is_signed;
 
     Size binary_code_size;
 
@@ -304,13 +308,6 @@ struct MIR_Instruction
             Size from_width_in_bits;
             Size to_width_in_bits;
             Bool to_type_is_signed;
-        };
-
-        // NOTE(vlad): For arithmetic operations.
-        struct
-        {
-            Size operand_width_in_bits;
-            Bool operand_is_signed;
         };
     };
 };

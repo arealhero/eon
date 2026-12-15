@@ -9,18 +9,19 @@ regression_while_loop_with_break_and_continue:
        | LABEL_3:
      3 |           MOVE                RAX, RBX
      4 |           SUBTRACT            RAX, RAX, IMM 1
-     5 |           MOVE                RBX, RAX
-     6 |           GREATER_OR_EQUAL    RAX, RBX, IMM 0
-     7 |           JUMP_IF_FALSE       RAX, LABEL_5
+     5 |           CAST                SIGN EXTEND RAX, RAX
+     6 |           MOVE                RBX, RAX
+     7 |           GREATER_OR_EQUAL    RAX, RBX, IMM 0
+     8 |           JUMP_IF_FALSE       RAX, LABEL_5
        |
        | LABEL_4:
-     8 |           JUMP                LABEL_2
+     9 |           JUMP                LABEL_2
        |
        | LABEL_5:
        |
        | LABEL_6:
-     9 |           MOVE                RAX, RBX
+    10 |           MOVE                RAX, RBX
        |
        | LABEL_7:
-    10 |           POP                 RBX
-    11 |           RETURN
+    11 |           POP                 RBX
+    12 |           RETURN

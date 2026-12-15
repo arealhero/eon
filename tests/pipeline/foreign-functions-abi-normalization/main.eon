@@ -1,0 +1,46 @@
+main: () -> s32 =
+{
+    if external_get_max_u8() != 255 { return 1; }
+    if external_get_max_s8() != 127 { return 2; }
+    if external_get_min_s8() != -128 { return 3; }
+
+    if external_get_max_u16() != 0xFFFF { return 4; }
+    if external_get_max_s16() != 0x7FFF { return 5; }
+    if external_get_min_s16() != -32768 { return 6; }
+
+    // FIXME(vlad): We materialize this constant during the ISA constraints gathering pass.
+    //              Maybe we should not do it -- that's another question, but the resuting virtual register
+    //              has the '82' index in the MIR dump. We should fix that: print the consecutive index instead of
+    //              this giant one.
+    if external_get_max_u32() != 0xFFFF_FFFF { return 7; }
+    if external_get_max_s32() != 0x7FFF_FFFF { return 8; }
+    if external_get_negative_one_s32() != -1 { return 9; }
+
+    value := external_get_random_u8();
+    external_take_u8(value);
+
+    sum := calculate_sum(100);
+    if sum != 200 { return 10; }
+
+    return 0;
+}
+
+external_get_max_u8: () -> u8 = #foreign "mylib";
+external_get_max_s8: () -> s8 = #foreign "mylib";
+external_get_min_s8: () -> s8 = #foreign "mylib";
+
+external_get_max_u16: () -> u16 = #foreign "mylib";
+external_get_max_s16: () -> s16 = #foreign "mylib";
+external_get_min_s16: () -> s16 = #foreign "mylib";
+
+external_get_max_u32: () -> u32 = #foreign "mylib";
+external_get_max_s32: () -> s32 = #foreign "mylib";
+external_get_negative_one_s32: () -> s32 = #foreign "mylib";
+
+external_get_random_u8: () -> u8 = #foreign "mylib";
+external_take_u8: (value: u8) -> void = #foreign "mylib";
+
+calculate_sum: (value: u8) -> u8 =
+{
+    return external_get_random_u8() + value;
+}

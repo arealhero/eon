@@ -4,4 +4,5 @@ main:
      1 |           GROW_STACK          IMM 40
      2 |           CALL                external_function FROM "mylib"
      3 |           SHRINK_STACK        IMM 40
-     4 |           RETURN
+     4 |           CAST                SIGN EXTEND RAX, RAX
+     5 |           RETURN

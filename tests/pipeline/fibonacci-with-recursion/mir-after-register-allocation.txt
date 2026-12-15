@@ -4,51 +4,57 @@ fibonacci:
      1 |           PUSH                RSI
      2 |           PUSH                RBX
      3 |           MOVE                RBX, RCX
-     4 |           EQUAL               RAX, RBX, IMM 0
-     5 |           JUMP_IF_FALSE       RAX, LABEL_3
-     6 |           JUMP                LABEL_2
+     4 |           CAST                SIGN EXTEND RBX, RBX
+     5 |           EQUAL               RAX, RBX, IMM 0
+     6 |           JUMP_IF_FALSE       RAX, LABEL_3
+     7 |           JUMP                LABEL_2
        |
        | LABEL_2:
-     7 |           MOVE                RAX, IMM 0
-     8 |           POP                 RBX
-     9 |           POP                 RSI
-    10 |           RETURN
+     8 |           MOVE                RAX, IMM 0
+     9 |           POP                 RBX
+    10 |           POP                 RSI
+    11 |           RETURN
        |
        | LABEL_3:
-    11 |           JUMP                LABEL_4
+    12 |           JUMP                LABEL_4
        |
        | LABEL_4:
-    12 |           EQUAL               RAX, RBX, IMM 1
-    13 |           JUMP_IF_FALSE       RAX, LABEL_6
-    14 |           JUMP                LABEL_5
+    13 |           EQUAL               RAX, RBX, IMM 1
+    14 |           JUMP_IF_FALSE       RAX, LABEL_6
+    15 |           JUMP                LABEL_5
        |
        | LABEL_5:
-    15 |           MOVE                RAX, IMM 1
-    16 |           POP                 RBX
-    17 |           POP                 RSI
-    18 |           RETURN
+    16 |           MOVE                RAX, IMM 1
+    17 |           POP                 RBX
+    18 |           POP                 RSI
+    19 |           RETURN
        |
        | LABEL_6:
-    19 |           JUMP                LABEL_7
+    20 |           JUMP                LABEL_7
        |
        | LABEL_7:
-    20 |           MOVE                RCX, RBX
-    21 |           SUBTRACT            RCX, RCX, IMM 1
-    22 |           GROW_STACK          IMM 40
-    23 |           CALL                fibonacci
-    24 |           MOVE                RSI, RAX
-    25 |           SHRINK_STACK        IMM 40
-    26 |           MOVE                RCX, RBX
-    27 |           SUBTRACT            RCX, RCX, IMM 2
-    28 |           GROW_STACK          IMM 40
-    29 |           CALL                fibonacci
-    30 |           MOVE                RBX, RAX
-    31 |           SHRINK_STACK        IMM 40
-    32 |           MOVE                RAX, RSI
-    33 |           ADD                 RAX, RAX, RBX
-    34 |           POP                 RBX
-    35 |           POP                 RSI
-    36 |           RETURN
+    21 |           MOVE                RCX, RBX
+    22 |           SUBTRACT            RCX, RCX, IMM 1
+    23 |           CAST                SIGN EXTEND RCX, RCX
+    24 |           GROW_STACK          IMM 40
+    25 |           CALL                fibonacci
+    26 |           MOVE                RSI, RAX
+    27 |           SHRINK_STACK        IMM 40
+    28 |           CAST                SIGN EXTEND RSI, RSI
+    29 |           MOVE                RCX, RBX
+    30 |           SUBTRACT            RCX, RCX, IMM 2
+    31 |           CAST                SIGN EXTEND RCX, RCX
+    32 |           GROW_STACK          IMM 40
+    33 |           CALL                fibonacci
+    34 |           MOVE                RBX, RAX
+    35 |           SHRINK_STACK        IMM 40
+    36 |           CAST                SIGN EXTEND RBX, RBX
+    37 |           MOVE                RAX, RSI
+    38 |           ADD                 RAX, RAX, RBX
+    39 |           CAST                SIGN EXTEND RAX, RAX
+    40 |           POP                 RBX
+    41 |           POP                 RSI
+    42 |           RETURN
 
 main:
        |
@@ -57,4 +63,5 @@ main:
      2 |           GROW_STACK          IMM 40
      3 |           CALL                fibonacci
      4 |           SHRINK_STACK        IMM 40
-     5 |           RETURN
+     5 |           CAST                SIGN EXTEND RAX, RAX
+     6 |           RETURN

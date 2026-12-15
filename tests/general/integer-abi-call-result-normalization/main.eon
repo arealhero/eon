@@ -1,0 +1,36 @@
+main: () -> s32 =
+{
+    if get_max_u8() != 255 { return 1; }
+    if get_max_s8() != 127 { return 2; }
+    if get_min_s8() != -128 { return 3; }
+
+    if get_max_u16() != 0xFFFF { return 4; }
+    if get_max_s16() != 0x7FFF { return 5; }
+    if get_min_s16() != -32768 { return 6; }
+
+    if get_max_u32() != 0xFFFF_FFFF { return 7; }
+    if get_max_s32() != 0x7FFF_FFFF { return 8; }
+    if get_negative_one_s32() != -1 { return 9; }
+
+    if identity(identity(255)) != 255 { return 10; }
+
+    if add_s8(100, 100) != -56 { return 11; }
+
+    return 0;
+}
+
+get_max_u8: () -> u8 = { return 255; }
+get_max_s8: () -> s8 = { return 127; }
+get_min_s8: () -> s8 = { return -128; }
+
+get_max_u16: () -> u16 = { return 0xFFFF; }
+get_max_s16: () -> s16 = { return 0x7FFF; }
+get_min_s16: () -> s16 = { return -32768; }
+
+get_max_u32: () -> u32 = { return 0xFFFF_FFFF; }
+get_max_s32: () -> s32 = { return 0x7FFF_FFFF; }
+get_negative_one_s32: () -> s32 = { return -1; }
+
+identity: (value: u8) -> u8 = { return value; }
+
+add_s8: (lhs: s8, rhs: s8) -> s8 = { return lhs + rhs; }

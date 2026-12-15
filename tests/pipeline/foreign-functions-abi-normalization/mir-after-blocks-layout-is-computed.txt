@@ -1,0 +1,183 @@
+main:
+       |
+       | LABEL_1:
+     1 |           PUSH                RBX
+     2 |           GROW_STACK          IMM 32
+     3 |           CALL                external_get_max_u8 FROM "mylib"
+     4 |           SHRINK_STACK        IMM 32
+     5 |           CAST                ZERO EXTEND RAX, RAX
+     6 |           NOT_EQUAL           RAX, RAX, IMM 255
+     7 |           JUMP_IF_FALSE       RAX, LABEL_3
+       |
+       | LABEL_2:
+     8 |           MOVE                RAX, IMM 1
+     9 |           POP                 RBX
+    10 |           RETURN
+       |
+       | LABEL_3:
+       |
+       | LABEL_4:
+    11 |           GROW_STACK          IMM 32
+    12 |           CALL                external_get_max_s8 FROM "mylib"
+    13 |           SHRINK_STACK        IMM 32
+    14 |           CAST                SIGN EXTEND RAX, RAX
+    15 |           NOT_EQUAL           RAX, RAX, IMM 127
+    16 |           JUMP_IF_FALSE       RAX, LABEL_6
+       |
+       | LABEL_5:
+    17 |           MOVE                RAX, IMM 2
+    18 |           POP                 RBX
+    19 |           RETURN
+       |
+       | LABEL_6:
+       |
+       | LABEL_7:
+    20 |           GROW_STACK          IMM 32
+    21 |           CALL                external_get_min_s8 FROM "mylib"
+    22 |           SHRINK_STACK        IMM 32
+    23 |           CAST                SIGN EXTEND RAX, RAX
+    24 |           NOT_EQUAL           RAX, RAX, IMM 0xffffffffffffff80
+    25 |           JUMP_IF_FALSE       RAX, LABEL_9
+       |
+       | LABEL_8:
+    26 |           MOVE                RAX, IMM 3
+    27 |           POP                 RBX
+    28 |           RETURN
+       |
+       | LABEL_9:
+       |
+       | LABEL_10:
+    29 |           GROW_STACK          IMM 32
+    30 |           CALL                external_get_max_u16 FROM "mylib"
+    31 |           SHRINK_STACK        IMM 32
+    32 |           CAST                ZERO EXTEND RAX, RAX
+    33 |           NOT_EQUAL           RAX, RAX, IMM 65535
+    34 |           JUMP_IF_FALSE       RAX, LABEL_12
+       |
+       | LABEL_11:
+    35 |           MOVE                RAX, IMM 4
+    36 |           POP                 RBX
+    37 |           RETURN
+       |
+       | LABEL_12:
+       |
+       | LABEL_13:
+    38 |           GROW_STACK          IMM 32
+    39 |           CALL                external_get_max_s16 FROM "mylib"
+    40 |           SHRINK_STACK        IMM 32
+    41 |           CAST                SIGN EXTEND RAX, RAX
+    42 |           NOT_EQUAL           RAX, RAX, IMM 32767
+    43 |           JUMP_IF_FALSE       RAX, LABEL_15
+       |
+       | LABEL_14:
+    44 |           MOVE                RAX, IMM 5
+    45 |           POP                 RBX
+    46 |           RETURN
+       |
+       | LABEL_15:
+       |
+       | LABEL_16:
+    47 |           GROW_STACK          IMM 32
+    48 |           CALL                external_get_min_s16 FROM "mylib"
+    49 |           SHRINK_STACK        IMM 32
+    50 |           CAST                SIGN EXTEND RAX, RAX
+    51 |           NOT_EQUAL           RAX, RAX, IMM 0xffffffffffff8000
+    52 |           JUMP_IF_FALSE       RAX, LABEL_18
+       |
+       | LABEL_17:
+    53 |           MOVE                RAX, IMM 6
+    54 |           POP                 RBX
+    55 |           RETURN
+       |
+       | LABEL_18:
+       |
+       | LABEL_19:
+    56 |           GROW_STACK          IMM 32
+    57 |           CALL                external_get_max_u32 FROM "mylib"
+    58 |           MOVE                RBX, RAX
+    59 |           SHRINK_STACK        IMM 32
+    60 |           CAST                ZERO EXTEND RBX, RBX
+    61 |           MOVE                RAX, IMM 4294967295
+    62 |           NOT_EQUAL           RAX, RBX, RAX
+    63 |           JUMP_IF_FALSE       RAX, LABEL_21
+       |
+       | LABEL_20:
+    64 |           MOVE                RAX, IMM 7
+    65 |           POP                 RBX
+    66 |           RETURN
+       |
+       | LABEL_21:
+       |
+       | LABEL_22:
+    67 |           GROW_STACK          IMM 32
+    68 |           CALL                external_get_max_s32 FROM "mylib"
+    69 |           SHRINK_STACK        IMM 32
+    70 |           CAST                SIGN EXTEND RAX, RAX
+    71 |           NOT_EQUAL           RAX, RAX, IMM 2147483647
+    72 |           JUMP_IF_FALSE       RAX, LABEL_24
+       |
+       | LABEL_23:
+    73 |           MOVE                RAX, IMM 8
+    74 |           POP                 RBX
+    75 |           RETURN
+       |
+       | LABEL_24:
+       |
+       | LABEL_25:
+    76 |           GROW_STACK          IMM 32
+    77 |           CALL                external_get_negative_one_s32 FROM "mylib"
+    78 |           SHRINK_STACK        IMM 32
+    79 |           CAST                SIGN EXTEND RAX, RAX
+    80 |           NOT_EQUAL           RAX, RAX, IMM 0xffffffffffffffff
+    81 |           JUMP_IF_FALSE       RAX, LABEL_27
+       |
+       | LABEL_26:
+    82 |           MOVE                RAX, IMM 9
+    83 |           POP                 RBX
+    84 |           RETURN
+       |
+       | LABEL_27:
+       |
+       | LABEL_28:
+    85 |           GROW_STACK          IMM 32
+    86 |           CALL                external_get_random_u8 FROM "mylib"
+    87 |           SHRINK_STACK        IMM 32
+    88 |           CAST                ZERO EXTEND RAX, RAX
+    89 |           MOVE                RCX, RAX
+    90 |           GROW_STACK          IMM 32
+    91 |           CALL                external_take_u8 FROM "mylib"
+    92 |           SHRINK_STACK        IMM 32
+    93 |           MOVE                RCX, IMM 100
+    94 |           GROW_STACK          IMM 32
+    95 |           CALL                calculate_sum
+    96 |           SHRINK_STACK        IMM 32
+    97 |           CAST                ZERO EXTEND RAX, RAX
+    98 |           NOT_EQUAL           RAX, RAX, IMM 200
+    99 |           JUMP_IF_FALSE       RAX, LABEL_30
+       |
+       | LABEL_29:
+   100 |           MOVE                RAX, IMM 10
+   101 |           POP                 RBX
+   102 |           RETURN
+       |
+       | LABEL_30:
+       |
+       | LABEL_31:
+   103 |           MOVE                RAX, IMM 0
+   104 |           POP                 RBX
+   105 |           RETURN
+
+calculate_sum:
+       |
+       | LABEL_32:
+     1 |           PUSH                RBX
+     2 |           MOVE                RBX, RCX
+     3 |           CAST                ZERO EXTEND RBX, RBX
+     4 |           GROW_STACK          IMM 32
+     5 |           CALL                external_get_random_u8 FROM "mylib"
+     6 |           SHRINK_STACK        IMM 32
+     7 |           CAST                ZERO EXTEND RAX, RAX
+     8 |           ADD                 RAX, RAX, RBX
+     9 |           CAST                ZERO EXTEND RAX, RAX
+    10 |           POP                 RBX
+    11 |           RETURN
