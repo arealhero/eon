@@ -756,7 +756,7 @@ variable_type_is_valid(Compilation_Context* context,
         Diagnostic_Message error = {0};
         error.level = MESSAGE_LEVEL_ERROR;
         error.location = *variable_location;
-        error.text = string_view("Variable cannot have a '* void' type, use '* byte' instead");
+        error.text = string_view("Variable cannot have a '* void' type, use '* u8' instead");
         emit_diagnostic_message(context, &error);
 
         return false;

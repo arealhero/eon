@@ -4750,7 +4750,7 @@ test_variables_of_invalid_types(Test_Context* test_context)
             const String_View dumped_messages = dump_diagnostic_messages(test_context->arena,
                                                                          &context,
                                                                          MAX_MESSAGE_LEVEL);
-            const String_View expected_output = string_view("<test-input>:2:5: error: Variable cannot have a '* void' type, use '* byte' instead\n"
+            const String_View expected_output = string_view("<test-input>:2:5: error: Variable cannot have a '* void' type, use '* u8' instead\n"
                                                             "  2 |     a: * void;\n"
                                                             "    |     ^\n");
             ASSERT_STRINGS_ARE_EQUAL(dumped_messages, expected_output);
@@ -4778,7 +4778,7 @@ test_variables_of_invalid_types(Test_Context* test_context)
             const String_View dumped_messages = dump_diagnostic_messages(test_context->arena,
                                                                          &context,
                                                                          MAX_MESSAGE_LEVEL);
-            const String_View expected_output = string_view("<test-input>:1:7: error: Variable cannot have a '* void' type, use '* byte' instead\n"
+            const String_View expected_output = string_view("<test-input>:1:7: error: Variable cannot have a '* void' type, use '* u8' instead\n"
                                                             "  1 | foo: (parameter: * void) -> void = {\n"
                                                             "    |       ^~~~~~~~~\n");
             ASSERT_STRINGS_ARE_EQUAL(dumped_messages, expected_output);
@@ -4809,7 +4809,7 @@ test_variables_of_invalid_types(Test_Context* test_context)
             const String_View dumped_messages = dump_diagnostic_messages(test_context->arena,
                                                                          &context,
                                                                          MAX_MESSAGE_LEVEL);
-            const String_View expected_output = string_view("<test-input>:2:5: error: Variable cannot have a '* void' type, use '* byte' instead\n"
+            const String_View expected_output = string_view("<test-input>:2:5: error: Variable cannot have a '* void' type, use '* u8' instead\n"
                                                             "  2 |     a := bar();\n"
                                                             "    |     ^\n");
             ASSERT_STRINGS_ARE_EQUAL(dumped_messages, expected_output);
