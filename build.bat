@@ -100,7 +100,6 @@ call :run_general_test tests\general\factorial-with-recursion || exit /B 1
 call :run_general_test tests\general\factorial-without-recursion || exit /B 1
 call :run_general_test tests\general\fibonacci-with-recursion || exit /B 1
 call :run_general_test tests\general\fibonacci-without-recursion || exit /B 1
-call :run_general_test tests\general\foreign-functions-win32 || exit /B 1
 call :run_general_test tests\general\integer-abi-call-result-normalization || exit /B 1
 call :run_general_test tests\general\integer-abi-parameter-normalization || exit /B 1
 call :run_general_test tests\general\integer-comparisons || exit /B 1
@@ -111,6 +110,8 @@ call :run_general_test tests\general\integer-signed-wraparounds || exit /B 1
 call :run_general_test tests\general\integer-unsigned-wraparounds || exit /B 1
 call :run_general_test tests\general\pointers-basic || exit /B 1
 call :run_general_test tests\general\stack-slots-basic || exit /B 1
+
+call :run_general_test tests\general\win32-foreign-functions || exit /B 1
 
 call :run_general_test tests\general\casts\integer-16-bit-casts || exit /B 1
 call :run_general_test tests\general\casts\integer-32-bit-boundary || exit /B 1

@@ -216,7 +216,6 @@ run_general_test tests/general/factorial-with-recursion
 run_general_test tests/general/factorial-without-recursion
 run_general_test tests/general/fibonacci-with-recursion
 run_general_test tests/general/fibonacci-without-recursion
-run_general_test tests/general/foreign-functions-macos
 run_general_test tests/general/integer-abi-call-result-normalization
 run_general_test tests/general/integer-abi-parameter-normalization
 run_general_test tests/general/integer-comparisons
@@ -227,6 +226,9 @@ run_general_test tests/general/integer-signed-wraparounds
 run_general_test tests/general/integer-unsigned-wraparounds
 run_general_test tests/general/pointers-basic
 run_general_test tests/general/stack-slots-basic
+
+# FIXME(vlad): Add Linux test.
+run_general_test tests/general/macos-foreign-functions
 
 run_general_test tests/general/casts/integer-16-bit-casts
 run_general_test tests/general/casts/integer-32-bit-boundary
