@@ -4814,8 +4814,6 @@ test_variables_of_invalid_types(Test_Context* test_context)
                                                             "    |     ^\n");
             ASSERT_STRINGS_ARE_EQUAL(dumped_messages, expected_output);
 
-            // TODO(vlad): Forbid '* void' type everywhere, e.g. 'bar: () -> * void' should become invalid.
-
             destroy_compilation_context(&context);
         }
     }
