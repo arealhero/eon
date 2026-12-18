@@ -6,7 +6,7 @@
 // FIXME(vlad): Fix the start/end location mess.
 
 // TODO(vlad): Move to 'eon_lexer.h'?
-internal String_View
+internal inline String_View
 token_type_to_string(const Token_Type type)
 {
 #define ADD_TOKEN(type, string) case type: return string_view(string)
@@ -62,6 +62,7 @@ token_type_to_string(const Token_Type type)
         ADD_TOKEN(TOKEN_MUTABLE, "'mutable'");
 
         ADD_TOKEN(TOKEN_AS, "'as'");
+        ADD_TOKEN(TOKEN_SIZE_OF, "'size_of'");
 
         ADD_TOKEN(TOKEN_EOF, "end of file");
     }
@@ -145,6 +146,7 @@ parser_ensure_that_current_token_has_type(Compilation_Context* context, const To
 
         Diagnostic_Message error = {0};
         error.level = MESSAGE_LEVEL_ERROR;
+        // TODO(vlad): If current type is an end of file then we need to point to the end of the previous token's location?
         error.location = parser->current_token.location;
         error.text = string_view(error_message_text);
 
@@ -322,28 +324,9 @@ parse_parameters_declaration(Compilation_Context* context, Ast_Function_Type* fu
 }
 
 internal Bool
-parse_function_type(Compilation_Context* context, Ast_Type* type)
+parse_function_type_tail(Compilation_Context* context, Ast_Type* type)
 {
     Parser* parser = &context->parser;
-
-    type->kind = AST_TYPE_FUNCTION;
-
-    if (!parser_fetch_token(context))
-    {
-        return false;
-    }
-
-    if (type->location.offset_in_bytes == 0)
-    {
-        // TODO(vlad): Zeroth offset can _in theory_ be a valid location.
-        //             Rewrite this condition.
-        type->location = parser->current_token.location;
-    }
-
-    if (!parser_try_to_consume_token_with_type(context, TOKEN_LEFT_PAREN))
-    {
-        return false;
-    }
 
     if (!parser_fetch_token(context))
     {
@@ -377,6 +360,35 @@ parse_function_type(Compilation_Context* context, Ast_Type* type)
     }
 
     extend_location(&type->location, &type->function.return_type->location);
+    return true;
+}
+
+internal Bool
+parse_function_type(Compilation_Context* context, Ast_Type* type)
+{
+    Parser* parser = &context->parser;
+
+    type->kind = AST_TYPE_FUNCTION;
+
+    if (!parser_fetch_token(context))
+    {
+        return false;
+    }
+
+    if (!parser_ensure_that_current_token_has_type(context, TOKEN_LEFT_PAREN))
+    {
+        return false;
+    }
+
+    type->location = parser->current_token.location;
+    parser_consume_token(context);
+
+    if (!parse_function_type_tail(context, type))
+    {
+        return false;
+    }
+
+    extend_location(&type->location, &parser->previous_token_location);
     return true;
 }
 
@@ -444,6 +456,24 @@ parse_arguments(Compilation_Context* context, Ast_Call* call)
 }
 
 internal Bool
+parse_primary_expression_in_parentheses_tail(Compilation_Context* context, Ast_Expression* expression)
+{
+    const Source_Location location_with_parens = expression->location;
+    if (!parse_expression(context, expression))
+    {
+        return false;
+    }
+    expression->location = location_with_parens;
+
+    if (!parser_fetch_and_consume_token_with_type(context, TOKEN_RIGHT_PAREN))
+    {
+        return false;
+    }
+
+    return true;
+}
+
+internal Bool
 parse_primary_expression(Compilation_Context* context, Ast_Expression* expression)
 {
     Parser* parser = &context->parser;
@@ -505,19 +535,7 @@ parse_primary_expression(Compilation_Context* context, Ast_Expression* expressio
         {
             parser_consume_token(context);
 
-            const Source_Location location_with_parens = expression->location;
-            if (!parse_expression(context, expression))
-            {
-                return false;
-            }
-            expression->location = location_with_parens;
-
-            if (!parser_fetch_and_consume_token_with_type(context, TOKEN_RIGHT_PAREN))
-            {
-                return false;
-            }
-
-            return true;
+            return parse_primary_expression_in_parentheses_tail(context, expression);
         } break;
 
         default:
@@ -538,10 +556,190 @@ parse_primary_expression(Compilation_Context* context, Ast_Expression* expressio
     }
 }
 
+// internal Bool
+// parse_size_of_expression(Compilation_Context* context, Ast_Expression* expression)
+// {
+//     Parser* parser = &context->parser;
+
+//     if (!parser_try_to_consume_token_with_type(context, TOKEN_SIZE_OF))
+//     {
+//         return false;
+//     }
+
+//     if (!parser_fetch_token(context))
+//     {
+//         return false;
+//     }
+
+//     if (parser->current_token.type != TOKEN_LEFT_PAREN)
+//     {
+//         Diagnostic_Message error = {0};
+//         error.level = MESSAGE_LEVEL_ERROR;
+//         error.location = parser->current_token.location;
+//         error.text = string_view("Argument of 'size_of' expression must be enclosed in parentheses");
+
+//         emit_diagnostic_message(context, &error);
+//         return false;
+//     }
+
+//     parser_consume_token(context);
+
+//     if (!parser_fetch_token(context))
+//     {
+//         return false;
+//     }
+
+//     if (parser->current_token.type == TOKEN_LEFT_PAREN)
+//     {
+//         const Source_Location inner_expression_start_location = parser->current_token.location;
+
+//         parser_consume_token(context);
+
+//         if (!parser_fetch_token(context))
+//         {
+//             return false;
+//         }
+
+//         if (!parser_fetch_lookahead_token(context))
+//         {
+//             const String_View error_message_text = string_view("Unexpected end of file encountered");
+
+//             Diagnostic_Message error = {0};
+//             error.level = MESSAGE_LEVEL_ERROR;
+//             error.location = parser->current_token.location;
+//             error.text = error_message_text;
+
+//             emit_diagnostic_message(context, &error);
+
+//             return false;
+//         }
+
+//         if ((parser->current_token.type == TOKEN_IDENTIFIER
+//              && parser->lookahead_token.type == TOKEN_COLON)
+//             || (parser->current_token.type == TOKEN_RIGHT_PAREN
+//                 && parser->lookahead_token.type == TOKEN_ARROW))
+//         {
+//             Ast_Type* type = allocate(context->ast_arena, Ast_Type);
+//             type->location = inner_expression_start_location;
+//             if (!parse_function_type_tail(context, type))
+//             {
+//                 return false;
+//             }
+
+//             expression->kind = AST_EXPRESSION_SIZE_OF;
+//             expression->size_of_expression.contains_expression = false;
+//             expression->size_of_expression.type = type;
+//         }
+//         else
+//         {
+//             expression->kind = AST_EXPRESSION_SIZE_OF;
+//             expression->size_of_expression.contains_expression = true;
+
+//             Ast_Expression* inner_expression = allocate(context->ast_arena, Ast_Expression);
+//             if (!parse_primary_expression_in_parentheses_tail(context, inner_expression))
+//             {
+//                 return false;
+//             }
+
+//             expression->size_of_expression.type = type;
+//         }
+
+//         return true;
+//     }
+
+//     switch (parser->current_token.type)
+//     {
+//         case TOKEN_UNDEFINED:
+//         {
+//             UNREACHABLE();
+//         } break;
+
+//         case TOKEN_STAR:
+//         case TOKEN_MUTABLE:
+//         case TOKEN_WILDCARD:
+//         {
+//             Ast_Type* type = allocate(context->ast_arena, Ast_Type);
+//             if (!parse_type(context, type))
+//             {
+//                 return false;
+//             }
+
+//             expression->kind = AST_EXPRESSION_SIZE_OF;
+//             expression->size_of_expression.contains_expression = false;
+//             expression->size_of_expression.type = type;
+//         } break;
+
+//         case TOKEN_LEFT_PAREN:
+//         {
+//             if (!parser_fetch_token(context))
+//             {
+//                 return false;
+//             }
+//         } break;
+
+//         case TOKEN_RIGHT_PAREN:
+//         case TOKEN_LEFT_BRACE:
+//         case TOKEN_RIGHT_BRACE:
+//         case TOKEN_LEFT_BRACKET:
+//         case TOKEN_RIGHT_BRACKET:
+//         case TOKEN_COMMA:
+//         case TOKEN_DOT:
+//         case TOKEN_MINUS:
+//         case TOKEN_PLUS:
+//         case TOKEN_SLASH:
+//         case TOKEN_COLON:
+//         case TOKEN_SEMICOLON:
+//         case TOKEN_NOT:
+//         case TOKEN_AMPERSAND:
+//         case TOKEN_ASSIGN:
+//         case TOKEN_EQUAL:
+//         case TOKEN_NOT_EQUAL:
+//         case TOKEN_LESS:
+//         case TOKEN_LESS_OR_EQUAL:
+//         case TOKEN_GREATER:
+//         case TOKEN_GREATER_OR_EQUAL:
+//         case TOKEN_IDENTIFIER:
+//         case TOKEN_STRING:
+//         case TOKEN_NUMBER:
+//         case TOKEN_FOR:
+//         case TOKEN_IF:
+//         case TOKEN_ELSE:
+//         case TOKEN_WHILE:
+//         case TOKEN_TRUE:
+//         case TOKEN_FALSE:
+//         case TOKEN_ARROW:
+//         case TOKEN_RETURN:
+//         case TOKEN_BREAK:
+//         case TOKEN_CONTINUE:
+//         case TOKEN_FOREIGN:
+//         case TOKEN_AS:
+//         case TOKEN_SIZE_OF:
+//         case TOKEN_EOF:
+//             break;
+//     }
+
+//     if (!parser_fetch_and_consume_token_with_type(context, TOKEN_RIGHT_PAREN))
+//     {
+//         return false;
+//     }
+
+//     FAIL("saldfjksdf");
+// }
+
 internal Bool
 parse_call_expression(Compilation_Context* context, Ast_Expression* expression)
 {
     Parser* parser = &context->parser;
+
+    if (!parser_fetch_token(context))
+    {
+        return false;
+    }
+
+    // if (parser->current_token.type == TOKEN_SIZE_OF)
+    // {
+    //     return parse_size_of_expression(context, expression);
+    // }
 
     if (!parse_primary_expression(context, expression))
     {
@@ -1096,6 +1294,7 @@ parse_variable_definition(Compilation_Context* context,
     {
         // FIXME(vlad): Move to 'parse_optional_type()' or something.
         definition->type->kind = AST_TYPE_OMITTED;
+        definition->type->location = context->parser.previous_token_location;
     }
 
     if (!parse_optional_variable_assignment(context, definition))
@@ -1160,7 +1359,6 @@ parse_assignment_or_definition_or_call(Compilation_Context* context, Ast_Stateme
         {
             if (expression.kind != AST_EXPRESSION_IDENTIFIER)
             {
-
                 Diagnostic_Message error = {0};
                 error.level = MESSAGE_LEVEL_ERROR;
                 error.location = expression.location;

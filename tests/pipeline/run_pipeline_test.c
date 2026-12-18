@@ -23,21 +23,8 @@
 
 #define ENABLE_TIMER 0
 
-#if ENABLE_TIMER
-#    define START_TIMER(name)                                           \
-    const Timestamp name##_start = platform_get_current_monotonic_timestamp()
-
-#    define END_TIMER(name, message)                                    \
-    do                                                                  \
-    {                                                                   \
-        const Timestamp name##_end = platform_get_current_monotonic_timestamp(); \
-        println("{} in {} mcs", message, name##_end - name##_start);    \
-    }                                                                   \
-    while (0)
-#else
-#    define START_TIMER(name)
-#    define END_TIMER(name, message)
-#endif
+#include <eon/tests/diagnostics.h>
+#include <eon/tests/timer.h>
 
 internal inline void
 print_usage(void)
@@ -316,41 +303,7 @@ cleanup:
     {
         START_TIMER(comparing_diagnostic_messages);
 
-#if OS_WINDOWS
-        const String_View plain_diagnostic_messages = dump_diagnostic_messages(context.scratch_arena, &context, MAX_MESSAGE_LEVEL);
-        String diagnostic_messages_copy = copy_string(context.scratch_arena, plain_diagnostic_messages);
-
-        Bool should_replace_slashes = true;
-        for (Index i = 0;
-             i < diagnostic_messages_copy.length;
-             ++i)
-        {
-            switch (diagnostic_messages_copy.data[i])
-            {
-                case '\\':
-                {
-                    if (should_replace_slashes)
-                    {
-                        diagnostic_messages_copy.data[i] = '/';
-                    }
-                } break;
-
-                case ' ':
-                {
-                    should_replace_slashes = false;
-                } break;
-
-                case '\n':
-                {
-                    should_replace_slashes = true;
-                }
-            }
-        }
-        const String_View diagnostic_messages = string_view(diagnostic_messages_copy);
-#else
-        const String_View diagnostic_messages = dump_diagnostic_messages(context.scratch_arena, &context, MAX_MESSAGE_LEVEL);
-#endif
-
+        const String_View diagnostic_messages = dump_canonized_diagnostic_messages(&context);
         const String_View diagnostics_filename = string_view(format_string(source_code_arena, "{}/expected-stdout.txt", test_directory));
 
         const Bool success = compare_outputs_and_optionally_canonize(context.scratch_arena,
@@ -392,3 +345,5 @@ cleanup:
 #include <eon_ssa.c>
 #include <eon_tac.c>
 #include <eon_types.c>
+
+#include <eon/tests/diagnostics.c>

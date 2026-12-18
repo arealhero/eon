@@ -1639,6 +1639,11 @@ resolve_types_in_expression(Compilation_Context* context, Ast_Expression* expres
             expression->type_id = resulting_type_id;
             result.type_id = resulting_type_id;
         } break;
+
+        case AST_EXPRESSION_SIZE_OF:
+        {
+            FAIL("[types] size_of expressions are not supported yet.");
+        } break;
     }
 
     ASSERT(type_id_is_defined(expression->type_id));

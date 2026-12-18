@@ -700,6 +700,11 @@ lower_expression_to_tac(Compilation_Context* context,
                 result = instruction->destination;
             }
         } break;
+
+        case AST_EXPRESSION_SIZE_OF:
+        {
+            FAIL("[TAC] size_of expressions are not supported yet.");
+        } break;
     }
 
     return result;

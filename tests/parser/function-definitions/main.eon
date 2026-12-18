@@ -1,0 +1,28 @@
+// NOTE(vlad): Function definition with a single-letter name.
+f: () -> void = {}
+
+noop_function: () -> void = {}
+function_with_argument: (argument: s32) -> void = {}
+function_with_pointer_argument: (argument: * s32) -> void = {}
+function_with_mutable_pointer_argument: (argument: mutable * * mutable s32) -> void = {}
+
+// argument_with_default_value: (argument: s32 = 123) -> void = {}
+
+function_returning_a_function: () -> () -> void = {}
+
+function_with_a_local_variable: () -> void =
+{
+    variable := 123;
+}
+
+function_with_a_local_float_variable: () -> void =
+{
+    variable := 123.1;
+}
+
+function_with_a_local_string_variable: () -> void =
+{
+    variable := "Hello, world!";
+}
+
+foreign_function: (argument: s32) -> Some_Type = #foreign "some-library";

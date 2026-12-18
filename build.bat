@@ -45,8 +45,6 @@ call :compile grammar\check_grammar_soundness.c build\grammar\check_grammar_soun
 call :compile utils\inspect-executable.c build\utils\inspect-executable || exit /B 1
 call :compile eon.c build\eon || exit /B 1
 
-rem build\utils\inspect-executable build\utils\inspect-executable.exe
-
 build\grammar\check_grammar_soundness.exe grammar\eon-grammar || exit /B 1
 
 call :compile_and_run_unit_test eon\memory_ut.c || exit /B 1
@@ -67,6 +65,17 @@ call :compile_and_run_unit_test eon_types_ut.c || exit /B 1
 call :compile_and_run_unit_test eon_tac_ut.c || exit /B 1
 call :compile_and_run_unit_test eon_cfg_ut.c || exit /B 1
 call :compile_and_run_unit_test eon_ssa_ut.c || exit /B 1
+
+echo.
+echo === Running parser tests ===
+
+if not exist build\tests\parser mkdir build\tests\parser
+call :compile tests\parser\run_parser_test.c build\tests\parser\run_parser_test || exit /B 1
+
+call :run_parser_test tests\parser\function-definitions || exit /B 1
+call :run_parser_test tests\parser\syntax-errors\empty-file || exit /B 1
+call :run_parser_test tests\parser\syntax-errors\single-identifier || exit /B 1
+call :run_parser_test tests\parser\syntax-errors\unexpected-identifier || exit /B 1
 
 echo.
 echo === Running pipeline tests ===
@@ -195,8 +204,21 @@ pushd build\tests
 popd
 
 endlocal
-
 goto :eof
+
+REM Usage: call :run_parser_test <test-directory>.
+:run_parser_test
+setlocal
+
+set test_directory=%~1
+
+echo.
+echo Running parser test '%test_directory%'
+build\tests\parser\run_parser_test.exe %test_directory% || exit /B 1
+
+endlocal
+goto :eof
+REM NOTE: End of ':run_parser_test'.
 
 REM Usage: call :run_pipeline_test <test-directory>.
 :run_pipeline_test

@@ -93,6 +93,27 @@ strings_are_equal_impl(const String_View lhs, const String_View rhs)
     return true;
 }
 
+internal inline String
+repeat_char(Arena* const arena,
+            const char char_to_repeat,
+            const Size times_to_repeat)
+{
+    ASSERT(0 <= times_to_repeat);
+
+    String result = {0};
+    result.data = allocate_uninitialized_array(arena, times_to_repeat, char);
+    result.length = times_to_repeat;
+
+    for (Index i = 0;
+         i < times_to_repeat;
+         ++i)
+    {
+        result.data[i] = char_to_repeat;
+    }
+
+    return result;
+}
+
 internal String
 copy_string(Arena* const arena, const String_View string_to_copy)
 {

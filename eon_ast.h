@@ -20,7 +20,7 @@ typedef struct Ast_Identifier Ast_Identifier;
 struct Ast_Number
 {
     Token token;
-    Bool is_a_floating_point_number; // FIXME(vlad): Fill this in.
+    Bool is_a_floating_point_number;
 };
 typedef struct Ast_Number Ast_Number;
 
@@ -64,6 +64,8 @@ enum Ast_Expression_Type
     AST_EXPRESSION_ADDRESS_OF,
     AST_EXPRESSION_CAST,
 
+    AST_EXPRESSION_SIZE_OF,
+
     AST_EXPRESSION_CALL,
 };
 typedef enum Ast_Expression_Type Ast_Expression_Kind;
@@ -98,6 +100,21 @@ struct Ast_Cast
 };
 typedef struct Ast_Cast Ast_Cast;
 
+struct Ast_Size_Of
+{
+    Bool contains_expression;
+
+    union
+    {
+        // NOTE(vlad): If the argument is an expression.
+        struct Ast_Expression* expression;
+
+        // NOTE(vlad): If the argument is a type.
+        struct Ast_Type* type;
+    };
+};
+typedef struct Ast_Size_Of Ast_Size_Of;
+
 struct Ast_Expression
 {
     Source_Location location;
@@ -121,6 +138,8 @@ struct Ast_Expression
         Ast_Call call;
 
         Ast_Cast cast;
+
+        Ast_Size_Of size_of_expression;
     };
 };
 typedef struct Ast_Expression Ast_Expression;

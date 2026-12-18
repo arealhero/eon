@@ -274,6 +274,23 @@ set_symbol_ids_for_identifiers_in_expression(Compilation_Context* context,
             set_symbol_ids_for_identifiers_in_expression(context, cast->casted_expression, this_lexical_scope_id);
             set_symbol_ids_for_identifiers_in_type(context, cast->resulting_type, this_lexical_scope_id);
         } break;
+
+        case AST_EXPRESSION_SIZE_OF:
+        {
+            Ast_Size_Of* size_of_expression = &expression->size_of_expression;
+            if (size_of_expression->contains_expression)
+            {
+                set_symbol_ids_for_identifiers_in_expression(context,
+                                                             size_of_expression->expression,
+                                                             this_lexical_scope_id);
+            }
+            else
+            {
+                set_symbol_ids_for_identifiers_in_type(context,
+                                                       size_of_expression->type,
+                                                       this_lexical_scope_id);
+            }
+        } break;
     }
 }
 

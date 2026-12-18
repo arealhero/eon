@@ -71,6 +71,7 @@ internal s32 compare_strings(const String_View lhs, const String_View rhs);
 internal Bool strings_are_equal_impl(const String_View lhs, const String_View rhs);
 #define strings_are_equal(lhs, rhs) strings_are_equal_impl(string_view(lhs), string_view(rhs))
 
+internal inline String repeat_char(struct Arena* const arena, const char char_to_repeat, const Size times_to_repeat);
 internal String copy_string(struct Arena* const arena, const String_View string_to_copy);
 
 internal void reverse_string(String string);

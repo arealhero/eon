@@ -1,0 +1,3 @@
+tests/parser/syntax-errors/unexpected-identifier/main.eon:3:15: error: Expected ';', found identifier
+  3 |     var := 123a;
+    |               ^

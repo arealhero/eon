@@ -807,7 +807,7 @@ test_variable_definitions_parsing(Test_Context* test_context)
         ASSERT_STRINGS_ARE_EQUAL(definition->name.token.lexeme, "variable");
         ASSERT_ENUM_VALUES_ARE_EQUAL(definition->type->kind, AST_TYPE_OMITTED);
         ASSERT_FALSE(definition->type->is_mutable);
-        ASSERT_LOCATION_STRINGS_ARE_EQUAL(&definition->type->location, "");
+        ASSERT_LOCATION_STRINGS_ARE_EQUAL(&definition->type->location, ":");
 
         ASSERT_TRUE(definition->has_initial_value);
         ASSERT_ENUM_VALUES_ARE_EQUAL(definition->initial_value.kind, AST_EXPRESSION_NUMBER);
@@ -859,7 +859,7 @@ test_variable_definitions_parsing(Test_Context* test_context)
             ASSERT_STRINGS_ARE_EQUAL(definition->name.token.lexeme, "var1");
             ASSERT_ENUM_VALUES_ARE_EQUAL(definition->type->kind, AST_TYPE_OMITTED);
             ASSERT_FALSE(definition->type->is_mutable);
-            ASSERT_LOCATION_STRINGS_ARE_EQUAL(&definition->type->location, "");
+            ASSERT_LOCATION_STRINGS_ARE_EQUAL(&definition->type->location, ":");
             ASSERT_TRUE(definition->has_initial_value);
             ASSERT_ENUM_VALUES_ARE_EQUAL(definition->initial_value.kind, AST_EXPRESSION_NUMBER);
             ASSERT_STRINGS_ARE_EQUAL(definition->initial_value.number.token.lexeme, "123");
@@ -976,7 +976,7 @@ test_variable_definitions_parsing(Test_Context* test_context)
             ASSERT_STRINGS_ARE_EQUAL(definition->name.token.lexeme, "var1");
             ASSERT_ENUM_VALUES_ARE_EQUAL(definition->type->kind, AST_TYPE_OMITTED);
             ASSERT_FALSE(definition->type->is_mutable);
-            ASSERT_LOCATION_STRINGS_ARE_EQUAL(&definition->type->location, "");
+            ASSERT_LOCATION_STRINGS_ARE_EQUAL(&definition->type->location, ":");
             ASSERT_TRUE(definition->has_initial_value);
             ASSERT_ENUM_VALUES_ARE_EQUAL(definition->initial_value.kind, AST_EXPRESSION_NUMBER);
             ASSERT_STRINGS_ARE_EQUAL(definition->initial_value.number.token.lexeme, "123");
@@ -993,7 +993,7 @@ test_variable_definitions_parsing(Test_Context* test_context)
             ASSERT_STRINGS_ARE_EQUAL(definition->name.token.lexeme, "var2");
             ASSERT_ENUM_VALUES_ARE_EQUAL(definition->type->kind, AST_TYPE_OMITTED);
             ASSERT_FALSE(definition->type->is_mutable);
-            ASSERT_LOCATION_STRINGS_ARE_EQUAL(&definition->type->location, "");
+            ASSERT_LOCATION_STRINGS_ARE_EQUAL(&definition->type->location, ":");
             ASSERT_TRUE(definition->has_initial_value);
             ASSERT_ENUM_VALUES_ARE_EQUAL(definition->initial_value.kind, AST_EXPRESSION_IDENTIFIER);
             ASSERT_STRINGS_ARE_EQUAL(definition->initial_value.identifier.token.lexeme, "var1");
@@ -1520,7 +1520,7 @@ test_if_statement_parsing(Test_Context* test_context)
             ASSERT_STRINGS_ARE_EQUAL(variable_definition->name.token.lexeme, "a");
             ASSERT_ENUM_VALUES_ARE_EQUAL(variable_definition->type->kind, AST_TYPE_OMITTED);
             ASSERT_FALSE(variable_definition->type->is_mutable);
-            ASSERT_LOCATION_STRINGS_ARE_EQUAL(&variable_definition->type->location, "");
+            ASSERT_LOCATION_STRINGS_ARE_EQUAL(&variable_definition->type->location, ":");
             ASSERT_TRUE(variable_definition->has_initial_value);
             ASSERT_ENUM_VALUES_ARE_EQUAL(variable_definition->initial_value.kind, AST_EXPRESSION_NUMBER);
             ASSERT_STRINGS_ARE_EQUAL(variable_definition->initial_value.number.token.lexeme, "1");
@@ -1668,7 +1668,7 @@ test_expressions(Test_Context* test_context)
             ASSERT_STRINGS_ARE_EQUAL(definition->name.token.lexeme, "var1");
             ASSERT_ENUM_VALUES_ARE_EQUAL(definition->type->kind, AST_TYPE_OMITTED);
             ASSERT_FALSE(definition->type->is_mutable);
-            ASSERT_LOCATION_STRINGS_ARE_EQUAL(&definition->type->location, "");
+            ASSERT_LOCATION_STRINGS_ARE_EQUAL(&definition->type->location, ":");
 
             ASSERT_TRUE(definition->has_initial_value);
             ASSERT_ENUM_VALUES_ARE_EQUAL(definition->initial_value.kind, AST_EXPRESSION_NUMBER);
@@ -1689,7 +1689,7 @@ test_expressions(Test_Context* test_context)
             ASSERT_STRINGS_ARE_EQUAL(definition->name.token.lexeme, "var2");
             ASSERT_ENUM_VALUES_ARE_EQUAL(definition->type->kind, AST_TYPE_OMITTED);
             ASSERT_FALSE(definition->type->is_mutable);
-            ASSERT_LOCATION_STRINGS_ARE_EQUAL(&definition->type->location, "");
+            ASSERT_LOCATION_STRINGS_ARE_EQUAL(&definition->type->location, ":");
 
             ASSERT_TRUE(definition->has_initial_value);
             ASSERT_ENUM_VALUES_ARE_EQUAL(definition->initial_value.kind, AST_EXPRESSION_IDENTIFIER);
@@ -1783,7 +1783,7 @@ test_expressions(Test_Context* test_context)
             ASSERT_STRINGS_ARE_EQUAL(definition->name.token.lexeme, "var");
             ASSERT_ENUM_VALUES_ARE_EQUAL(definition->type->kind, AST_TYPE_OMITTED);
             ASSERT_FALSE(definition->type->is_mutable);
-            ASSERT_LOCATION_STRINGS_ARE_EQUAL(&definition->type->location, "");
+            ASSERT_LOCATION_STRINGS_ARE_EQUAL(&definition->type->location, ":");
 
             ASSERT_TRUE(definition->has_initial_value);
 
@@ -1913,7 +1913,7 @@ test_expressions(Test_Context* test_context)
             ASSERT_STRINGS_ARE_EQUAL(definition->name.token.lexeme, "var");
             ASSERT_ENUM_VALUES_ARE_EQUAL(definition->type->kind, AST_TYPE_OMITTED);
             ASSERT_FALSE(definition->type->is_mutable);
-            ASSERT_LOCATION_STRINGS_ARE_EQUAL(&definition->type->location, "");
+            ASSERT_LOCATION_STRINGS_ARE_EQUAL(&definition->type->location, ":");
             ASSERT_TRUE(definition->has_initial_value);
             ASSERT_ENUM_VALUES_ARE_EQUAL(definition->initial_value.kind, AST_EXPRESSION_CALL);
 
@@ -2039,7 +2039,7 @@ test_expressions(Test_Context* test_context)
             ASSERT_STRINGS_ARE_EQUAL(definition->name.token.lexeme, "var");
             ASSERT_ENUM_VALUES_ARE_EQUAL(definition->type->kind, AST_TYPE_OMITTED);
             ASSERT_FALSE(definition->type->is_mutable);
-            ASSERT_LOCATION_STRINGS_ARE_EQUAL(&definition->type->location, "");
+            ASSERT_LOCATION_STRINGS_ARE_EQUAL(&definition->type->location, ":");
             ASSERT_TRUE(definition->has_initial_value);
             ASSERT_ENUM_VALUES_ARE_EQUAL(definition->initial_value.kind, AST_EXPRESSION_CALL);
 
@@ -2144,7 +2144,7 @@ test_expressions(Test_Context* test_context)
             ASSERT_STRINGS_ARE_EQUAL(definition->name.token.lexeme, "var");
             ASSERT_ENUM_VALUES_ARE_EQUAL(definition->type->kind, AST_TYPE_OMITTED);
             ASSERT_FALSE(definition->type->is_mutable);
-            ASSERT_LOCATION_STRINGS_ARE_EQUAL(&definition->type->location, "");
+            ASSERT_LOCATION_STRINGS_ARE_EQUAL(&definition->type->location, ":");
 
             ASSERT_TRUE(definition->has_initial_value);
             ASSERT_ENUM_VALUES_ARE_EQUAL(definition->initial_value.kind, AST_EXPRESSION_NEGATE);
@@ -2214,7 +2214,7 @@ test_expressions(Test_Context* test_context)
             ASSERT_STRINGS_ARE_EQUAL(definition->name.token.lexeme, "var");
             ASSERT_ENUM_VALUES_ARE_EQUAL(definition->type->kind, AST_TYPE_OMITTED);
             ASSERT_FALSE(definition->type->is_mutable);
-            ASSERT_LOCATION_STRINGS_ARE_EQUAL(&definition->type->location, "");
+            ASSERT_LOCATION_STRINGS_ARE_EQUAL(&definition->type->location, ":");
             ASSERT_TRUE(definition->has_initial_value);
             ASSERT_ENUM_VALUES_ARE_EQUAL(definition->initial_value.kind, AST_EXPRESSION_MULTIPLY);
             ASSERT_LOCATION_STRINGS_ARE_EQUAL(&definition->initial_value.location, "arg* * 2");
@@ -2300,7 +2300,7 @@ test_expressions(Test_Context* test_context)
             ASSERT_STRINGS_ARE_EQUAL(definition->name.token.lexeme, "var");
             ASSERT_ENUM_VALUES_ARE_EQUAL(definition->type->kind, AST_TYPE_OMITTED);
             ASSERT_FALSE(definition->type->is_mutable);
-            ASSERT_LOCATION_STRINGS_ARE_EQUAL(&definition->type->location, "");
+            ASSERT_LOCATION_STRINGS_ARE_EQUAL(&definition->type->location, ":");
             ASSERT_TRUE(definition->has_initial_value);
             ASSERT_ENUM_VALUES_ARE_EQUAL(definition->initial_value.kind, AST_EXPRESSION_ADD);
 
@@ -2382,7 +2382,7 @@ test_expressions(Test_Context* test_context)
             ASSERT_STRINGS_ARE_EQUAL(definition->name.token.lexeme, "var");
             ASSERT_ENUM_VALUES_ARE_EQUAL(definition->type->kind, AST_TYPE_OMITTED);
             ASSERT_FALSE(definition->type->is_mutable);
-            ASSERT_LOCATION_STRINGS_ARE_EQUAL(&definition->type->location, "");
+            ASSERT_LOCATION_STRINGS_ARE_EQUAL(&definition->type->location, ":");
             ASSERT_TRUE(definition->has_initial_value);
             ASSERT_ENUM_VALUES_ARE_EQUAL(definition->initial_value.kind, AST_EXPRESSION_MULTIPLY);
 
@@ -2472,7 +2472,7 @@ test_expressions(Test_Context* test_context)
             ASSERT_STRINGS_ARE_EQUAL(definition->name.token.lexeme, "var");
             ASSERT_ENUM_VALUES_ARE_EQUAL(definition->type->kind, AST_TYPE_OMITTED);
             ASSERT_FALSE(definition->type->is_mutable);
-            ASSERT_LOCATION_STRINGS_ARE_EQUAL(&definition->type->location, "");
+            ASSERT_LOCATION_STRINGS_ARE_EQUAL(&definition->type->location, ":");
             ASSERT_TRUE(definition->has_initial_value);
             ASSERT_ENUM_VALUES_ARE_EQUAL(definition->initial_value.kind, AST_EXPRESSION_MULTIPLY);
 
@@ -2552,7 +2552,7 @@ test_expressions(Test_Context* test_context)
             ASSERT_STRINGS_ARE_EQUAL(definition->name.token.lexeme, "var");
             ASSERT_ENUM_VALUES_ARE_EQUAL(definition->type->kind, AST_TYPE_OMITTED);
             ASSERT_FALSE(definition->type->is_mutable);
-            ASSERT_LOCATION_STRINGS_ARE_EQUAL(&definition->type->location, "");
+            ASSERT_LOCATION_STRINGS_ARE_EQUAL(&definition->type->location, ":");
             ASSERT_TRUE(definition->has_initial_value);
             ASSERT_ENUM_VALUES_ARE_EQUAL(definition->initial_value.kind, AST_EXPRESSION_ADDRESS_OF);
 
@@ -2613,7 +2613,7 @@ test_expressions(Test_Context* test_context)
             ASSERT_STRINGS_ARE_EQUAL(definition->name.token.lexeme, "var");
             ASSERT_ENUM_VALUES_ARE_EQUAL(definition->type->kind, AST_TYPE_OMITTED);
             ASSERT_FALSE(definition->type->is_mutable);
-            ASSERT_LOCATION_STRINGS_ARE_EQUAL(&definition->type->location, "");
+            ASSERT_LOCATION_STRINGS_ARE_EQUAL(&definition->type->location, ":");
             ASSERT_TRUE(definition->has_initial_value);
             ASSERT_ENUM_VALUES_ARE_EQUAL(definition->initial_value.kind, AST_EXPRESSION_MULTIPLY);
 
@@ -2687,7 +2687,7 @@ test_expressions(Test_Context* test_context)
             ASSERT_STRINGS_ARE_EQUAL(definition->name.token.lexeme, "var");
             ASSERT_ENUM_VALUES_ARE_EQUAL(definition->type->kind, AST_TYPE_OMITTED);
             ASSERT_FALSE(definition->type->is_mutable);
-            ASSERT_LOCATION_STRINGS_ARE_EQUAL(&definition->type->location, "");
+            ASSERT_LOCATION_STRINGS_ARE_EQUAL(&definition->type->location, ":");
             ASSERT_TRUE(definition->has_initial_value);
             ASSERT_ENUM_VALUES_ARE_EQUAL(definition->initial_value.kind, AST_EXPRESSION_CAST);
             ASSERT_LOCATION_STRINGS_ARE_EQUAL(&definition->initial_value.location, "-1 as s8");
@@ -2763,7 +2763,7 @@ test_expressions(Test_Context* test_context)
             ASSERT_STRINGS_ARE_EQUAL(definition->name.token.lexeme, "var");
             ASSERT_ENUM_VALUES_ARE_EQUAL(definition->type->kind, AST_TYPE_OMITTED);
             ASSERT_FALSE(definition->type->is_mutable);
-            ASSERT_LOCATION_STRINGS_ARE_EQUAL(&definition->type->location, "");
+            ASSERT_LOCATION_STRINGS_ARE_EQUAL(&definition->type->location, ":");
             ASSERT_TRUE(definition->has_initial_value);
             ASSERT_ENUM_VALUES_ARE_EQUAL(definition->initial_value.kind, AST_EXPRESSION_CAST);
             ASSERT_LOCATION_STRINGS_ARE_EQUAL(&definition->initial_value.location, "arg as s64");
@@ -2834,7 +2834,7 @@ test_expressions(Test_Context* test_context)
             ASSERT_STRINGS_ARE_EQUAL(definition->name.token.lexeme, "var");
             ASSERT_ENUM_VALUES_ARE_EQUAL(definition->type->kind, AST_TYPE_OMITTED);
             ASSERT_FALSE(definition->type->is_mutable);
-            ASSERT_LOCATION_STRINGS_ARE_EQUAL(&definition->type->location, "");
+            ASSERT_LOCATION_STRINGS_ARE_EQUAL(&definition->type->location, ":");
             ASSERT_TRUE(definition->has_initial_value);
             ASSERT_ENUM_VALUES_ARE_EQUAL(definition->initial_value.kind, AST_EXPRESSION_CAST);
             ASSERT_LOCATION_STRINGS_ARE_EQUAL(&definition->initial_value.location, "arg as * () -> void");
@@ -2907,7 +2907,7 @@ test_expressions(Test_Context* test_context)
         //     ASSERT_STRINGS_ARE_EQUAL(definition->name.token.lexeme, "var");
         //     ASSERT_ENUM_VALUES_ARE_EQUAL(definition->type->kind, AST_TYPE_OMITTED);
         //     ASSERT_FALSE(definition->type->is_mutable);
-        //     ASSERT_LOCATION_STRINGS_ARE_EQUAL(&definition->type->location, "");
+        //     ASSERT_LOCATION_STRINGS_ARE_EQUAL(&definition->type->location, ":");
         //     ASSERT_TRUE(definition->has_initial_value);
         //     ASSERT_ENUM_VALUES_ARE_EQUAL(definition->initial_value.kind, AST_EXPRESSION_MULTIPLY);
         //     ASSERT_LOCATION_STRINGS_ARE_EQUAL(&definition->initial_value.location, "arg* * 2");
@@ -2985,7 +2985,7 @@ test_operator_precedence(Test_Context* test_context)
         ASSERT_STRINGS_ARE_EQUAL(definition->name.token.lexeme, "var");
         ASSERT_ENUM_VALUES_ARE_EQUAL(definition->type->kind, AST_TYPE_OMITTED);
         ASSERT_FALSE(definition->type->is_mutable);
-        ASSERT_LOCATION_STRINGS_ARE_EQUAL(&definition->type->location, "");
+        ASSERT_LOCATION_STRINGS_ARE_EQUAL(&definition->type->location, ":");
         ASSERT_TRUE(definition->has_initial_value);
         ASSERT_ENUM_VALUES_ARE_EQUAL(definition->initial_value.kind, AST_EXPRESSION_ADD);
         ASSERT_STRINGS_ARE_EQUAL(definition->initial_value.binary_expression.operator.lexeme, "+");
@@ -3054,7 +3054,7 @@ test_operator_precedence(Test_Context* test_context)
         ASSERT_STRINGS_ARE_EQUAL(definition->name.token.lexeme, "var");
         ASSERT_ENUM_VALUES_ARE_EQUAL(definition->type->kind, AST_TYPE_OMITTED);
         ASSERT_FALSE(definition->type->is_mutable);
-        ASSERT_LOCATION_STRINGS_ARE_EQUAL(&definition->type->location, "");
+        ASSERT_LOCATION_STRINGS_ARE_EQUAL(&definition->type->location, ":");
         ASSERT_TRUE(definition->has_initial_value);
 
         ASSERT_ENUM_VALUES_ARE_EQUAL(definition->initial_value.kind, AST_EXPRESSION_MULTIPLY);
@@ -3124,7 +3124,7 @@ test_operator_precedence(Test_Context* test_context)
         ASSERT_STRINGS_ARE_EQUAL(definition->name.token.lexeme, "var");
         ASSERT_ENUM_VALUES_ARE_EQUAL(definition->type->kind, AST_TYPE_OMITTED);
         ASSERT_FALSE(definition->type->is_mutable);
-        ASSERT_LOCATION_STRINGS_ARE_EQUAL(&definition->type->location, "");
+        ASSERT_LOCATION_STRINGS_ARE_EQUAL(&definition->type->location, ":");
         ASSERT_TRUE(definition->has_initial_value);
         ASSERT_ENUM_VALUES_ARE_EQUAL(definition->initial_value.kind, AST_EXPRESSION_ADD);
         ASSERT_STRINGS_ARE_EQUAL(definition->initial_value.binary_expression.operator.lexeme, "+");
@@ -3196,7 +3196,7 @@ test_assignments(Test_Context* test_context)
             ASSERT_STRINGS_ARE_EQUAL(definition->name.token.lexeme, "var");
             ASSERT_ENUM_VALUES_ARE_EQUAL(definition->type->kind, AST_TYPE_OMITTED);
             ASSERT_FALSE(definition->type->is_mutable);
-            ASSERT_LOCATION_STRINGS_ARE_EQUAL(&definition->type->location, "");
+            ASSERT_LOCATION_STRINGS_ARE_EQUAL(&definition->type->location, ":");
             ASSERT_TRUE(definition->has_initial_value);
             ASSERT_ENUM_VALUES_ARE_EQUAL(definition->initial_value.kind, AST_EXPRESSION_NUMBER);
             ASSERT_STRINGS_ARE_EQUAL(definition->initial_value.number.token.lexeme, "1");
@@ -3265,7 +3265,7 @@ test_assignments(Test_Context* test_context)
             ASSERT_STRINGS_ARE_EQUAL(definition->name.token.lexeme, "var");
             ASSERT_ENUM_VALUES_ARE_EQUAL(definition->type->kind, AST_TYPE_OMITTED);
             ASSERT_FALSE(definition->type->is_mutable);
-            ASSERT_LOCATION_STRINGS_ARE_EQUAL(&definition->type->location, "");
+            ASSERT_LOCATION_STRINGS_ARE_EQUAL(&definition->type->location, ":");
             ASSERT_TRUE(definition->has_initial_value);
             ASSERT_ENUM_VALUES_ARE_EQUAL(definition->initial_value.kind, AST_EXPRESSION_NUMBER);
             ASSERT_STRINGS_ARE_EQUAL(definition->initial_value.number.token.lexeme, "1");
@@ -3498,7 +3498,7 @@ test_while_statements(Test_Context* test_context)
             ASSERT_STRINGS_ARE_EQUAL(definition->name.token.lexeme, "var");
             ASSERT_ENUM_VALUES_ARE_EQUAL(definition->type->kind, AST_TYPE_OMITTED);
             ASSERT_FALSE(definition->type->is_mutable);
-            ASSERT_LOCATION_STRINGS_ARE_EQUAL(&definition->type->location, "");
+            ASSERT_LOCATION_STRINGS_ARE_EQUAL(&definition->type->location, ":");
             ASSERT_TRUE(definition->has_initial_value);
             ASSERT_ENUM_VALUES_ARE_EQUAL(definition->initial_value.kind, AST_EXPRESSION_NUMBER);
             ASSERT_STRINGS_ARE_EQUAL(definition->initial_value.number.token.lexeme, "10");

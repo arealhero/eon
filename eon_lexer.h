@@ -38,6 +38,7 @@ enum Token_Type
 
     TOKEN_FOREIGN,
     TOKEN_AS,
+    TOKEN_SIZE_OF,
 
     // NOTE(vlad): Type qualifiers.
     TOKEN_MUTABLE,
