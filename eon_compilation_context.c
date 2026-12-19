@@ -36,7 +36,7 @@ create_compilation_context(Compilation_Context* context,
     context->mir_functions_arena = acquire_arena_from_provider(arena_provider, string_view("mir-functions"), MiB(10), MiB(1));
     context->mir_blocks_arena = acquire_arena_from_provider(arena_provider, string_view("mir-blocks"), MiB(10), MiB(1));
     context->mir_edges_arena = acquire_arena_from_provider(arena_provider, string_view("mir-edges"), MiB(10), MiB(1));
-    context->mir_instructions_arena = acquire_arena_from_provider(arena_provider, string_view("mir-instructions"), MiB(10), MiB(1));
+    context->mir_instructions_arena = acquire_arena_from_provider(arena_provider, string_view("mir-instructions"), MiB(100), MiB(1));
     context->mir_operands_arena = acquire_arena_from_provider(arena_provider, string_view("mir-operands"), MiB(10), MiB(1));
     context->mir_coalescing_hints_arena = acquire_arena_from_provider(arena_provider, string_view("mir-coalescing-hints"), MiB(10), MiB(1));
     context->mir_block_layouts_arena = acquire_arena_from_provider(arena_provider, string_view("mir-block-layouts"), MiB(10), MiB(1));

@@ -455,7 +455,7 @@ eon_main(const String_View* arguments, const Size arguments_count)
     Configuration configuration = {0};
 
     Arena* test_arena = create_arena("test", MiB(100), MiB(1));
-    Arena* scratch_arena = create_arena("scratch", MiB(10), MiB(1));
+    Arena* scratch_arena = create_arena("scratch", MiB(100), MiB(1));
 
     // NOTE(vlad): Parsing arguments.
     {

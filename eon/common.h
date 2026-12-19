@@ -16,6 +16,7 @@ unused_impl(int dummy_parameter_for_varargs, ...)
 #define MAX(lhs, rhs) (((lhs) > (rhs)) ? (lhs) : (rhs))
 #define MIN(lhs, rhs) (((lhs) < (rhs)) ? (lhs) : (rhs))
 #define ABS(number) (((number) > 0) ? (number) : -(number))
+#define CLAMP(value, low, high) MIN(MAX(value, low), high)
 
 #define NUMBER_OF_STATIC_ARRAY_ELEMENTS(array) (size_of((array)) / size_of((array)[0]))
 

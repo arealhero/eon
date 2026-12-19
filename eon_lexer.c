@@ -125,7 +125,7 @@ emit_error_for_current_character(Compilation_Context* context, const String_View
 
     Diagnostic_Message error = {0};
     error.level = MESSAGE_LEVEL_ERROR;
-    error.location.offset_in_bytes = lexer->current_index;
+    error.location.offset_in_bytes = lexer->current_index - 1;
     error.location.length_in_bytes = 1;
     error.location.line = lexer->current_line;
     error.location.column = lexer->current_column - 1;
@@ -433,7 +433,7 @@ get_next_token(Compilation_Context* context, Token* token)
             {
                 Diagnostic_Message error = {0};
                 error.level = MESSAGE_LEVEL_ERROR;
-                error.location.offset_in_bytes = lexer->current_index;
+                error.location.offset_in_bytes = lexer->current_index - 1;
                 error.location.length_in_bytes = 1;
                 error.location.line = lexer->current_line;
                 error.location.column = lexer->current_column - 1;

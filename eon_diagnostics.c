@@ -39,7 +39,7 @@ highlight_location_in_source_code(Arena* arena,
                                   const Source_Location* location,
                                   const Size number_of_padding_spaces)
 {
-    Index current_line_start_index = location->offset_in_bytes;
+    Index current_line_start_index = CLAMP(location->offset_in_bytes, 0, MAX(source_file->code.length - 1, 0));
 
     while (current_line_start_index > 0)
     {

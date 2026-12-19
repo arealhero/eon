@@ -157,6 +157,29 @@ compile_and_run_unit_test eon_tac_ut.c
 compile_and_run_unit_test eon_cfg_ut.c
 compile_and_run_unit_test eon_ssa_ut.c
 
+mkdir -p build/tests/parser
+compile tests/parser/run_parser_test.c -o build/tests/parser/run_parser_test
+
+run_parser_test()
+{
+    test_directory="$1"
+
+    shift
+    additional_flags="$@"
+
+    echo
+    echo "Running parser test '$test_directory'"
+    "build/tests/parser/run_parser_test" "$test_directory" $additional_flags
+}
+
+echo
+echo " === Running parser tests ==="
+
+run_parser_test tests/parser/function-definitions
+run_parser_test tests/parser/syntax-errors/empty-file
+run_parser_test tests/parser/syntax-errors/single-identifier
+run_parser_test tests/parser/syntax-errors/unexpected-identifier
+
 mkdir -p build/tests/pipeline
 compile tests/pipeline/run_pipeline_test.c -o build/tests/pipeline/run_pipeline_test
 
