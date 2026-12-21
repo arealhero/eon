@@ -77,3 +77,5 @@ struct Lexer
 typedef struct Lexer Lexer;
 
 internal Bool get_next_token(struct Compilation_Context* context, Token* token);
+
+internal inline String_View token_type_to_string(const Token_Type type);
