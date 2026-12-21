@@ -239,3 +239,59 @@ internal String format_string_impl(struct Arena* const arena,
                        string_view(format),                             \
                        NUMBER_OF_ARGS(__VA_ARGS__) /* NOTE(vlad): Comma is intentionally omitted */ \
                        FOR_EACH(FORMAT_GET_TYPE_INFO, __VA_ARGS__))
+
+typedef u64 (*Hash_Function)(const String_View string_view);
+
+internal inline u64
+fnv_1a_hash(const String_View string_view)
+{
+    // @ref: https://en.wikipedia.org/wiki/Fowler%E2%80%93Noll%E2%80%93Vo_hash_function#FNV_hash_parameters
+    const u64 FVN_OFFSET_BASIS = 14695981039346656037u;
+    const u64 FVN_PRIME = 1099511628211u;
+
+    u64 result = FVN_OFFSET_BASIS;
+
+    for (Index i = 0;
+         i < string_view.length;
+         ++i)
+    {
+        result ^= (Byte)(string_view.data[i]);
+        result *= FVN_PRIME;
+    }
+
+    return result;
+}
+
+enum Hash_Table_Slot_State
+{
+    HASH_TABLE_SLOT_EMPTY = 0,
+    HASH_TABLE_SLOT_TAKEN,
+    HASH_TABLE_SLOT_DELETED,
+};
+typedef enum Hash_Table_Slot_State Hash_Table_Slot_State;
+
+struct Hash_Table_Slot
+{
+    Hash_Table_Slot_State state;
+
+    String_View key;
+    String_View value;
+};
+typedef struct Hash_Table_Slot Hash_Table_Slot;
+
+struct Hash_Table
+{
+    struct Arena* arena;
+    Hash_Function hash;
+
+    Hash_Table_Slot* slots;
+    Size slots_count;
+
+    Size elements_count;
+};
+typedef struct Hash_Table Hash_Table;
+
+maybe_unused internal inline Hash_Table create_hash_table(struct Arena* arena, const Size initial_slots_count);
+maybe_unused internal Bool hash_table_insert(Hash_Table* table, const String_View key, const String_View value);
+maybe_unused internal Bool hash_table_get_value(Hash_Table* table, const String_View key, String_View* out_value);
+maybe_unused internal Bool hash_table_delete(Hash_Table* table, const String_View key);
