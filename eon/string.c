@@ -1130,17 +1130,10 @@ validate_arguments_and_calculate_total_size_in_bytes(String_View format,
 
             default:
             {
-                // FIXME(vlad): support format settings in braces like std::format or fmt:format
                 if (!brace_was_opened)
                 {
                     total_size += 1;
                 }
-
-                // if (brace_was_opened)
-                // {
-                //     brace_was_opened = 0;
-                //     total_size += 1;
-                // }
 
                 total_size += 1;
             } break;
