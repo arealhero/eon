@@ -175,7 +175,10 @@ run_parser_test()
 echo
 echo " === Running parser tests ==="
 
+run_parser_test tests/parser/expressions
 run_parser_test tests/parser/function-definitions
+run_parser_test tests/parser/variable-definitions
+
 run_parser_test tests/parser/syntax-errors/empty-file
 run_parser_test tests/parser/syntax-errors/single-identifier
 run_parser_test tests/parser/syntax-errors/unexpected-identifier

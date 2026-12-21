@@ -415,6 +415,7 @@ parse_pointer_type(Compilation_Context* context, Ast_Type* type)
 internal void
 start_expression(Parser* parser, Ast_Expression* expression)
 {
+    ASSERT(parser->current_token.type != TOKEN_UNDEFINED);
     const Source_Location start_location = parser->current_token.location;
     expression->location = start_location;
 }
@@ -943,6 +944,11 @@ parse_multiplicative_expression(Compilation_Context* context, Ast_Expression* ex
     // TODO(vlad): Use 'expression' here, otherwise we would overallocate.
     Ast_Expression* lhs = allocate(context->ast_arena, Ast_Expression);
 
+    if (!parser_fetch_token(context))
+    {
+        return false;
+    }
+
     start_expression(parser, lhs);
     if (!parse_cast_expression(context, lhs))
     {
@@ -1008,6 +1014,11 @@ parse_additive_expression(Compilation_Context* context, Ast_Expression* expressi
 
     // TODO(vlad): Use 'expression' here, otherwise we would overallocate.
     Ast_Expression* lhs = allocate(context->ast_arena, Ast_Expression);
+
+    if (!parser_fetch_token(context))
+    {
+        return false;
+    }
 
     start_expression(parser, lhs);
     if (!parse_multiplicative_expression(context, lhs))
@@ -1075,6 +1086,11 @@ parse_comparison_expression(Compilation_Context* context, Ast_Expression* expres
     // TODO(vlad): Use 'expression' here, otherwise we would overallocate.
     Ast_Expression* lhs = allocate(context->ast_arena, Ast_Expression);
 
+    if (!parser_fetch_token(context))
+    {
+        return false;
+    }
+
     start_expression(parser, lhs);
     if (!parse_additive_expression(context, lhs))
     {
@@ -1095,13 +1111,10 @@ parse_comparison_expression(Compilation_Context* context, Ast_Expression* expres
             parser_consume_token(context);
 
             Ast_Expression* rhs = allocate(context->ast_arena, Ast_Expression);
-
-            start_expression(parser, rhs);
             if (!parse_comparison_expression(context, rhs))
             {
                 return false;
             }
-            end_expression(parser, rhs);
 
             expression->kind = AST_EXPRESSION_EQUAL;
             expression->binary_expression.operator = operator;
@@ -1116,13 +1129,10 @@ parse_comparison_expression(Compilation_Context* context, Ast_Expression* expres
             parser_consume_token(context);
 
             Ast_Expression* rhs = allocate(context->ast_arena, Ast_Expression);
-
-            start_expression(parser, rhs);
             if (!parse_comparison_expression(context, rhs))
             {
                 return false;
             }
-            end_expression(parser, rhs);
 
             expression->kind = AST_EXPRESSION_NOT_EQUAL;
             expression->binary_expression.operator = operator;
@@ -1137,13 +1147,10 @@ parse_comparison_expression(Compilation_Context* context, Ast_Expression* expres
             parser_consume_token(context);
 
             Ast_Expression* rhs = allocate(context->ast_arena, Ast_Expression);
-
-            start_expression(parser, rhs);
             if (!parse_comparison_expression(context, rhs))
             {
                 return false;
             }
-            end_expression(parser, rhs);
 
             expression->kind = AST_EXPRESSION_LESS;
             expression->binary_expression.operator = operator;
@@ -1158,13 +1165,10 @@ parse_comparison_expression(Compilation_Context* context, Ast_Expression* expres
             parser_consume_token(context);
 
             Ast_Expression* rhs = allocate(context->ast_arena, Ast_Expression);
-
-            start_expression(parser, rhs);
             if (!parse_comparison_expression(context, rhs))
             {
                 return false;
             }
-            end_expression(parser, rhs);
 
             expression->kind = AST_EXPRESSION_LESS_OR_EQUAL;
             expression->binary_expression.operator = operator;
@@ -1179,13 +1183,10 @@ parse_comparison_expression(Compilation_Context* context, Ast_Expression* expres
             parser_consume_token(context);
 
             Ast_Expression* rhs = allocate(context->ast_arena, Ast_Expression);
-
-            start_expression(parser, rhs);
             if (!parse_comparison_expression(context, rhs))
             {
                 return false;
             }
-            end_expression(parser, rhs);
 
             expression->kind = AST_EXPRESSION_GREATER;
             expression->binary_expression.operator = operator;
@@ -1200,13 +1201,10 @@ parse_comparison_expression(Compilation_Context* context, Ast_Expression* expres
             parser_consume_token(context);
 
             Ast_Expression* rhs = allocate(context->ast_arena, Ast_Expression);
-
-            start_expression(parser, rhs);
             if (!parse_comparison_expression(context, rhs))
             {
                 return false;
             }
-            end_expression(parser, rhs);
 
             expression->kind = AST_EXPRESSION_GREATER_OR_EQUAL;
             expression->binary_expression.operator = operator;

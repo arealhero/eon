@@ -1,0 +1,864 @@
+Parsed 1 function definitions
+
+Function definition:
+  identifier:
+    location:
+      1 | call_expressions: () -> s32 =
+        | ^~~~~~~~~~~~~~~~
+    lexeme: call_expressions
+  type:
+    location:
+      1 | call_expressions: () -> s32 =
+        |                   ^~~~~~~~~
+    kind: function
+    is mutable: no
+    number of parameters: 0
+    return type:
+      location:
+        1 | call_expressions: () -> s32 =
+          |                         ^~~
+      kind: named type
+      is mutable: no
+  body:
+    number of statements: 12
+    statement #1:
+      location:
+        3 |     var_1 := foo();
+          |     ^
+      kind: variable definition
+      name:
+        identifier:
+          location:
+            3 |     var_1 := foo();
+              |     ^~~~~
+          lexeme: var_1
+      type:
+        location:
+          3 |     var_1 := foo();
+            |           ^
+        kind: omitted
+        is mutable: no
+      has initial value: yes
+      initial value:
+        location:
+          3 |     var_1 := foo();
+            |              ^~~~~
+        kind: call
+        called expression:
+          location:
+            3 |     var_1 := foo();
+              |              ^~~
+          kind: identifier
+          identifier:
+            location:
+              3 |     var_1 := foo();
+                |              ^~~
+            lexeme: foo
+        number of arguments: 0
+    statement #2:
+      location:
+        4 |     var_2 := bar(10, 20);
+          |     ^
+      kind: variable definition
+      name:
+        identifier:
+          location:
+            4 |     var_2 := bar(10, 20);
+              |     ^~~~~
+          lexeme: var_2
+      type:
+        location:
+          4 |     var_2 := bar(10, 20);
+            |           ^
+        kind: omitted
+        is mutable: no
+      has initial value: yes
+      initial value:
+        location:
+          4 |     var_2 := bar(10, 20);
+            |              ^~~~~~~~~~~
+        kind: call
+        called expression:
+          location:
+            4 |     var_2 := bar(10, 20);
+              |              ^~~
+          kind: identifier
+          identifier:
+            location:
+              4 |     var_2 := bar(10, 20);
+                |              ^~~
+            lexeme: bar
+        number of arguments: 2
+        argument #1:
+          location:
+            4 |     var_2 := bar(10, 20);
+              |                  ^~
+          kind: number
+          is a floating-point number: no
+        argument #2:
+          location:
+            4 |     var_2 := bar(10, 20);
+              |                      ^~
+          kind: number
+          is a floating-point number: no
+    statement #3:
+      location:
+        5 |     var_3 := bar(10, foo());
+          |     ^
+      kind: variable definition
+      name:
+        identifier:
+          location:
+            5 |     var_3 := bar(10, foo());
+              |     ^~~~~
+          lexeme: var_3
+      type:
+        location:
+          5 |     var_3 := bar(10, foo());
+            |           ^
+        kind: omitted
+        is mutable: no
+      has initial value: yes
+      initial value:
+        location:
+          5 |     var_3 := bar(10, foo());
+            |              ^~~~~~~~~~~~~~
+        kind: call
+        called expression:
+          location:
+            5 |     var_3 := bar(10, foo());
+              |              ^~~
+          kind: identifier
+          identifier:
+            location:
+              5 |     var_3 := bar(10, foo());
+                |              ^~~
+            lexeme: bar
+        number of arguments: 2
+        argument #1:
+          location:
+            5 |     var_3 := bar(10, foo());
+              |                  ^~
+          kind: number
+          is a floating-point number: no
+        argument #2:
+          location:
+            5 |     var_3 := bar(10, foo());
+              |                      ^~~~~
+          kind: call
+          called expression:
+            location:
+              5 |     var_3 := bar(10, foo());
+                |                      ^~~
+            kind: identifier
+            identifier:
+              location:
+                5 |     var_3 := bar(10, foo());
+                  |                      ^~~
+              lexeme: foo
+          number of arguments: 0
+    statement #4:
+      location:
+        6 |     var_4 := bar(10, bar(20, 30));
+          |     ^
+      kind: variable definition
+      name:
+        identifier:
+          location:
+            6 |     var_4 := bar(10, bar(20, 30));
+              |     ^~~~~
+          lexeme: var_4
+      type:
+        location:
+          6 |     var_4 := bar(10, bar(20, 30));
+            |           ^
+        kind: omitted
+        is mutable: no
+      has initial value: yes
+      initial value:
+        location:
+          6 |     var_4 := bar(10, bar(20, 30));
+            |              ^~~~~~~~~~~~~~~~~~~~
+        kind: call
+        called expression:
+          location:
+            6 |     var_4 := bar(10, bar(20, 30));
+              |              ^~~
+          kind: identifier
+          identifier:
+            location:
+              6 |     var_4 := bar(10, bar(20, 30));
+                |              ^~~
+            lexeme: bar
+        number of arguments: 2
+        argument #1:
+          location:
+            6 |     var_4 := bar(10, bar(20, 30));
+              |                  ^~
+          kind: number
+          is a floating-point number: no
+        argument #2:
+          location:
+            6 |     var_4 := bar(10, bar(20, 30));
+              |                      ^~~~~~~~~~~
+          kind: call
+          called expression:
+            location:
+              6 |     var_4 := bar(10, bar(20, 30));
+                |                      ^~~
+            kind: identifier
+            identifier:
+              location:
+                6 |     var_4 := bar(10, bar(20, 30));
+                  |                      ^~~
+              lexeme: bar
+          number of arguments: 2
+          argument #1:
+            location:
+              6 |     var_4 := bar(10, bar(20, 30));
+                |                          ^~
+            kind: number
+            is a floating-point number: no
+          argument #2:
+            location:
+              6 |     var_4 := bar(10, bar(20, 30));
+                |                              ^~
+            kind: number
+            is a floating-point number: no
+    statement #5:
+      location:
+        8 |     var_5 := 10 + foo() * bar(20, 30);
+          |     ^
+      kind: variable definition
+      name:
+        identifier:
+          location:
+            8 |     var_5 := 10 + foo() * bar(20, 30);
+              |     ^~~~~
+          lexeme: var_5
+      type:
+        location:
+          8 |     var_5 := 10 + foo() * bar(20, 30);
+            |           ^
+        kind: omitted
+        is mutable: no
+      has initial value: yes
+      initial value:
+        location:
+          8 |     var_5 := 10 + foo() * bar(20, 30);
+            |              ^~~~~~~~~~~~~~~~~~~~~~~~
+        kind: add
+        operator:
+          location:
+            8 |     var_5 := 10 + foo() * bar(20, 30);
+              |                 ^
+          lexeme: +
+        lhs:
+          location:
+            8 |     var_5 := 10 + foo() * bar(20, 30);
+              |              ^~
+          kind: number
+          is a floating-point number: no
+        rhs:
+          location:
+            8 |     var_5 := 10 + foo() * bar(20, 30);
+              |                   ^~~~~~~~~~~~~~~~~~~
+          kind: multiply
+          operator:
+            location:
+              8 |     var_5 := 10 + foo() * bar(20, 30);
+                |                         ^
+            lexeme: *
+          lhs:
+            location:
+              8 |     var_5 := 10 + foo() * bar(20, 30);
+                |                   ^~~~~
+            kind: call
+            called expression:
+              location:
+                8 |     var_5 := 10 + foo() * bar(20, 30);
+                  |                   ^~~
+              kind: identifier
+              identifier:
+                location:
+                  8 |     var_5 := 10 + foo() * bar(20, 30);
+                    |                   ^~~
+                lexeme: foo
+            number of arguments: 0
+          rhs:
+            location:
+              8 |     var_5 := 10 + foo() * bar(20, 30);
+                |                           ^~~~~~~~~~~
+            kind: call
+            called expression:
+              location:
+                8 |     var_5 := 10 + foo() * bar(20, 30);
+                  |                           ^~~
+              kind: identifier
+              identifier:
+                location:
+                  8 |     var_5 := 10 + foo() * bar(20, 30);
+                    |                           ^~~
+                lexeme: bar
+            number of arguments: 2
+            argument #1:
+              location:
+                8 |     var_5 := 10 + foo() * bar(20, 30);
+                  |                               ^~
+              kind: number
+              is a floating-point number: no
+            argument #2:
+              location:
+                8 |     var_5 := 10 + foo() * bar(20, 30);
+                  |                                   ^~
+              kind: number
+              is a floating-point number: no
+    statement #6:
+      location:
+        9 |     var_6 := 10 + foo() as f32;
+          |     ^
+      kind: variable definition
+      name:
+        identifier:
+          location:
+            9 |     var_6 := 10 + foo() as f32;
+              |     ^~~~~
+          lexeme: var_6
+      type:
+        location:
+          9 |     var_6 := 10 + foo() as f32;
+            |           ^
+        kind: omitted
+        is mutable: no
+      has initial value: yes
+      initial value:
+        location:
+          9 |     var_6 := 10 + foo() as f32;
+            |              ^~~~~~~~~~~~~~~~~
+        kind: add
+        operator:
+          location:
+            9 |     var_6 := 10 + foo() as f32;
+              |                 ^
+          lexeme: +
+        lhs:
+          location:
+            9 |     var_6 := 10 + foo() as f32;
+              |              ^~
+          kind: number
+          is a floating-point number: no
+        rhs:
+          location:
+            9 |     var_6 := 10 + foo() as f32;
+              |                   ^~~~~~~~~~~~
+          kind: cast
+          casted expression:
+            location:
+              9 |     var_6 := 10 + foo() as f32;
+                |                   ^~~~~
+            kind: call
+            called expression:
+              location:
+                9 |     var_6 := 10 + foo() as f32;
+                  |                   ^~~
+              kind: identifier
+              identifier:
+                location:
+                  9 |     var_6 := 10 + foo() as f32;
+                    |                   ^~~
+                lexeme: foo
+            number of arguments: 0
+          resulting type:
+            location:
+              9 |     var_6 := 10 + foo() as f32;
+                |                            ^~~
+            kind: named type
+            is mutable: no
+    statement #7:
+      location:
+        10 |     var_7 := baz("hello", 20, 30.0, foo() + 10);
+           |     ^
+      kind: variable definition
+      name:
+        identifier:
+          location:
+            10 |     var_7 := baz("hello", 20, 30.0, foo() + 10);
+               |     ^~~~~
+          lexeme: var_7
+      type:
+        location:
+          10 |     var_7 := baz("hello", 20, 30.0, foo() + 10);
+             |           ^
+        kind: omitted
+        is mutable: no
+      has initial value: yes
+      initial value:
+        location:
+          10 |     var_7 := baz("hello", 20, 30.0, foo() + 10);
+             |              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        kind: call
+        called expression:
+          location:
+            10 |     var_7 := baz("hello", 20, 30.0, foo() + 10);
+               |              ^~~
+          kind: identifier
+          identifier:
+            location:
+              10 |     var_7 := baz("hello", 20, 30.0, foo() + 10);
+                 |              ^~~
+            lexeme: baz
+        number of arguments: 4
+        argument #1:
+          location:
+            10 |     var_7 := baz("hello", 20, 30.0, foo() + 10);
+               |                  ^~~~~~~
+          kind: string literal
+          string literal:
+            value: hello
+            location:
+              10 |     var_7 := baz("hello", 20, 30.0, foo() + 10);
+                 |                  ^~~~~~~
+        argument #2:
+          location:
+            10 |     var_7 := baz("hello", 20, 30.0, foo() + 10);
+               |                           ^~
+          kind: number
+          is a floating-point number: no
+        argument #3:
+          location:
+            10 |     var_7 := baz("hello", 20, 30.0, foo() + 10);
+               |                               ^~~~
+          kind: number
+          is a floating-point number: yes
+        argument #4:
+          location:
+            10 |     var_7 := baz("hello", 20, 30.0, foo() + 10);
+               |                                     ^~~~~~~~~~
+          kind: add
+          operator:
+            location:
+              10 |     var_7 := baz("hello", 20, 30.0, foo() + 10);
+                 |                                           ^
+            lexeme: +
+          lhs:
+            location:
+              10 |     var_7 := baz("hello", 20, 30.0, foo() + 10);
+                 |                                     ^~~~~
+            kind: call
+            called expression:
+              location:
+                10 |     var_7 := baz("hello", 20, 30.0, foo() + 10);
+                   |                                     ^~~
+              kind: identifier
+              identifier:
+                location:
+                  10 |     var_7 := baz("hello", 20, 30.0, foo() + 10);
+                     |                                     ^~~
+                lexeme: foo
+            number of arguments: 0
+          rhs:
+            location:
+              10 |     var_7 := baz("hello", 20, 30.0, foo() + 10);
+                 |                                             ^~
+            kind: number
+            is a floating-point number: no
+    statement #8:
+      location:
+        12 |     var_8  := bar(var_1, var_2 + var_3);
+           |     ^
+      kind: variable definition
+      name:
+        identifier:
+          location:
+            12 |     var_8  := bar(var_1, var_2 + var_3);
+               |     ^~~~~
+          lexeme: var_8
+      type:
+        location:
+          12 |     var_8  := bar(var_1, var_2 + var_3);
+             |            ^
+        kind: omitted
+        is mutable: no
+      has initial value: yes
+      initial value:
+        location:
+          12 |     var_8  := bar(var_1, var_2 + var_3);
+             |               ^~~~~~~~~~~~~~~~~~~~~~~~~
+        kind: call
+        called expression:
+          location:
+            12 |     var_8  := bar(var_1, var_2 + var_3);
+               |               ^~~
+          kind: identifier
+          identifier:
+            location:
+              12 |     var_8  := bar(var_1, var_2 + var_3);
+                 |               ^~~
+            lexeme: bar
+        number of arguments: 2
+        argument #1:
+          location:
+            12 |     var_8  := bar(var_1, var_2 + var_3);
+               |                   ^~~~~
+          kind: identifier
+          identifier:
+            location:
+              12 |     var_8  := bar(var_1, var_2 + var_3);
+                 |                   ^~~~~
+            lexeme: var_1
+        argument #2:
+          location:
+            12 |     var_8  := bar(var_1, var_2 + var_3);
+               |                          ^~~~~~~~~~~~~
+          kind: add
+          operator:
+            location:
+              12 |     var_8  := bar(var_1, var_2 + var_3);
+                 |                                ^
+            lexeme: +
+          lhs:
+            location:
+              12 |     var_8  := bar(var_1, var_2 + var_3);
+                 |                          ^~~~~
+            kind: identifier
+            identifier:
+              location:
+                12 |     var_8  := bar(var_1, var_2 + var_3);
+                   |                          ^~~~~
+              lexeme: var_2
+          rhs:
+            location:
+              12 |     var_8  := bar(var_1, var_2 + var_3);
+                 |                                  ^~~~~
+            kind: identifier
+            identifier:
+              location:
+                12 |     var_8  := bar(var_1, var_2 + var_3);
+                   |                                  ^~~~~
+              lexeme: var_3
+    statement #9:
+      location:
+        13 |     var_9  := bar(var_1, var_2 - var_3);
+           |     ^
+      kind: variable definition
+      name:
+        identifier:
+          location:
+            13 |     var_9  := bar(var_1, var_2 - var_3);
+               |     ^~~~~
+          lexeme: var_9
+      type:
+        location:
+          13 |     var_9  := bar(var_1, var_2 - var_3);
+             |            ^
+        kind: omitted
+        is mutable: no
+      has initial value: yes
+      initial value:
+        location:
+          13 |     var_9  := bar(var_1, var_2 - var_3);
+             |               ^~~~~~~~~~~~~~~~~~~~~~~~~
+        kind: call
+        called expression:
+          location:
+            13 |     var_9  := bar(var_1, var_2 - var_3);
+               |               ^~~
+          kind: identifier
+          identifier:
+            location:
+              13 |     var_9  := bar(var_1, var_2 - var_3);
+                 |               ^~~
+            lexeme: bar
+        number of arguments: 2
+        argument #1:
+          location:
+            13 |     var_9  := bar(var_1, var_2 - var_3);
+               |                   ^~~~~
+          kind: identifier
+          identifier:
+            location:
+              13 |     var_9  := bar(var_1, var_2 - var_3);
+                 |                   ^~~~~
+            lexeme: var_1
+        argument #2:
+          location:
+            13 |     var_9  := bar(var_1, var_2 - var_3);
+               |                          ^~~~~~~~~~~~~
+          kind: subtract
+          operator:
+            location:
+              13 |     var_9  := bar(var_1, var_2 - var_3);
+                 |                                ^
+            lexeme: -
+          lhs:
+            location:
+              13 |     var_9  := bar(var_1, var_2 - var_3);
+                 |                          ^~~~~
+            kind: identifier
+            identifier:
+              location:
+                13 |     var_9  := bar(var_1, var_2 - var_3);
+                   |                          ^~~~~
+              lexeme: var_2
+          rhs:
+            location:
+              13 |     var_9  := bar(var_1, var_2 - var_3);
+                 |                                  ^~~~~
+            kind: identifier
+            identifier:
+              location:
+                13 |     var_9  := bar(var_1, var_2 - var_3);
+                   |                                  ^~~~~
+              lexeme: var_3
+    statement #10:
+      location:
+        14 |     var_10 := bar(var_1, var_2 * var_3);
+           |     ^
+      kind: variable definition
+      name:
+        identifier:
+          location:
+            14 |     var_10 := bar(var_1, var_2 * var_3);
+               |     ^~~~~~
+          lexeme: var_10
+      type:
+        location:
+          14 |     var_10 := bar(var_1, var_2 * var_3);
+             |            ^
+        kind: omitted
+        is mutable: no
+      has initial value: yes
+      initial value:
+        location:
+          14 |     var_10 := bar(var_1, var_2 * var_3);
+             |               ^~~~~~~~~~~~~~~~~~~~~~~~~
+        kind: call
+        called expression:
+          location:
+            14 |     var_10 := bar(var_1, var_2 * var_3);
+               |               ^~~
+          kind: identifier
+          identifier:
+            location:
+              14 |     var_10 := bar(var_1, var_2 * var_3);
+                 |               ^~~
+            lexeme: bar
+        number of arguments: 2
+        argument #1:
+          location:
+            14 |     var_10 := bar(var_1, var_2 * var_3);
+               |                   ^~~~~
+          kind: identifier
+          identifier:
+            location:
+              14 |     var_10 := bar(var_1, var_2 * var_3);
+                 |                   ^~~~~
+            lexeme: var_1
+        argument #2:
+          location:
+            14 |     var_10 := bar(var_1, var_2 * var_3);
+               |                          ^~~~~~~~~~~~~
+          kind: multiply
+          operator:
+            location:
+              14 |     var_10 := bar(var_1, var_2 * var_3);
+                 |                                ^
+            lexeme: *
+          lhs:
+            location:
+              14 |     var_10 := bar(var_1, var_2 * var_3);
+                 |                          ^~~~~
+            kind: identifier
+            identifier:
+              location:
+                14 |     var_10 := bar(var_1, var_2 * var_3);
+                   |                          ^~~~~
+              lexeme: var_2
+          rhs:
+            location:
+              14 |     var_10 := bar(var_1, var_2 * var_3);
+                 |                                  ^~~~~
+            kind: identifier
+            identifier:
+              location:
+                14 |     var_10 := bar(var_1, var_2 * var_3);
+                   |                                  ^~~~~
+              lexeme: var_3
+    statement #11:
+      location:
+        15 |     var_11 := bar(var_1, var_2 / var_3);
+           |     ^
+      kind: variable definition
+      name:
+        identifier:
+          location:
+            15 |     var_11 := bar(var_1, var_2 / var_3);
+               |     ^~~~~~
+          lexeme: var_11
+      type:
+        location:
+          15 |     var_11 := bar(var_1, var_2 / var_3);
+             |            ^
+        kind: omitted
+        is mutable: no
+      has initial value: yes
+      initial value:
+        location:
+          15 |     var_11 := bar(var_1, var_2 / var_3);
+             |               ^~~~~~~~~~~~~~~~~~~~~~~~~
+        kind: call
+        called expression:
+          location:
+            15 |     var_11 := bar(var_1, var_2 / var_3);
+               |               ^~~
+          kind: identifier
+          identifier:
+            location:
+              15 |     var_11 := bar(var_1, var_2 / var_3);
+                 |               ^~~
+            lexeme: bar
+        number of arguments: 2
+        argument #1:
+          location:
+            15 |     var_11 := bar(var_1, var_2 / var_3);
+               |                   ^~~~~
+          kind: identifier
+          identifier:
+            location:
+              15 |     var_11 := bar(var_1, var_2 / var_3);
+                 |                   ^~~~~
+            lexeme: var_1
+        argument #2:
+          location:
+            15 |     var_11 := bar(var_1, var_2 / var_3);
+               |                          ^~~~~~~~~~~~~
+          kind: divide
+          operator:
+            location:
+              15 |     var_11 := bar(var_1, var_2 / var_3);
+                 |                                ^
+            lexeme: /
+          lhs:
+            location:
+              15 |     var_11 := bar(var_1, var_2 / var_3);
+                 |                          ^~~~~
+            kind: identifier
+            identifier:
+              location:
+                15 |     var_11 := bar(var_1, var_2 / var_3);
+                   |                          ^~~~~
+              lexeme: var_2
+          rhs:
+            location:
+              15 |     var_11 := bar(var_1, var_2 / var_3);
+                 |                                  ^~~~~
+            kind: identifier
+            identifier:
+              location:
+                15 |     var_11 := bar(var_1, var_2 / var_3);
+                   |                                  ^~~~~
+              lexeme: var_3
+    statement #12:
+      location:
+        17 |     return foo() - bar(10, 20 + foo() * 30);
+           |     ^
+      kind: return
+      is empty: no
+      returned expression:
+        location:
+          17 |     return foo() - bar(10, 20 + foo() * 30);
+             |            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        kind: subtract
+        operator:
+          location:
+            17 |     return foo() - bar(10, 20 + foo() * 30);
+               |                  ^
+          lexeme: -
+        lhs:
+          location:
+            17 |     return foo() - bar(10, 20 + foo() * 30);
+               |            ^~~~~
+          kind: call
+          called expression:
+            location:
+              17 |     return foo() - bar(10, 20 + foo() * 30);
+                 |            ^~~
+            kind: identifier
+            identifier:
+              location:
+                17 |     return foo() - bar(10, 20 + foo() * 30);
+                   |            ^~~
+              lexeme: foo
+          number of arguments: 0
+        rhs:
+          location:
+            17 |     return foo() - bar(10, 20 + foo() * 30);
+               |                    ^~~~~~~~~~~~~~~~~~~~~~~~
+          kind: call
+          called expression:
+            location:
+              17 |     return foo() - bar(10, 20 + foo() * 30);
+                 |                    ^~~
+            kind: identifier
+            identifier:
+              location:
+                17 |     return foo() - bar(10, 20 + foo() * 30);
+                   |                    ^~~
+              lexeme: bar
+          number of arguments: 2
+          argument #1:
+            location:
+              17 |     return foo() - bar(10, 20 + foo() * 30);
+                 |                        ^~
+            kind: number
+            is a floating-point number: no
+          argument #2:
+            location:
+              17 |     return foo() - bar(10, 20 + foo() * 30);
+                 |                            ^~~~~~~~~~~~~~~
+            kind: add
+            operator:
+              location:
+                17 |     return foo() - bar(10, 20 + foo() * 30);
+                   |                               ^
+              lexeme: +
+            lhs:
+              location:
+                17 |     return foo() - bar(10, 20 + foo() * 30);
+                   |                            ^~
+              kind: number
+              is a floating-point number: no
+            rhs:
+              location:
+                17 |     return foo() - bar(10, 20 + foo() * 30);
+                   |                                 ^~~~~~~~~~
+              kind: multiply
+              operator:
+                location:
+                  17 |     return foo() - bar(10, 20 + foo() * 30);
+                     |                                       ^
+                lexeme: *
+              lhs:
+                location:
+                  17 |     return foo() - bar(10, 20 + foo() * 30);
+                     |                                 ^~~~~
+                kind: call
+                called expression:
+                  location:
+                    17 |     return foo() - bar(10, 20 + foo() * 30);
+                       |                                 ^~~
+                  kind: identifier
+                  identifier:
+                    location:
+                      17 |     return foo() - bar(10, 20 + foo() * 30);
+                         |                                 ^~~
+                    lexeme: foo
+                number of arguments: 0
+              rhs:
+                location:
+                  17 |     return foo() - bar(10, 20 + foo() * 30);
+                     |                                         ^~
+                kind: number
+                is a floating-point number: no
+
+Parsed 0 foreign function declarations

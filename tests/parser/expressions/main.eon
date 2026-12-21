@@ -1,0 +1,18 @@
+call_expressions: () -> s32 =
+{
+    var_1 := foo();
+    var_2 := bar(10, 20);
+    var_3 := bar(10, foo());
+    var_4 := bar(10, bar(20, 30));
+
+    var_5 := 10 + foo() * bar(20, 30);
+    var_6 := 10 + foo() as f32;
+    var_7 := baz("hello", 20, 30.0, foo() + 10);
+
+    var_8  := bar(var_1, var_2 + var_3);
+    var_9  := bar(var_1, var_2 - var_3);
+    var_10 := bar(var_1, var_2 * var_3);
+    var_11 := bar(var_1, var_2 / var_3);
+
+    return foo() - bar(10, 20 + foo() * 30);
+}

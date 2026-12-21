@@ -169,6 +169,28 @@ append_string_literal(Builder_Context* context, const Ast_String_Literal* string
     context->number_of_padding_spaces -= 2;
 }
 
+internal void append_expression(Builder_Context* context, const Ast_Expression* expression);
+
+internal void
+append_binary_expression(Builder_Context* context,
+                         const Ast_Binary_Expression* binary_expression)
+{
+    append_line(context, "operator:");
+
+    context->number_of_padding_spaces += 2;
+
+    append_location(context, &binary_expression->operator.location);
+    append_line(context, "lexeme: {}", binary_expression->operator.lexeme);
+
+    context->number_of_padding_spaces -= 2;
+
+    append_line(context, "lhs:");
+    append_expression(context, binary_expression->lhs);
+
+    append_line(context, "rhs:");
+    append_expression(context, binary_expression->rhs);
+}
+
 internal void
 append_expression(Builder_Context* context, const Ast_Expression* expression)
 {
@@ -188,7 +210,9 @@ append_expression(Builder_Context* context, const Ast_Expression* expression)
             append_line(context, "kind: number");
 
             const Ast_Number* number = &expression->number;
-            append_line(context, "is a floating-point number: {}", number->is_a_floating_point_number ? "yes" : "no");
+            append_line(context,
+                        "is a floating-point number: {}",
+                        number->is_a_floating_point_number ? "yes" : "no");
         } break;
 
         case AST_EXPRESSION_STRING_LITERAL:
@@ -202,86 +226,123 @@ append_expression(Builder_Context* context, const Ast_Expression* expression)
         case AST_EXPRESSION_IDENTIFIER:
         {
             append_line(context, "kind: identifier");
+            append_identifier(context, &expression->identifier);
         } break;
 
         case AST_EXPRESSION_ADD:
         {
             append_line(context, "kind: add");
+            append_binary_expression(context, &expression->binary_expression);
         } break;
 
         case AST_EXPRESSION_SUBTRACT:
         {
             append_line(context, "kind: subtract");
+            append_binary_expression(context, &expression->binary_expression);
         } break;
 
         case AST_EXPRESSION_MULTIPLY:
         {
             append_line(context, "kind: multiply");
+            append_binary_expression(context, &expression->binary_expression);
         } break;
 
         case AST_EXPRESSION_DIVIDE:
         {
             append_line(context, "kind: divide");
+            append_binary_expression(context, &expression->binary_expression);
         } break;
 
         case AST_EXPRESSION_EQUAL:
         {
             append_line(context, "kind: equal");
+            append_binary_expression(context, &expression->binary_expression);
         } break;
 
         case AST_EXPRESSION_NOT_EQUAL:
         {
             append_line(context, "kind: not equal");
+            append_binary_expression(context, &expression->binary_expression);
         } break;
 
         case AST_EXPRESSION_LESS:
         {
             append_line(context, "kind: less");
+            append_binary_expression(context, &expression->binary_expression);
         } break;
 
         case AST_EXPRESSION_LESS_OR_EQUAL:
         {
             append_line(context, "kind: less or equal");
+            append_binary_expression(context, &expression->binary_expression);
         } break;
 
         case AST_EXPRESSION_GREATER:
         {
             append_line(context, "kind: greater");
+            append_binary_expression(context, &expression->binary_expression);
         } break;
 
         case AST_EXPRESSION_GREATER_OR_EQUAL:
         {
             append_line(context, "kind: greater or equal");
+            append_binary_expression(context, &expression->binary_expression);
         } break;
 
         case AST_EXPRESSION_NEGATE:
         {
             append_line(context, "kind: negate");
+            FAIL("Unimplemented");
         } break;
 
         case AST_EXPRESSION_DEREFERENCE:
         {
             append_line(context, "kind: dereference");
+            FAIL("Unimplemented");
         } break;
 
         case AST_EXPRESSION_ADDRESS_OF:
         {
             append_line(context, "kind: address-of expression");
+            FAIL("Unimplemented");
         } break;
 
         case AST_EXPRESSION_CAST:
         {
             append_line(context, "kind: cast");
+
+            const Ast_Cast* cast = &expression->cast;
+
+            append_line(context, "casted expression:");
+            append_expression(context, cast->casted_expression);
+
+            append_line(context, "resulting type:");
+            append_ast_type(context, cast->resulting_type);
         } break;
 
         case AST_EXPRESSION_SIZE_OF:
         {
             append_line(context, "kind: size-of expression");
+            FAIL("Unimplemented");
         } break;
 
         case AST_EXPRESSION_CALL:
         {
             append_line(context, "kind: call");
+            const Ast_Call* call = &expression->call;
+
+            append_line(context, "called expression:");
+            append_expression(context, call->called_expression);
+
+            append_line(context, "number of arguments: {}", call->arguments_count);
+            for (Index argument_index = 0;
+                 argument_index < call->arguments_count;
+                 ++argument_index)
+            {
+                const Ast_Expression* argument = call->arguments[argument_index];
+                append_line(context, "argument #{}:", argument_index + 1);
+                append_expression(context, argument);
+            }
         } break;
     }
 
@@ -307,8 +368,13 @@ append_ast_statement(Builder_Context* context, const Ast_Statement* statement)
             append_line(context, "kind: variable definition");
 
             const Ast_Variable_Definition* variable = &statement->variable_definition;
-            append_line(context, "name:");
-            append_identifier(context, &variable->name);
+
+            {
+                append_line(context, "name:");
+                context->number_of_padding_spaces += 2;
+                append_identifier(context, &variable->name);
+                context->number_of_padding_spaces -= 2;
+            }
 
             append_line(context, "type:");
             append_ast_type(context, variable->type);
@@ -330,6 +396,23 @@ append_ast_statement(Builder_Context* context, const Ast_Statement* statement)
         case AST_STATEMENT_RETURN:
         {
             append_line(context, "kind: return");
+
+            const Ast_Return_Statement* return_statement = &statement->return_statement;
+            if (return_statement->is_empty)
+            {
+                append_line(context, "is empty: yes");
+                append_line(context, "empty expression:");
+
+                context->number_of_padding_spaces += 2;
+                append_location(context, &return_statement->empty_expression_location);
+                context->number_of_padding_spaces -= 2;
+            }
+            else
+            {
+                append_line(context, "is empty: no");
+                append_line(context, "returned expression:");
+                append_expression(context, &return_statement->expression);
+            }
         } break;
 
         case AST_STATEMENT_WHILE:
@@ -345,6 +428,10 @@ append_ast_statement(Builder_Context* context, const Ast_Statement* statement)
         case AST_STATEMENT_CALL:
         {
             append_line(context, "kind: call");
+
+            const Ast_Call_Statement* call_statement = &statement->call_statement;
+            append_line(context, "expression:");
+            append_expression(context, &call_statement->call_expression);
         } break;
 
         case AST_STATEMENT_BREAK:
@@ -454,8 +541,8 @@ eon_main(const String_View* arguments, const Size arguments_count)
 {
     Configuration configuration = {0};
 
-    Arena* test_arena = create_arena("test", MiB(100), MiB(1));
-    Arena* scratch_arena = create_arena("scratch", MiB(100), MiB(1));
+    Arena* test_arena = create_arena("test", MiB(500), MiB(1));
+    Arena* scratch_arena = create_arena("test-scratch", MiB(100), MiB(1));
 
     // NOTE(vlad): Parsing arguments.
     {
@@ -526,7 +613,7 @@ eon_main(const String_View* arguments, const Size arguments_count)
     END_TIMER(ast_parsing, "AST parsed");
 
     // TODO(vlad): Make this a CLI parameter.
-    Bool canonize_output = true;
+    Bool canonize_output = false;
 
     if (has_diagnostic_messages(&context))
     {

@@ -1,4 +1,4 @@
-Parsed 9 function definitions
+Parsed 6 function definitions
 
 Function definition:
   identifier:
@@ -196,159 +196,17 @@ Function definition:
   body:
     number of statements: 0
 
-Function definition:
-  identifier:
-    location:
-      13 | function_with_a_local_variable: () -> void =
-         | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    lexeme: function_with_a_local_variable
-  type:
-    location:
-      13 | function_with_a_local_variable: () -> void =
-         |                                 ^~~~~~~~~~
-    kind: function
-    is mutable: no
-    number of parameters: 0
-    return type:
-      location:
-        13 | function_with_a_local_variable: () -> void =
-           |                                       ^~~~
-      kind: named type
-      is mutable: no
-  body:
-    number of statements: 1
-    statement #1:
-      location:
-        15 |     variable := 123;
-           |     ^
-      kind: variable definition
-      name:
-      identifier:
-        location:
-          15 |     variable := 123;
-             |     ^~~~~~~~
-        lexeme: variable
-      type:
-        location:
-          15 |     variable := 123;
-             |              ^
-        kind: omitted
-        is mutable: no
-      has initial value: yes
-      initial value:
-        location:
-          15 |     variable := 123;
-             |                 ^~~
-        kind: number
-        is a floating-point number: no
-
-Function definition:
-  identifier:
-    location:
-      18 | function_with_a_local_float_variable: () -> void =
-         | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    lexeme: function_with_a_local_float_variable
-  type:
-    location:
-      18 | function_with_a_local_float_variable: () -> void =
-         |                                       ^~~~~~~~~~
-    kind: function
-    is mutable: no
-    number of parameters: 0
-    return type:
-      location:
-        18 | function_with_a_local_float_variable: () -> void =
-           |                                             ^~~~
-      kind: named type
-      is mutable: no
-  body:
-    number of statements: 1
-    statement #1:
-      location:
-        20 |     variable := 123.1;
-           |     ^
-      kind: variable definition
-      name:
-      identifier:
-        location:
-          20 |     variable := 123.1;
-             |     ^~~~~~~~
-        lexeme: variable
-      type:
-        location:
-          20 |     variable := 123.1;
-             |              ^
-        kind: omitted
-        is mutable: no
-      has initial value: yes
-      initial value:
-        location:
-          20 |     variable := 123.1;
-             |                 ^~~~~
-        kind: number
-        is a floating-point number: yes
-
-Function definition:
-  identifier:
-    location:
-      23 | function_with_a_local_string_variable: () -> void =
-         | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    lexeme: function_with_a_local_string_variable
-  type:
-    location:
-      23 | function_with_a_local_string_variable: () -> void =
-         |                                        ^~~~~~~~~~
-    kind: function
-    is mutable: no
-    number of parameters: 0
-    return type:
-      location:
-        23 | function_with_a_local_string_variable: () -> void =
-           |                                              ^~~~
-      kind: named type
-      is mutable: no
-  body:
-    number of statements: 1
-    statement #1:
-      location:
-        25 |     variable := "Hello, world!";
-           |     ^
-      kind: variable definition
-      name:
-      identifier:
-        location:
-          25 |     variable := "Hello, world!";
-             |     ^~~~~~~~
-        lexeme: variable
-      type:
-        location:
-          25 |     variable := "Hello, world!";
-             |              ^
-        kind: omitted
-        is mutable: no
-      has initial value: yes
-      initial value:
-        location:
-          25 |     variable := "Hello, world!";
-             |                 ^~~~~~~~~~~~~~~
-        kind: string literal
-        string literal:
-          value: Hello, world!
-          location:
-            25 |     variable := "Hello, world!";
-               |                 ^~~~~~~~~~~~~~~
-
 Parsed 1 foreign function declarations
 
 Foreign function declaration:
   identifier:
     location:
-      28 | foreign_function: (argument: s32) -> Some_Type = #foreign "some-library";
+      13 | foreign_function: (argument: s32) -> Some_Type = #foreign "some-library";
          | ^~~~~~~~~~~~~~~~
     lexeme: foreign_function
   type:
     location:
-      28 | foreign_function: (argument: s32) -> Some_Type = #foreign "some-library";
+      13 | foreign_function: (argument: s32) -> Some_Type = #foreign "some-library";
          |                   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
     kind: function
     is mutable: no
@@ -356,19 +214,19 @@ Foreign function declaration:
     parameter #1:
       identifier:
         location:
-          28 | foreign_function: (argument: s32) -> Some_Type = #foreign "some-library";
+          13 | foreign_function: (argument: s32) -> Some_Type = #foreign "some-library";
              |                    ^~~~~~~~
         lexeme: argument
       type:
         location:
-          28 | foreign_function: (argument: s32) -> Some_Type = #foreign "some-library";
+          13 | foreign_function: (argument: s32) -> Some_Type = #foreign "some-library";
              |                              ^~~
         kind: named type
         is mutable: no
       has default argument: no
     return type:
       location:
-        28 | foreign_function: (argument: s32) -> Some_Type = #foreign "some-library";
+        13 | foreign_function: (argument: s32) -> Some_Type = #foreign "some-library";
            |                                      ^~~~~~~~~
       kind: named type
       is mutable: no
@@ -376,5 +234,5 @@ Foreign function declaration:
     string literal:
       value: some-library
       location:
-        28 | foreign_function: (argument: s32) -> Some_Type = #foreign "some-library";
+        13 | foreign_function: (argument: s32) -> Some_Type = #foreign "some-library";
            |                                                           ^~~~~~~~~~~~~~

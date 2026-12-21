@@ -72,7 +72,10 @@ echo === Running parser tests ===
 if not exist build\tests\parser mkdir build\tests\parser
 call :compile tests\parser\run_parser_test.c build\tests\parser\run_parser_test || exit /B 1
 
+call :run_parser_test tests\parser\expressions || exit /B 1
 call :run_parser_test tests\parser\function-definitions || exit /B 1
+call :run_parser_test tests\parser\variable-definitions || exit /B 1
+
 call :run_parser_test tests\parser\syntax-errors\empty-file || exit /B 1
 call :run_parser_test tests\parser\syntax-errors\single-identifier || exit /B 1
 call :run_parser_test tests\parser\syntax-errors\unexpected-identifier || exit /B 1

@@ -1,0 +1,86 @@
+variable_without_initialization: () -> void =
+{
+    variable: s32;
+}
+
+variable_with_initialization: () -> void =
+{
+    variable: s32 = 123;
+}
+
+variable_with_omitted_type: () -> void =
+{
+    variable := 123;
+}
+
+floating_point_variable: () -> void =
+{
+    variable := 123.0;
+}
+
+multiple_variable_definitions: () -> void =
+{
+    first := 123;
+    second: String_View;
+}
+
+string_view_initialization: () -> void =
+{
+    variable: String_View = "Hello";
+}
+
+string_variable: () -> void =
+{
+    variable := "Hello";
+}
+
+variable_initialization_using_other_variable: () -> void =
+{
+    first := 123;
+    second := first;
+}
+
+pointer_declaration: () -> void =
+{
+    pointer: * s32;
+}
+
+pointer_to_a_pointer_declaration: () -> void =
+{
+    pointer: ** s32;
+}
+
+mutable_variable: () -> void =
+{
+    variable: mutable s32;
+}
+
+mutable_pointer_to_immutable_variable: () -> void =
+{
+    variable: mutable * s32;
+}
+
+mutable_pointer_to_mutable_variable: () -> void =
+{
+    variable: mutable * mutable s32;
+}
+
+immutable_pointer_to_mutable_variable: () -> void =
+{
+    variable: * mutable s32;
+}
+
+mutable_variable_with_omitted_type: () -> void =
+{
+    variable: mutable _ = 123;
+}
+
+variable_of_a_function_type: () -> void =
+{
+    variable: () -> s32;
+}
+
+variable_of_a_pointer_to_a_function_type: () -> void =
+{
+    variable: * () -> s32;
+}
