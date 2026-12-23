@@ -47,11 +47,12 @@ call :compile eon.c build\eon || exit /B 1
 
 build\grammar\check_grammar_soundness.exe grammar\eon-grammar || exit /B 1
 
-call :compile_and_run_unit_test eon\memory_ut.c || exit /B 1
-call :compile_and_run_unit_test eon\containers_ut.c || exit /B 1
-call :compile_and_run_unit_test eon\string_ut.c || exit /B 1
 call :compile_and_run_unit_test eon\argument_parser_ut.c || exit /B 1
+call :compile_and_run_unit_test eon\containers_ut.c || exit /B 1
 call :compile_and_run_unit_test eon\diff_ut.c || exit /B 1
+call :compile_and_run_unit_test eon\hash_table_ut.c || exit /B 1
+call :compile_and_run_unit_test eon\memory_ut.c || exit /B 1
+call :compile_and_run_unit_test eon\string_ut.c || exit /B 1
 
 if %ENABLE_ASAN% EQU 1 (
    call :compile_and_run_unit_test eon\sanitizers\asan_ut.c 2>NUL || exit /B 1

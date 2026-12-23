@@ -137,11 +137,12 @@ compile_and_run_unit_test()
     "./build/tests/$test_dir/$test_name" --hide-stats
 }
 
-compile_and_run_unit_test eon/memory_ut.c
-compile_and_run_unit_test eon/containers_ut.c
-compile_and_run_unit_test eon/string_ut.c
 compile_and_run_unit_test eon/argument_parser_ut.c
+compile_and_run_unit_test eon/containers_ut.c
 compile_and_run_unit_test eon/diff_ut.c
+compile_and_run_unit_test eon/hash_table_ut.c
+compile_and_run_unit_test eon/memory_ut.c
+compile_and_run_unit_test eon/string_ut.c
 
 if [ $ENABLE_ASAN -eq 1 ];
 then
