@@ -2,6 +2,19 @@
 
 #include "hash_table.h"
 
+internal inline u64
+string_view_hash(const Bytes_View bytes)
+{
+    ASSERT(bytes.data_size_in_bytes == size_of(String_View));
+    const String_View string_view = *(const String_View*)(bytes.data);
+
+    Bytes_View bytes_view = {0};
+    bytes_view.data = as_bytes(string_view.data);
+    bytes_view.data_size_in_bytes = string_view.length;
+
+    return fnv_1a_hash(bytes_view);
+}
+
 internal inline Bool
 string_keys_are_equal(const void* lhs, const void* rhs)
 {
@@ -23,6 +36,7 @@ test_hash_table(Test_Context* test_context)
         Hash_Table table = create_hash_table(test_context->arena,
                                              String_View,
                                              String_View,
+                                             string_view_hash,
                                              string_keys_are_equal,
                                              10);
         ASSERT_EQUAL(table.elements_count, 0);
@@ -50,6 +64,7 @@ test_hash_table(Test_Context* test_context)
         Hash_Table table = create_hash_table(test_context->arena,
                                              s32,
                                              String_View,
+                                             fnv_1a_hash,
                                              s32_keys_are_equal,
                                              10);
         ASSERT_EQUAL(table.elements_count, 0);
@@ -77,6 +92,7 @@ test_hash_table(Test_Context* test_context)
         Hash_Table table = create_hash_table(test_context->arena,
                                              String_View,
                                              String_View,
+                                             string_view_hash,
                                              string_keys_are_equal,
                                              10);
         ASSERT_EQUAL(table.elements_count, 0);
@@ -111,6 +127,7 @@ test_hash_table(Test_Context* test_context)
         Hash_Table table = create_hash_table(test_context->arena,
                                              String_View,
                                              String_View,
+                                             string_view_hash,
                                              string_keys_are_equal,
                                              10);
         ASSERT_EQUAL(table.elements_count, 0);
@@ -154,6 +171,7 @@ test_hash_table(Test_Context* test_context)
         Hash_Table table = create_hash_table(test_context->arena,
                                              String_View,
                                              String_View,
+                                             string_view_hash,
                                              string_keys_are_equal,
                                              NUMBER_OF_SLOTS);
         ASSERT_EQUAL(table.elements_count, 0);
@@ -162,8 +180,8 @@ test_hash_table(Test_Context* test_context)
         const String_View second_key = string_view("Second key");
 
         // NOTE(vlad): The keys above were handpicked to collide here.
-        ASSERT_EQUAL(table.hash(first_key.data, first_key.length) % NUMBER_OF_SLOTS,
-                     table.hash(second_key.data, second_key.length) % NUMBER_OF_SLOTS);
+        ASSERT_EQUAL(string_view_hash(as_bytes_view(first_key)) % NUMBER_OF_SLOTS,
+                     string_view_hash(as_bytes_view(second_key)) % NUMBER_OF_SLOTS);
 
         const String_View first_value = string_view("value 1");
         const String_View second_value = string_view("value 2");
@@ -314,6 +332,7 @@ test_hash_table(Test_Context* test_context)
         Hash_Table table = create_hash_table(test_context->arena,
                                              String_View,
                                              String_View,
+                                             string_view_hash,
                                              string_keys_are_equal,
                                              NUMBER_OF_SLOTS);
         ASSERT_EQUAL(table.elements_count, 0);

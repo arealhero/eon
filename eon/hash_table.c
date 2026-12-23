@@ -11,6 +11,7 @@ internal inline Hash_Table
 INTERNAL_create_hash_table(Arena* arena,
                            const Size key_size_in_bytes,
                            const Size value_size_in_bytes,
+                           const Hash_Function hash,
                            const Equals_Function keys_are_equal,
                            const Size initial_slots_count)
 {
@@ -18,7 +19,7 @@ INTERNAL_create_hash_table(Arena* arena,
 
     Hash_Table table = {0};
     table.arena = arena;
-    table.hash = fnv_1a_hash;
+    table.hash = hash;
     table.keys_are_equal = keys_are_equal;
     table.key_size_in_bytes = key_size_in_bytes;
     table.value_size_in_bytes = value_size_in_bytes;
@@ -140,7 +141,7 @@ internal inline Index
 calculate_hash_table_index_for_key(const Hash_Table* table,
                                    const Bytes_View key)
 {
-    const u64 hash = table->hash(key.data, key.data_size_in_bytes);
+    const u64 hash = table->hash(key);
     return (Index)(hash % (u64)(table->slots_count));
 }
 
