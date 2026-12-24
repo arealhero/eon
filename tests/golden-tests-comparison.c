@@ -132,13 +132,14 @@ compare_outputs_and_optionally_canonize(Arena* scratch_arena,
     }
     else
     {
-        const Diff diff = calculate_line_diff(scratch_arena, canon, output);
-        const String_View diff_string = line_diff_to_string(scratch_arena, &diff);
+        const Diff diff = calculate_diff(scratch_arena, scratch_arena, canon, output);
+        const String_View diff_string = convert_diff_to_string(scratch_arena,
+                                                               scratch_arena,
+                                                               &diff,
+                                                               string_view("canon"),
+                                                               string_view("output"));
 
         println("{}: Test failed with this diff:\n\n{}", test_name, diff_string);
-        println("\n=== Current output ===\n"
-                "\n{}"
-                "\n======================", output);
         return false;
     }
 }

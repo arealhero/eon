@@ -79,6 +79,8 @@ internal void reverse_string(String string);
 internal inline String_View get_substring(const String_View string_view, const Index from, const Size length);
 internal inline void chop_string_suffix(String_View* string_view, const Size suffix_length);
 
+maybe_unused internal String_View get_next_line(const String_View string, const Index start_index);
+
 // TODO(vlad): Use '_Generic' to overload 'Bool' and 'Bool8'?
 #define BOOL_TO_STRING(value) string_view(((value) ? "true" : "false"))
 
@@ -89,6 +91,7 @@ struct String_Builder
 };
 typedef struct String_Builder String_Builder;
 
+// TODO(vlad): 'create_string_builder' should return the newly created builder.
 maybe_unused internal void create_string_builder(String_Builder* builder, struct Arena* arena);
 maybe_unused internal void append_string_impl(String_Builder* builder, const String_View string_view);
 maybe_unused internal inline String_View string_builder_to_string(String_Builder* builder);

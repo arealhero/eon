@@ -54,20 +54,20 @@ typedef struct Hash_Table Hash_Table;
 #define hash_table_delete(table, key) \
     INTERNAL_hash_table_delete((table), as_bytes_view(key))
 
-internal inline Hash_Table INTERNAL_create_hash_table(Arena* arena,
-                                                      const Size key_size_in_bytes,
-                                                      const Size value_size_in_bytes,
-                                                      const Hash_Function hash,
-                                                      const Equals_Function keys_are_equal,
-                                                      const Size initial_slots_count);
+maybe_unused internal inline Hash_Table INTERNAL_create_hash_table(Arena* arena,
+                                                                   const Size key_size_in_bytes,
+                                                                   const Size value_size_in_bytes,
+                                                                   const Hash_Function hash,
+                                                                   const Equals_Function keys_are_equal,
+                                                                   const Size initial_slots_count);
 
-internal inline Bool INTERNAL_hash_table_insert(Hash_Table* table,
-                                                const Bytes_View key,
-                                                const Bytes_View value);
+maybe_unused internal inline Bool INTERNAL_hash_table_insert(Hash_Table* table,
+                                                             const Bytes_View key,
+                                                             const Bytes_View value);
 
-internal Byte* INTERNAL_hash_table_get_value(Hash_Table* table, const Bytes_View key);
+maybe_unused internal Byte* INTERNAL_hash_table_get_value(Hash_Table* table, const Bytes_View key);
 
-internal Bool INTERNAL_hash_table_delete(Hash_Table* table, const Bytes_View key);
+maybe_unused internal Bool INTERNAL_hash_table_delete(Hash_Table* table, const Bytes_View key);
 
 internal inline u64
 fnv_1a_hash(const Bytes_View bytes)

@@ -670,6 +670,7 @@ cleanup:
 
 #include <eon/argument_parser.c>
 #include <eon/diff.c>
+#include <eon/hash_table.c>
 #include <eon/io.c>
 #include <eon/memory.c>
 #include <eon/string.c>

@@ -165,6 +165,32 @@ chop_string_suffix(String_View* string_view, const Size suffix_length)
     string_view->length -= suffix_length;
 }
 
+internal String_View
+get_next_line(const String_View string, const Index start_index)
+{
+    String_View result = {0};
+
+    if (string.length <= start_index || string.data[start_index] == '\n')
+    {
+        return result;
+    }
+
+    Index end_index = start_index + 1;
+    for (;
+         end_index < string.length;
+         ++end_index)
+    {
+        if (string.data[end_index] == '\n')
+        {
+            break;
+        }
+    }
+
+    result.data = string.data + start_index;
+    result.length = end_index - start_index;
+    return result;
+}
+
 internal void
 create_string_builder(String_Builder* builder, struct Arena* arena)
 {

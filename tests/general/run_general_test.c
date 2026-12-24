@@ -416,10 +416,10 @@ print_usage_message(Arena* arena, const Argument_Parser* parser)
 }
 
 #include <eon/argument_parser.c>
+#include <eon/diff.c>
+#include <eon/hash_table.c>
 #include <eon/io.c>
 #include <eon/memory.c>
 #include <eon/string.c>
-
-#include <eon/diff.c>
 
 #include <tests/golden-tests-comparison.c>
