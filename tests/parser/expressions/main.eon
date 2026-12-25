@@ -1,3 +1,5 @@
+// FIXME(vlad): Add multiline expressions tests.
+
 call_expressions: () -> s32 =
 {
     var_1 := foo();
@@ -15,4 +17,65 @@ call_expressions: () -> s32 =
     var_11 := bar(var_1, var_2 / var_3);
 
     return foo() - bar(10, 20 + foo() * 30);
+}
+
+binary_expressions: () -> void =
+{
+    // NOTE(vlad): Arithmetic expressions.
+    var_1 := 2 + 2;
+    var_2 := 2 - 2;
+    var_3 := 2 * 2;
+    var_4 := 2 / 2;
+
+    var_5 := 2.0 + 2.0;
+    var_6 := 2.0 - 2.0;
+    var_7 := 2.0 * 2.0;
+    var_8 := 2.0 / 2.0;
+
+    // NOTE(vlad): Comparisons.
+    var_9  := 1 == 1;
+    var_10 := 1 != 1;
+    var_11 := 1 < 1;
+    var_12 := 1 <= 1;
+    var_13 := 1 > 1;
+    var_14 := 1 >= 1;
+}
+
+unary_expressions: (first: * s32, second: * * s32) -> void =
+{
+    var_1 := -1;
+    var_2 := -1.0;
+    var_3 := --(1 - -2);
+
+    // NOTE(vlad): Dereference tests.
+    var_4 := first*;
+    var_5 := first* + 2;
+    var_6 := first* * 2;
+    var_7 := (first + 10)*;
+
+    // NOTE(vlad): Repeated dereference tests.
+    var_8 := second** * 2;
+    var_9 := second***2;
+
+    // NOTE(vlad): Address-of expression tests.
+    var_10 := var_1&;
+    var_11 := var_1&* * 2;
+
+    // NOTE(vlad): Cast expression tests.
+    var_12 := -1 as s8;
+    var_13 := var_1 as s64;
+    var_14 := var_11 as * () -> void;
+    var_15 := first* as s64;
+}
+
+operator_precedence_tests: () -> void =
+{
+    var := 1 + 2 * 3;
+    var := (1 + 2) * 3;
+    var := 3 + foo();
+    var := (3 + foo)();
+
+    var := 1 + 2 as s8;
+    var := 1 * 2 as s8;
+    var := (1 + 2) as s8;
 }

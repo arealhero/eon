@@ -96,20 +96,31 @@ count_trailing_zero_bits(const u64 number)
 #endif
 }
 
-internal inline void
-arena_print_error_message_impl(const Arena* arena,
-                               const String_View message)
+no_return internal inline void
+arena_print_error_message_and_crash_impl(const String_View arena_name,
+                                         const String_View message,
+                                         const String_View filename,
+                                         const String_View line_number)
 {
     // NOTE(vlad): Do not use 'println' here to prevent stack overflows
     //             if there are not memory left in the IO state's arena.
-    print_message_directly_to_stdout("[arena '");
-    print_message_directly_to_stdout(arena->name);
+    print_message_directly_to_stdout(filename);
+    print_message_directly_to_stdout(":");
+    print_message_directly_to_stdout(line_number);
+    print_message_directly_to_stdout(": [arena '");
+    print_message_directly_to_stdout(arena_name);
     print_message_directly_to_stdout("'] ");
     print_message_directly_to_stdout(message);
     print_message_directly_to_stdout("\n");
+
+    UNREACHABLE();
 }
-#define arena_print_error_message(arena, message)               \
-    arena_print_error_message_impl(arena, string_view(message))
+
+#define arena_print_error_message_and_crash(arena_name, message)        \
+    arena_print_error_message_and_crash_impl(string_view(arena_name),   \
+                                             string_view(message),      \
+                                             string_view(__FILE__),     \
+                                             string_view(AS_STRING_LITERAL(__LINE__)))
 
 #if ASAN_ENABLED
 #    define ARENA_REDZONE_SIZE_IN_PAGES 1
@@ -124,11 +135,10 @@ ARENA_ADD_REDZONE(Arena* arena)
 
     if (free_memory_offset_after_allocation > arena->reserved_bytes_count)
     {
-        arena_print_error_message(arena, "Failed to add redzone for ASAN: out of memory.");
-        FAIL("Failed to add redzone for ASAN: out of memory");
+        arena_print_error_message_and_crash(arena->name, "Failed to add redzone for ASAN: out of memory.");
     }
 
-    // XXX(vlad): Do we need to commit the redzone's memory here?
+    // XXX(vlad): Do we need to commit the redzoned memory here?
 
     Byte* redzone = as_bytes(arena) + aligned_memory_offset;
     arena->free_memory_offset = free_memory_offset_after_allocation;
@@ -156,10 +166,7 @@ INTERNAL_create_arena(const String_View name,
     Arena* arena = (Arena*) platform_reserve_memory(number_of_bytes_to_reserve);
     if (arena == NULL)
     {
-        print_message_directly_to_stdout("Cannot create arena '");
-        print_message_directly_to_stdout(name);
-        print_message_directly_to_stdout("': failed to reserve memory\n");
-        return NULL;
+        arena_print_error_message_and_crash(name, "Failed to create arena: cannot reserve memory");
     }
 
     ASAN_POISON_MEMORY_REGION(as_bytes(arena) + ARENA_HEADER_SIZE,
@@ -167,7 +174,7 @@ INTERNAL_create_arena(const String_View name,
 
     if (!platform_commit_memory(as_bytes(arena), number_of_bytes_to_commit))
     {
-        FAIL("Failed to commit memory");
+        arena_print_error_message_and_crash(arena->name, "Failed to commit memory");
     }
 
     arena->name = name;
@@ -203,7 +210,7 @@ arena_push_uninitialized(Arena* arena, const Size number_of_bytes)
 {
     if (arena == NULL)
     {
-        FAIL("Arena is uninitialised");
+        arena_print_error_message_and_crash("unknown", "Arena is uninitialized");
     }
 
     ARENA_ADD_REDZONE(arena);
@@ -220,7 +227,7 @@ arena_push_uninitialized(Arena* arena, const Size number_of_bytes)
     {
         // TODO(vlad): Implement growable arenas.
         //             @tag(growable-arena)
-        FAIL("Failed to allocate memory");
+        arena_print_error_message_and_crash(arena->name, "Failed to allocate memory");
     }
 
     if (free_memory_offset_after_allocation > arena->committed_memory_offset)
@@ -241,7 +248,7 @@ arena_push_uninitialized(Arena* arena, const Size number_of_bytes)
 
         if (!platform_commit_memory(memory_to_commit, number_of_bytes_to_commit))
         {
-            FAIL("Failed to commit memory");
+            arena_print_error_message_and_crash(arena->name, "Failed to commit memory");
         }
 
         arena->committed_memory_offset = new_committed_memory_offset;

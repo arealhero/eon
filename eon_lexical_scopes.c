@@ -384,13 +384,13 @@ create_lexical_scopes_for_code_block(Compilation_Context* context, Ast_Code_Bloc
 
                 set_symbol_ids_for_identifiers_in_expression(context, &if_statement->condition, this_lexical_scope_id);
 
-                Ast_Code_Block* then_code_block = &if_statement->if_statements;
+                Ast_Code_Block* then_code_block = &if_statement->then_code_block;
                 const Lexical_Scope_Id then_scope_id = create_new_lexical_scope_with_parent(context, this_lexical_scope_id);
                 then_code_block->lexical_scope_id = then_scope_id;
 
                 create_lexical_scopes_for_code_block(context, then_code_block);
 
-                Ast_Code_Block* else_code_block = &if_statement->else_statements;
+                Ast_Code_Block* else_code_block = &if_statement->else_code_block;
                 const Lexical_Scope_Id else_scope_id = create_new_lexical_scope_with_parent(context, this_lexical_scope_id);
                 else_code_block->lexical_scope_id = else_scope_id;
 

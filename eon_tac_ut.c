@@ -1535,10 +1535,10 @@ test_if_statements_lowering(Test_Context* test_context)
                 const Ast_Statement* statement = &ast_function->body.statements[0];
                 ASSERT_ENUM_VALUES_ARE_EQUAL(statement->kind, AST_STATEMENT_IF);
 
-                const Ast_Code_Block* if_block = &statement->if_statement.if_statements;
-                ASSERT_EQUAL(if_block->statements_count, 1);
+                const Ast_Code_Block* then_code_block = &statement->if_statement.then_code_block;
+                ASSERT_EQUAL(then_code_block->statements_count, 1);
 
-                const Ast_Statement* substatement = &if_block->statements[0];
+                const Ast_Statement* substatement = &then_code_block->statements[0];
                 ASSERT_ENUM_VALUES_ARE_EQUAL(substatement->kind, AST_STATEMENT_VARIABLE_DEFINITION);
 
                 const Ast_Variable_Definition* variable_definition = &substatement->variable_definition;
@@ -1614,10 +1614,10 @@ test_if_statements_lowering(Test_Context* test_context)
                 const Ast_Statement* statement = &ast_function->body.statements[0];
                 ASSERT_ENUM_VALUES_ARE_EQUAL(statement->kind, AST_STATEMENT_IF);
 
-                const Ast_Code_Block* else_block = &statement->if_statement.else_statements;
-                ASSERT_EQUAL(else_block->statements_count, 1);
+                const Ast_Code_Block* else_code_block = &statement->if_statement.else_code_block;
+                ASSERT_EQUAL(else_code_block->statements_count, 1);
 
-                const Ast_Statement* substatement = &else_block->statements[0];
+                const Ast_Statement* substatement = &else_code_block->statements[0];
                 ASSERT_ENUM_VALUES_ARE_EQUAL(substatement->kind, AST_STATEMENT_VARIABLE_DEFINITION);
 
                 const Ast_Variable_Definition* variable_definition = &substatement->variable_definition;
@@ -1772,10 +1772,10 @@ test_if_statements_lowering(Test_Context* test_context)
                 const Ast_Statement* statement = &ast_function->body.statements[0];
                 ASSERT_ENUM_VALUES_ARE_EQUAL(statement->kind, AST_STATEMENT_IF);
 
-                const Ast_Code_Block* if_block = &statement->if_statement.if_statements;
-                ASSERT_EQUAL(if_block->statements_count, 1);
+                const Ast_Code_Block* then_code_block = &statement->if_statement.then_code_block;
+                ASSERT_EQUAL(then_code_block->statements_count, 1);
 
-                const Ast_Statement* substatement = &if_block->statements[0];
+                const Ast_Statement* substatement = &then_code_block->statements[0];
                 ASSERT_ENUM_VALUES_ARE_EQUAL(substatement->kind, AST_STATEMENT_VARIABLE_DEFINITION);
 
                 const Ast_Variable_Definition* variable_definition = &substatement->variable_definition;

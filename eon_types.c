@@ -1975,8 +1975,8 @@ resolve_types_in_code_block(Compilation_Context* context,
                     }
                 }
 
-                Ast_Code_Block* then_code_block = &if_statement->if_statements;
-                Ast_Code_Block* else_code_block = &if_statement->else_statements;
+                Ast_Code_Block* then_code_block = &if_statement->then_code_block;
+                Ast_Code_Block* else_code_block = &if_statement->else_code_block;
 
                 if (!resolve_types_in_code_block(context, then_code_block, expected_return_type_id))
                 {

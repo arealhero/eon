@@ -269,8 +269,8 @@ typedef struct Ast_Return_Statement Ast_Return_Statement;
 struct Ast_If_Statement
 {
     Ast_Expression condition;
-    Ast_Code_Block if_statements; // TODO(vlad): Rename to 'then_statements'?
-    Ast_Code_Block else_statements; // TODO(vlad): Rename to 'else_statements'?
+    Ast_Code_Block then_code_block;
+    Ast_Code_Block else_code_block;
 };
 typedef struct Ast_If_Statement Ast_If_Statement;
 

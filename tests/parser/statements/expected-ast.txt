@@ -1,0 +1,1245 @@
+Parsed 5 function definitions
+
+Function definition:
+  identifier:
+    location:
+      1 | variable_definitions: () -> void =
+        | ^~~~~~~~~~~~~~~~~~~~
+    lexeme: variable_definitions
+  type:
+    location:
+      1 | variable_definitions: () -> void =
+        |                       ^~~~~~~~~~
+    kind: function
+    is mutable: no
+    number of parameters: 0
+    return type:
+      location:
+        1 | variable_definitions: () -> void =
+          |                             ^~~~
+      kind: named type
+      is mutable: no
+  body:
+    number of statements: 16
+    statement #1:
+      location:
+        3 |     variable_without_initialization: s32;
+          |     ^
+      kind: variable definition
+      name:
+        identifier:
+          location:
+            3 |     variable_without_initialization: s32;
+              |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+          lexeme: variable_without_initialization
+      type:
+        location:
+          3 |     variable_without_initialization: s32;
+            |                                      ^~~
+        kind: named type
+        is mutable: no
+      has initial value: no
+    statement #2:
+      location:
+        4 |     variable_with_initialization: s32 = 123;
+          |     ^
+      kind: variable definition
+      name:
+        identifier:
+          location:
+            4 |     variable_with_initialization: s32 = 123;
+              |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+          lexeme: variable_with_initialization
+      type:
+        location:
+          4 |     variable_with_initialization: s32 = 123;
+            |                                   ^~~
+        kind: named type
+        is mutable: no
+      has initial value: yes
+      initial value:
+        location:
+          4 |     variable_with_initialization: s32 = 123;
+            |                                         ^~~
+        kind: number
+        is a floating-point number: no
+    statement #3:
+      location:
+        5 |     variable_with_omitted_type := 123;
+          |     ^
+      kind: variable definition
+      name:
+        identifier:
+          location:
+            5 |     variable_with_omitted_type := 123;
+              |     ^~~~~~~~~~~~~~~~~~~~~~~~~~
+          lexeme: variable_with_omitted_type
+      type:
+        location:
+          5 |     variable_with_omitted_type := 123;
+            |                                ^
+        kind: omitted
+        is mutable: no
+      has initial value: yes
+      initial value:
+        location:
+          5 |     variable_with_omitted_type := 123;
+            |                                   ^~~
+        kind: number
+        is a floating-point number: no
+    statement #4:
+      location:
+        6 |     floating_point_variable := 123.0;
+          |     ^
+      kind: variable definition
+      name:
+        identifier:
+          location:
+            6 |     floating_point_variable := 123.0;
+              |     ^~~~~~~~~~~~~~~~~~~~~~~
+          lexeme: floating_point_variable
+      type:
+        location:
+          6 |     floating_point_variable := 123.0;
+            |                             ^
+        kind: omitted
+        is mutable: no
+      has initial value: yes
+      initial value:
+        location:
+          6 |     floating_point_variable := 123.0;
+            |                                ^~~~~
+        kind: number
+        is a floating-point number: yes
+    statement #5:
+      location:
+        8 |     string_variable := "Hello";
+          |     ^
+      kind: variable definition
+      name:
+        identifier:
+          location:
+            8 |     string_variable := "Hello";
+              |     ^~~~~~~~~~~~~~~
+          lexeme: string_variable
+      type:
+        location:
+          8 |     string_variable := "Hello";
+            |                     ^
+        kind: omitted
+        is mutable: no
+      has initial value: yes
+      initial value:
+        location:
+          8 |     string_variable := "Hello";
+            |                        ^~~~~~~
+        kind: string literal
+        string literal:
+          value: Hello
+          location:
+            8 |     string_variable := "Hello";
+              |                        ^~~~~~~
+    statement #6:
+      location:
+        9 |     string_view_initialization: String_View = "Hello";
+          |     ^
+      kind: variable definition
+      name:
+        identifier:
+          location:
+            9 |     string_view_initialization: String_View = "Hello";
+              |     ^~~~~~~~~~~~~~~~~~~~~~~~~~
+          lexeme: string_view_initialization
+      type:
+        location:
+          9 |     string_view_initialization: String_View = "Hello";
+            |                                 ^~~~~~~~~~~
+        kind: named type
+        is mutable: no
+      has initial value: yes
+      initial value:
+        location:
+          9 |     string_view_initialization: String_View = "Hello";
+            |                                               ^~~~~~~
+        kind: string literal
+        string literal:
+          value: Hello
+          location:
+            9 |     string_view_initialization: String_View = "Hello";
+              |                                               ^~~~~~~
+    statement #7:
+      location:
+        11 |     variable_initialization_using_other_variable := string_variable;
+           |     ^
+      kind: variable definition
+      name:
+        identifier:
+          location:
+            11 |     variable_initialization_using_other_variable := string_variable;
+               |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+          lexeme: variable_initialization_using_other_variable
+      type:
+        location:
+          11 |     variable_initialization_using_other_variable := string_variable;
+             |                                                  ^
+        kind: omitted
+        is mutable: no
+      has initial value: yes
+      initial value:
+        location:
+          11 |     variable_initialization_using_other_variable := string_variable;
+             |                                                     ^~~~~~~~~~~~~~~
+        kind: identifier
+        identifier:
+          location:
+            11 |     variable_initialization_using_other_variable := string_variable;
+               |                                                     ^~~~~~~~~~~~~~~
+          lexeme: string_variable
+    statement #8:
+      location:
+        13 |     pointer_declaration: * s32;
+           |     ^
+      kind: variable definition
+      name:
+        identifier:
+          location:
+            13 |     pointer_declaration: * s32;
+               |     ^~~~~~~~~~~~~~~~~~~
+          lexeme: pointer_declaration
+      type:
+        location:
+          13 |     pointer_declaration: * s32;
+             |                          ^~~~~
+        kind: pointer
+        is mutable: no
+        pointee type:
+          location:
+            13 |     pointer_declaration: * s32;
+               |                            ^~~
+          kind: named type
+          is mutable: no
+      has initial value: no
+    statement #9:
+      location:
+        14 |     pointer_to_a_pointer_declaration: * * s32;
+           |     ^
+      kind: variable definition
+      name:
+        identifier:
+          location:
+            14 |     pointer_to_a_pointer_declaration: * * s32;
+               |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+          lexeme: pointer_to_a_pointer_declaration
+      type:
+        location:
+          14 |     pointer_to_a_pointer_declaration: * * s32;
+             |                                       ^~~~~~~
+        kind: pointer
+        is mutable: no
+        pointee type:
+          location:
+            14 |     pointer_to_a_pointer_declaration: * * s32;
+               |                                         ^~~~~
+          kind: pointer
+          is mutable: no
+          pointee type:
+            location:
+              14 |     pointer_to_a_pointer_declaration: * * s32;
+                 |                                           ^~~
+            kind: named type
+            is mutable: no
+      has initial value: no
+    statement #10:
+      location:
+        16 |     mutable_variable: mutable s32;
+           |     ^
+      kind: variable definition
+      name:
+        identifier:
+          location:
+            16 |     mutable_variable: mutable s32;
+               |     ^~~~~~~~~~~~~~~~
+          lexeme: mutable_variable
+      type:
+        location:
+          16 |     mutable_variable: mutable s32;
+             |                       ^~~~~~~~~~~
+        kind: named type
+        is mutable: yes
+      has initial value: no
+    statement #11:
+      location:
+        17 |     mutable_pointer_to_a_variable: mutable * s32;
+           |     ^
+      kind: variable definition
+      name:
+        identifier:
+          location:
+            17 |     mutable_pointer_to_a_variable: mutable * s32;
+               |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+          lexeme: mutable_pointer_to_a_variable
+      type:
+        location:
+          17 |     mutable_pointer_to_a_variable: mutable * s32;
+             |                                    ^~~~~~~~~~~~~
+        kind: pointer
+        is mutable: yes
+        pointee type:
+          location:
+            17 |     mutable_pointer_to_a_variable: mutable * s32;
+               |                                              ^~~
+          kind: named type
+          is mutable: no
+      has initial value: no
+    statement #12:
+      location:
+        18 |     mutable_pointer_to_a_mutable_variable: mutable * mutable s32;
+           |     ^
+      kind: variable definition
+      name:
+        identifier:
+          location:
+            18 |     mutable_pointer_to_a_mutable_variable: mutable * mutable s32;
+               |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+          lexeme: mutable_pointer_to_a_mutable_variable
+      type:
+        location:
+          18 |     mutable_pointer_to_a_mutable_variable: mutable * mutable s32;
+             |                                            ^~~~~~~~~~~~~~~~~~~~~
+        kind: pointer
+        is mutable: yes
+        pointee type:
+          location:
+            18 |     mutable_pointer_to_a_mutable_variable: mutable * mutable s32;
+               |                                                      ^~~~~~~~~~~
+          kind: named type
+          is mutable: yes
+      has initial value: no
+    statement #13:
+      location:
+        19 |     pointer_to_a_mutable_variable: * mutable s32;
+           |     ^
+      kind: variable definition
+      name:
+        identifier:
+          location:
+            19 |     pointer_to_a_mutable_variable: * mutable s32;
+               |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+          lexeme: pointer_to_a_mutable_variable
+      type:
+        location:
+          19 |     pointer_to_a_mutable_variable: * mutable s32;
+             |                                    ^~~~~~~~~~~~~
+        kind: pointer
+        is mutable: no
+        pointee type:
+          location:
+            19 |     pointer_to_a_mutable_variable: * mutable s32;
+               |                                      ^~~~~~~~~~~
+          kind: named type
+          is mutable: yes
+      has initial value: no
+    statement #14:
+      location:
+        20 |     mutable_variable_with_omitted_type: mutable _ = 123;
+           |     ^
+      kind: variable definition
+      name:
+        identifier:
+          location:
+            20 |     mutable_variable_with_omitted_type: mutable _ = 123;
+               |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+          lexeme: mutable_variable_with_omitted_type
+      type:
+        location:
+          20 |     mutable_variable_with_omitted_type: mutable _ = 123;
+             |                                         ^~~~~~~~~
+        kind: named type
+        is mutable: yes
+      has initial value: yes
+      initial value:
+        location:
+          20 |     mutable_variable_with_omitted_type: mutable _ = 123;
+             |                                                     ^~~
+        kind: number
+        is a floating-point number: no
+    statement #15:
+      location:
+        22 |     variable_of_a_function_type: () -> s32;
+           |     ^
+      kind: variable definition
+      name:
+        identifier:
+          location:
+            22 |     variable_of_a_function_type: () -> s32;
+               |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+          lexeme: variable_of_a_function_type
+      type:
+        location:
+          22 |     variable_of_a_function_type: () -> s32;
+             |                                  ^~~~~~~~~
+        kind: function
+        is mutable: no
+        number of parameters: 0
+        return type:
+          location:
+            22 |     variable_of_a_function_type: () -> s32;
+               |                                        ^~~
+          kind: named type
+          is mutable: no
+      has initial value: no
+    statement #16:
+      location:
+        23 |     variable_of_a_pointer_to_a_function_type: * () -> s32;
+           |     ^
+      kind: variable definition
+      name:
+        identifier:
+          location:
+            23 |     variable_of_a_pointer_to_a_function_type: * () -> s32;
+               |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+          lexeme: variable_of_a_pointer_to_a_function_type
+      type:
+        location:
+          23 |     variable_of_a_pointer_to_a_function_type: * () -> s32;
+             |                                               ^~~~~~~~~~~
+        kind: pointer
+        is mutable: no
+        pointee type:
+          location:
+            23 |     variable_of_a_pointer_to_a_function_type: * () -> s32;
+               |                                                 ^~~~~~~~~
+          kind: function
+          is mutable: no
+          number of parameters: 0
+          return type:
+            location:
+              23 |     variable_of_a_pointer_to_a_function_type: * () -> s32;
+                 |                                                       ^~~
+            kind: named type
+            is mutable: no
+      has initial value: no
+
+Function definition:
+  identifier:
+    location:
+      26 | return_statements: () -> void =
+         | ^~~~~~~~~~~~~~~~~
+    lexeme: return_statements
+  type:
+    location:
+      26 | return_statements: () -> void =
+         |                    ^~~~~~~~~~
+    kind: function
+    is mutable: no
+    number of parameters: 0
+    return type:
+      location:
+        26 | return_statements: () -> void =
+           |                          ^~~~
+      kind: named type
+      is mutable: no
+  body:
+    number of statements: 4
+    statement #1:
+      location:
+        28 |     return;
+           |     ^
+      kind: return
+      is empty: yes
+      empty expression:
+        location:
+          28 |     return;
+             |           ^
+    statement #2:
+      location:
+        29 |     return 123;
+           |     ^
+      kind: return
+      is empty: no
+      returned expression:
+        location:
+          29 |     return 123;
+             |            ^~~
+        kind: number
+        is a floating-point number: no
+    statement #3:
+      location:
+        30 |     return function_that_returns_nothing();
+           |     ^
+      kind: return
+      is empty: no
+      returned expression:
+        location:
+          30 |     return function_that_returns_nothing();
+             |            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        kind: call
+        called expression:
+          location:
+            30 |     return function_that_returns_nothing();
+               |            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+          kind: identifier
+          identifier:
+            location:
+              30 |     return function_that_returns_nothing();
+                 |            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            lexeme: function_that_returns_nothing
+        number of arguments: 0
+    statement #4:
+      location:
+        32 |     return ((ptr + 3)*)(123);
+           |     ^
+      kind: return
+      is empty: no
+      returned expression:
+        location:
+          32 |     return ((ptr + 3)*)(123);
+             |            ^~~~~~~~~~~~~~~~~
+        kind: call
+        called expression:
+          location:
+            32 |     return ((ptr + 3)*)(123);
+               |            ^
+          kind: dereference
+          operator:
+            location:
+              32 |     return ((ptr + 3)*)(123);
+                 |                      ^
+            lexeme: *
+          operand:
+            location:
+              32 |     return ((ptr + 3)*)(123);
+                 |             ^~~~~~~~~
+            kind: add
+            operator:
+              location:
+                32 |     return ((ptr + 3)*)(123);
+                   |                  ^
+              lexeme: +
+            lhs:
+              location:
+                32 |     return ((ptr + 3)*)(123);
+                   |              ^~~
+              kind: identifier
+              identifier:
+                location:
+                  32 |     return ((ptr + 3)*)(123);
+                     |              ^~~
+                lexeme: ptr
+            rhs:
+              location:
+                32 |     return ((ptr + 3)*)(123);
+                   |                    ^
+              kind: number
+              is a floating-point number: no
+        number of arguments: 1
+        argument #1:
+          location:
+            32 |     return ((ptr + 3)*)(123);
+               |                         ^~~
+          kind: number
+          is a floating-point number: no
+
+Function definition:
+  identifier:
+    location:
+      35 | if_statements: () -> void =
+         | ^~~~~~~~~~~~~
+    lexeme: if_statements
+  type:
+    location:
+      35 | if_statements: () -> void =
+         |                ^~~~~~~~~~
+    kind: function
+    is mutable: no
+    number of parameters: 0
+    return type:
+      location:
+        35 | if_statements: () -> void =
+           |                      ^~~~
+      kind: named type
+      is mutable: no
+  body:
+    number of statements: 5
+    statement #1:
+      location:
+        38 |     if true { return; }
+           |     ^
+      kind: if statement
+      then code block:
+        number of statements: 1
+        statement #1:
+          location:
+            38 |     if true { return; }
+               |               ^
+          kind: return
+          is empty: yes
+          empty expression:
+            location:
+              38 |     if true { return; }
+                 |                     ^
+      else code block:
+        number of statements: 0
+    statement #2:
+      location:
+        39 |     if true
+           |     ^
+      kind: if statement
+      then code block:
+        number of statements: 1
+        statement #1:
+          location:
+            41 |         return;
+               |         ^
+          kind: return
+          is empty: yes
+          empty expression:
+            location:
+              41 |         return;
+                 |               ^
+      else code block:
+        number of statements: 0
+    statement #3:
+      location:
+        45 |     if true { return; }
+           |     ^
+      kind: if statement
+      then code block:
+        number of statements: 1
+        statement #1:
+          location:
+            45 |     if true { return; }
+               |               ^
+          kind: return
+          is empty: yes
+          empty expression:
+            location:
+              45 |     if true { return; }
+                 |                     ^
+      else code block:
+        number of statements: 1
+        statement #1:
+          location:
+            46 |     else { a := 1; }
+               |            ^
+          kind: variable definition
+          name:
+            identifier:
+              location:
+                46 |     else { a := 1; }
+                   |            ^
+              lexeme: a
+          type:
+            location:
+              46 |     else { a := 1; }
+                 |              ^
+            kind: omitted
+            is mutable: no
+          has initial value: yes
+          initial value:
+            location:
+              46 |     else { a := 1; }
+                 |                 ^
+            kind: number
+            is a floating-point number: no
+    statement #4:
+      location:
+        48 |     if true
+           |     ^
+      kind: if statement
+      then code block:
+        number of statements: 1
+        statement #1:
+          location:
+            50 |         return;
+               |         ^
+          kind: return
+          is empty: yes
+          empty expression:
+            location:
+              50 |         return;
+                 |               ^
+      else code block:
+        number of statements: 1
+        statement #1:
+          location:
+            54 |         a := 1;
+               |         ^
+          kind: variable definition
+          name:
+            identifier:
+              location:
+                54 |         a := 1;
+                   |         ^
+              lexeme: a
+          type:
+            location:
+              54 |         a := 1;
+                 |           ^
+            kind: omitted
+            is mutable: no
+          has initial value: yes
+          initial value:
+            location:
+              54 |         a := 1;
+                 |              ^
+            kind: number
+            is a floating-point number: no
+    statement #5:
+      location:
+        58 |     if true
+           |     ^
+      kind: if statement
+      then code block:
+        number of statements: 1
+        statement #1:
+          location:
+            60 |         return 1;
+               |         ^
+          kind: return
+          is empty: no
+          returned expression:
+            location:
+              60 |         return 1;
+                 |                ^
+            kind: number
+            is a floating-point number: no
+      else code block:
+        number of statements: 1
+        statement #1:
+          location:
+            62 |     else if false
+               |          ^
+          kind: if statement
+          then code block:
+            number of statements: 1
+            statement #1:
+              location:
+                64 |         return 2;
+                   |         ^
+              kind: return
+              is empty: no
+              returned expression:
+                location:
+                  64 |         return 2;
+                     |                ^
+                kind: number
+                is a floating-point number: no
+          else code block:
+            number of statements: 1
+            statement #1:
+              location:
+                68 |         return 3;
+                   |         ^
+              kind: return
+              is empty: no
+              returned expression:
+                location:
+                  68 |         return 3;
+                     |                ^
+                kind: number
+                is a floating-point number: no
+
+Function definition:
+  identifier:
+    location:
+      72 | assignments: (parameter: * mutable s32) -> void =
+         | ^~~~~~~~~~~
+    lexeme: assignments
+  type:
+    location:
+      72 | assignments: (parameter: * mutable s32) -> void =
+         |              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    kind: function
+    is mutable: no
+    number of parameters: 1
+    parameter #1:
+      identifier:
+        location:
+          72 | assignments: (parameter: * mutable s32) -> void =
+             |               ^~~~~~~~~
+        lexeme: parameter
+      type:
+        location:
+          72 | assignments: (parameter: * mutable s32) -> void =
+             |                          ^~~~~~~~~~~~~
+        kind: pointer
+        is mutable: no
+        pointee type:
+          location:
+            72 | assignments: (parameter: * mutable s32) -> void =
+               |                            ^~~~~~~~~~~
+          kind: named type
+          is mutable: yes
+      has default argument: no
+    return type:
+      location:
+        72 | assignments: (parameter: * mutable s32) -> void =
+           |                                            ^~~~
+      kind: named type
+      is mutable: no
+  body:
+    number of statements: 7
+    statement #1:
+      location:
+        74 |     var: mutable _ = 1;
+           |     ^
+      kind: variable definition
+      name:
+        identifier:
+          location:
+            74 |     var: mutable _ = 1;
+               |     ^~~
+          lexeme: var
+      type:
+        location:
+          74 |     var: mutable _ = 1;
+             |          ^~~~~~~~~
+        kind: named type
+        is mutable: yes
+      has initial value: yes
+      initial value:
+        location:
+          74 |     var: mutable _ = 1;
+             |                      ^
+        kind: number
+        is a floating-point number: no
+    statement #2:
+      location:
+        75 |     var = 2;
+           |     ^
+      kind: assignment
+      lhs:
+        location:
+          75 |     var = 2;
+             |     ^~~
+        kind: identifier
+        identifier:
+          location:
+            75 |     var = 2;
+               |     ^~~
+          lexeme: var
+      rhs:
+        location:
+          75 |     var = 2;
+             |           ^
+        kind: number
+        is a floating-point number: no
+    statement #3:
+      location:
+        76 |     var = var + 1;
+           |     ^
+      kind: assignment
+      lhs:
+        location:
+          76 |     var = var + 1;
+             |     ^~~
+        kind: identifier
+        identifier:
+          location:
+            76 |     var = var + 1;
+               |     ^~~
+          lexeme: var
+      rhs:
+        location:
+          76 |     var = var + 1;
+             |           ^~~~~~~
+        kind: add
+        operator:
+          location:
+            76 |     var = var + 1;
+               |               ^
+          lexeme: +
+        lhs:
+          location:
+            76 |     var = var + 1;
+               |           ^~~
+          kind: identifier
+          identifier:
+            location:
+              76 |     var = var + 1;
+                 |           ^~~
+            lexeme: var
+        rhs:
+          location:
+            76 |     var = var + 1;
+               |                 ^
+          kind: number
+          is a floating-point number: no
+    statement #4:
+      location:
+        77 |     var = foo();
+           |     ^
+      kind: assignment
+      lhs:
+        location:
+          77 |     var = foo();
+             |     ^~~
+        kind: identifier
+        identifier:
+          location:
+            77 |     var = foo();
+               |     ^~~
+          lexeme: var
+      rhs:
+        location:
+          77 |     var = foo();
+             |           ^~~~~
+        kind: call
+        called expression:
+          location:
+            77 |     var = foo();
+               |           ^~~
+          kind: identifier
+          identifier:
+            location:
+              77 |     var = foo();
+                 |           ^~~
+            lexeme: foo
+        number of arguments: 0
+    statement #5:
+      location:
+        79 |     parameter* = 10;
+           |     ^
+      kind: assignment
+      lhs:
+        location:
+          79 |     parameter* = 10;
+             |     ^~~~~~~~~~
+        kind: dereference
+        operator:
+          location:
+            79 |     parameter* = 10;
+               |              ^
+          lexeme: *
+        operand:
+          location:
+            79 |     parameter* = 10;
+               |     ^~~~~~~~~
+          kind: identifier
+          identifier:
+            location:
+              79 |     parameter* = 10;
+                 |     ^~~~~~~~~
+            lexeme: parameter
+      rhs:
+        location:
+          79 |     parameter* = 10;
+             |                  ^~
+        kind: number
+        is a floating-point number: no
+    statement #6:
+      location:
+        80 |     (parameter + 10)* = 20;
+           |     ^
+      kind: assignment
+      lhs:
+        location:
+          80 |     (parameter + 10)* = 20;
+             |     ^~~~~~~~~~~~~~~~~
+        kind: dereference
+        operator:
+          location:
+            80 |     (parameter + 10)* = 20;
+               |                     ^
+          lexeme: *
+        operand:
+          location:
+            80 |     (parameter + 10)* = 20;
+               |     ^~~~~~~~~~~~~~~~
+          kind: add
+          operator:
+            location:
+              80 |     (parameter + 10)* = 20;
+                 |                ^
+            lexeme: +
+          lhs:
+            location:
+              80 |     (parameter + 10)* = 20;
+                 |      ^~~~~~~~~
+            kind: identifier
+            identifier:
+              location:
+                80 |     (parameter + 10)* = 20;
+                   |      ^~~~~~~~~
+              lexeme: parameter
+          rhs:
+            location:
+              80 |     (parameter + 10)* = 20;
+                 |                  ^~
+            kind: number
+            is a floating-point number: no
+      rhs:
+        location:
+          80 |     (parameter + 10)* = 20;
+             |                         ^~
+        kind: number
+        is a floating-point number: no
+    statement #7:
+      location:
+        84 |     10 = 10;
+           |     ^
+      kind: assignment
+      lhs:
+        location:
+          84 |     10 = 10;
+             |     ^~
+        kind: number
+        is a floating-point number: no
+      rhs:
+        location:
+          84 |     10 = 10;
+             |          ^~
+        kind: number
+        is a floating-point number: no
+
+Function definition:
+  identifier:
+    location:
+      87 | while_loops: () -> s32 =
+         | ^~~~~~~~~~~
+    lexeme: while_loops
+  type:
+    location:
+      87 | while_loops: () -> s32 =
+         |              ^~~~~~~~~
+    kind: function
+    is mutable: no
+    number of parameters: 0
+    return type:
+      location:
+        87 | while_loops: () -> s32 =
+           |                    ^~~
+      kind: named type
+      is mutable: no
+  body:
+    number of statements: 6
+    statement #1:
+      location:
+        89 |     var: mutable _ = 10;
+           |     ^
+      kind: variable definition
+      name:
+        identifier:
+          location:
+            89 |     var: mutable _ = 10;
+               |     ^~~
+          lexeme: var
+      type:
+        location:
+          89 |     var: mutable _ = 10;
+             |          ^~~~~~~~~
+        kind: named type
+        is mutable: yes
+      has initial value: yes
+      initial value:
+        location:
+          89 |     var: mutable _ = 10;
+             |                      ^~
+        kind: number
+        is a floating-point number: no
+    statement #2:
+      location:
+        90 |     while var != 10
+           |     ^
+      kind: while loop
+      condition:
+        location:
+          90 |     while var != 10
+             |           ^~~~~~~~~
+        kind: not equal
+        operator:
+          location:
+            90 |     while var != 10
+               |               ^~
+          lexeme: !=
+        lhs:
+          location:
+            90 |     while var != 10
+               |           ^~~
+          kind: identifier
+          identifier:
+            location:
+              90 |     while var != 10
+                 |           ^~~
+            lexeme: var
+        rhs:
+          location:
+            90 |     while var != 10
+               |                  ^~
+          kind: number
+          is a floating-point number: no
+      body:
+        number of statements: 1
+        statement #1:
+          location:
+            92 |         var = var - 1;
+               |         ^
+          kind: assignment
+          lhs:
+            location:
+              92 |         var = var - 1;
+                 |         ^~~
+            kind: identifier
+            identifier:
+              location:
+                92 |         var = var - 1;
+                   |         ^~~
+              lexeme: var
+          rhs:
+            location:
+              92 |         var = var - 1;
+                 |               ^~~~~~~
+            kind: subtract
+            operator:
+              location:
+                92 |         var = var - 1;
+                   |                   ^
+              lexeme: -
+            lhs:
+              location:
+                92 |         var = var - 1;
+                   |               ^~~
+              kind: identifier
+              identifier:
+                location:
+                  92 |         var = var - 1;
+                     |               ^~~
+                lexeme: var
+            rhs:
+              location:
+                92 |         var = var - 1;
+                   |                     ^
+              kind: number
+              is a floating-point number: no
+    statement #3:
+      location:
+        96 |     while true
+           |     ^
+      kind: while loop
+      condition:
+        location:
+          96 |     while true
+             |           ^~~~
+        kind: identifier
+        identifier:
+          location:
+            96 |     while true
+               |           ^~~~
+          lexeme: true
+      body:
+        number of statements: 1
+        statement #1:
+          location:
+            98 |         break;
+               |         ^
+          kind: break
+          token:
+            location:
+              98 |         break;
+                 |         ^~~~~
+            lexeme: break
+          destination: TBD
+    statement #4:
+      location:
+        102 |     while true
+            |     ^
+      kind: while loop
+      condition:
+        location:
+          102 |     while true
+              |           ^~~~
+        kind: identifier
+        identifier:
+          location:
+            102 |     while true
+                |           ^~~~
+          lexeme: true
+      body:
+        number of statements: 1
+        statement #1:
+          location:
+            104 |         continue;
+                |         ^
+          kind: continue
+          token:
+            location:
+              104 |         continue;
+                  |         ^~~~~~~~
+            lexeme: continue
+          destination: TBD
+    statement #5:
+      location:
+        108 |     while true
+            |     ^
+      kind: while loop
+      condition:
+        location:
+          108 |     while true
+              |           ^~~~
+        kind: identifier
+        identifier:
+          location:
+            108 |     while true
+                |           ^~~~
+          lexeme: true
+      body:
+        number of statements: 4
+        statement #1:
+          location:
+            110 |         break;
+                |         ^
+          kind: break
+          token:
+            location:
+              110 |         break;
+                  |         ^~~~~
+            lexeme: break
+          destination: TBD
+        statement #2:
+          location:
+            111 |         break;
+                |         ^
+          kind: break
+          token:
+            location:
+              111 |         break;
+                  |         ^~~~~
+            lexeme: break
+          destination: TBD
+        statement #3:
+          location:
+            112 |         break;
+                |         ^
+          kind: break
+          token:
+            location:
+              112 |         break;
+                  |         ^~~~~
+            lexeme: break
+          destination: TBD
+        statement #4:
+          location:
+            113 |         break;
+                |         ^
+          kind: break
+          token:
+            location:
+              113 |         break;
+                  |         ^~~~~
+            lexeme: break
+          destination: TBD
+    statement #6:
+      location:
+        116 |     return 10;
+            |     ^
+      kind: return
+      is empty: no
+      returned expression:
+        location:
+          116 |     return 10;
+              |            ^~
+        kind: number
+        is a floating-point number: no
+
+Parsed 0 foreign function declarations

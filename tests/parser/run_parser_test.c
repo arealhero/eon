@@ -72,17 +72,22 @@ append_location(Builder_Context* context, const Source_Location* location)
                                                                            context->number_of_padding_spaces + 2));
 }
 
-internal void
+internal inline void
+append_token(Builder_Context* context, const Token* token)
+{
+    context->number_of_padding_spaces += 2;
+
+    append_location(context, &token->location);
+    append_line(context, "lexeme: {}", token->lexeme);
+
+    context->number_of_padding_spaces -= 2;
+}
+
+internal inline void
 append_identifier(Builder_Context* context, const Ast_Identifier* identifier)
 {
     append_line(context, "identifier:");
-
-    context->number_of_padding_spaces += 2;
-
-    append_location(context, &identifier->token.location);
-    append_line(context, "lexeme: {}", identifier->token.lexeme);
-
-    context->number_of_padding_spaces -= 2;
+    append_token(context, &identifier->token);
 }
 
 internal void
@@ -192,6 +197,23 @@ append_binary_expression(Builder_Context* context,
 }
 
 internal void
+append_unary_expression(Builder_Context* context,
+                        const Ast_Unary_Expression* unary_expression)
+{
+    append_line(context, "operator:");
+
+    context->number_of_padding_spaces += 2;
+
+    append_location(context, &unary_expression->operator.location);
+    append_line(context, "lexeme: {}", unary_expression->operator.lexeme);
+
+    context->number_of_padding_spaces -= 2;
+
+    append_line(context, "operand:");
+    append_expression(context, unary_expression->operand);
+}
+
+internal void
 append_expression(Builder_Context* context, const Ast_Expression* expression)
 {
     context->number_of_padding_spaces += 2;
@@ -292,19 +314,19 @@ append_expression(Builder_Context* context, const Ast_Expression* expression)
         case AST_EXPRESSION_NEGATE:
         {
             append_line(context, "kind: negate");
-            FAIL("Unimplemented");
+            append_unary_expression(context, &expression->unary_expression);
         } break;
 
         case AST_EXPRESSION_DEREFERENCE:
         {
             append_line(context, "kind: dereference");
-            FAIL("Unimplemented");
+            append_unary_expression(context, &expression->unary_expression);
         } break;
 
         case AST_EXPRESSION_ADDRESS_OF:
         {
             append_line(context, "kind: address-of expression");
-            FAIL("Unimplemented");
+            append_unary_expression(context, &expression->unary_expression);
         } break;
 
         case AST_EXPRESSION_CAST:
@@ -323,7 +345,7 @@ append_expression(Builder_Context* context, const Ast_Expression* expression)
         case AST_EXPRESSION_SIZE_OF:
         {
             append_line(context, "kind: size-of expression");
-            FAIL("Unimplemented");
+            FAIL("Not implemented");
         } break;
 
         case AST_EXPRESSION_CALL:
@@ -348,6 +370,8 @@ append_expression(Builder_Context* context, const Ast_Expression* expression)
 
     context->number_of_padding_spaces -= 2;
 }
+
+internal void append_ast_code_block(Builder_Context* context, const Ast_Code_Block* code_block);
 
 internal void
 append_ast_statement(Builder_Context* context, const Ast_Statement* statement)
@@ -391,6 +415,14 @@ append_ast_statement(Builder_Context* context, const Ast_Statement* statement)
         case AST_STATEMENT_ASSIGNMENT:
         {
             append_line(context, "kind: assignment");
+
+            const Ast_Assignment* assignment = &statement->assignment;
+
+            append_line(context, "lhs:");
+            append_expression(context, &assignment->lhs);
+
+            append_line(context, "rhs:");
+            append_expression(context, &assignment->rhs);
         } break;
 
         case AST_STATEMENT_RETURN:
@@ -418,11 +450,27 @@ append_ast_statement(Builder_Context* context, const Ast_Statement* statement)
         case AST_STATEMENT_WHILE:
         {
             append_line(context, "kind: while loop");
+
+            const Ast_While_Statement* while_statement = &statement->while_statement;
+
+            append_line(context, "condition:");
+            append_expression(context, &while_statement->condition);
+
+            append_line(context, "body:");
+            append_ast_code_block(context, &while_statement->body);
         } break;
 
         case AST_STATEMENT_IF:
         {
             append_line(context, "kind: if statement");
+
+            const Ast_If_Statement* if_statement = &statement->if_statement;
+
+            append_line(context, "then code block:");
+            append_ast_code_block(context, &if_statement->then_code_block);
+
+            append_line(context, "else code block:");
+            append_ast_code_block(context, &if_statement->else_code_block);
         } break;
 
         case AST_STATEMENT_CALL:
@@ -437,11 +485,25 @@ append_ast_statement(Builder_Context* context, const Ast_Statement* statement)
         case AST_STATEMENT_BREAK:
         {
             append_line(context, "kind: break");
+
+            const Ast_Jump* jump = &statement->jump;
+            append_line(context, "token:");
+            append_token(context, &jump->token);
+
+            ASSERT(jump->destination == NULL);
+            append_line(context, "destination: TBD");
         } break;
 
         case AST_STATEMENT_CONTINUE:
         {
             append_line(context, "kind: continue");
+
+            const Ast_Jump* jump = &statement->jump;
+            append_line(context, "token:");
+            append_token(context, &jump->token);
+
+            ASSERT(jump->destination == NULL);
+            append_line(context, "destination: TBD");
         } break;
     }
 
@@ -541,7 +603,7 @@ eon_main(const String_View* arguments, const Size arguments_count)
 {
     Configuration configuration = {0};
 
-    Arena* test_arena = create_arena("test", MiB(500), MiB(1));
+    Arena* test_arena = create_arena("test", GiB(1), MiB(1));
     Arena* scratch_arena = create_arena("test-scratch", MiB(100), MiB(1));
 
     // NOTE(vlad): Parsing arguments.
@@ -613,7 +675,7 @@ eon_main(const String_View* arguments, const Size arguments_count)
     END_TIMER(ast_parsing, "AST parsed");
 
     // TODO(vlad): Make this a CLI parameter.
-    Bool canonize_output = false;
+    Bool canonize_output = true;
 
     if (has_diagnostic_messages(&context))
     {

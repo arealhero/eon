@@ -34,10 +34,10 @@ validate_ast_jumps_in_code_block(Compilation_Context* context,
 
                 validate_ast_jumps_in_code_block(context,
                                                  most_recently_encountered_loop,
-                                                 &if_statement->if_statements);
+                                                 &if_statement->then_code_block);
                 validate_ast_jumps_in_code_block(context,
                                                  most_recently_encountered_loop,
-                                                 &if_statement->else_statements);
+                                                 &if_statement->else_code_block);
             } break;
 
             case AST_STATEMENT_BREAK:

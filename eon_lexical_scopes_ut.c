@@ -618,7 +618,7 @@ test_if_statements_scopes(Test_Context* test_context)
             const Ast_If_Statement* if_statement = &statement->if_statement;
 
             {
-                const Ast_Code_Block* then_code_block = &if_statement->if_statements;
+                const Ast_Code_Block* then_code_block = &if_statement->then_code_block;
                 ASSERT_EQUAL(then_code_block->lexical_scope_id, function_scope_id + 1);
 
                 ASSERT_EQUAL(then_code_block->statements_count, 1);
@@ -639,7 +639,7 @@ test_if_statements_scopes(Test_Context* test_context)
             }
 
             {
-                const Ast_Code_Block* else_code_block = &if_statement->else_statements;
+                const Ast_Code_Block* else_code_block = &if_statement->else_code_block;
                 ASSERT_EQUAL(else_code_block->lexical_scope_id, function_scope_id + 2);
 
                 const Lexical_Scope* else_code_block_scope = &context.lexical_scopes[else_code_block->lexical_scope_id];
@@ -742,7 +742,7 @@ test_if_statements_scopes(Test_Context* test_context)
             const Ast_If_Statement* if_statement = &statement->if_statement;
 
             {
-                const Ast_Code_Block* then_code_block = &if_statement->if_statements;
+                const Ast_Code_Block* then_code_block = &if_statement->then_code_block;
                 ASSERT_EQUAL(then_code_block->lexical_scope_id, function_scope_id + 1);
 
                 const Lexical_Scope* then_code_block_scope = &context.lexical_scopes[then_code_block->lexical_scope_id];
@@ -751,7 +751,7 @@ test_if_statements_scopes(Test_Context* test_context)
             }
 
             {
-                const Ast_Code_Block* else_code_block = &if_statement->else_statements;
+                const Ast_Code_Block* else_code_block = &if_statement->else_code_block;
                 ASSERT_EQUAL(else_code_block->lexical_scope_id, function_scope_id + 2);
 
                 ASSERT_EQUAL(else_code_block->statements_count, 1);

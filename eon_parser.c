@@ -767,11 +767,20 @@ parse_postfix_unary_expression(Compilation_Context* context, Ast_Expression* exp
             } break;
         }
 
+        Ast_Expression* operand = allocate(context->ast_arena, Ast_Expression);
+        *operand = *expression;
+
+        end_expression(parser, operand);
+
         const Token operator = parser->current_token;
         parser_consume_token(context);
 
-        Ast_Expression* operand = allocate(context->ast_arena, Ast_Expression);
-        *operand = *expression;
+        if (!parser_fetch_token(context))
+        {
+            return false;
+        }
+
+        end_expression(parser, expression);
 
         if (operator.type == TOKEN_STAR)
         {
@@ -807,10 +816,18 @@ parse_prefix_unary_expression(Compilation_Context* context, Ast_Expression* expr
         parser_consume_token(context);
 
         Ast_Expression* operand = allocate(context->ast_arena, Ast_Expression);
+
+        if (!parser_fetch_token(context))
+        {
+            return false;
+        }
+
+        start_expression(parser, operand);
         if (!parse_prefix_unary_expression(context, operand))
         {
             return false;
         }
+        end_expression(parser, operand);
 
         expression->kind = AST_EXPRESSION_NEGATE;
         expression->unary_expression.operator = operator;
@@ -1471,7 +1488,7 @@ parse_if_statement(Compilation_Context* context, Ast_Statement* statement)
         return false;
     }
 
-    if (!parse_code_block(context, &if_statement->if_statements))
+    if (!parse_code_block(context, &if_statement->then_code_block))
     {
         return false;
     }
@@ -1500,20 +1517,20 @@ parse_if_statement(Compilation_Context* context, Ast_Statement* statement)
     {
         case TOKEN_IF:
         {
-            Ast_Code_Block* else_statements = &if_statement->else_statements;
-            else_statements->statements = allocate(context->ast_arena, Ast_Statement);
-            else_statements->statements_count = 1;
-            else_statements->statements_capacity = 1;
+            Ast_Code_Block* else_code_block = &if_statement->else_code_block;
+            else_code_block->statements = allocate(context->ast_arena, Ast_Statement);
+            else_code_block->statements_count = 1;
+            else_code_block->statements_capacity = 1;
 
-            Ast_Statement* next_branch_statement = &else_statements->statements[0];
-            next_branch_statement->kind = AST_STATEMENT_IF;
+            Ast_Statement* chained_if_statement = &else_code_block->statements[0];
+            chained_if_statement->kind = AST_STATEMENT_IF;
 
             {
-                next_branch_statement->start_location = parser->current_token.location;
-                next_branch_statement->start_location.length_in_bytes = 1; // TODO(vlad): Support other encodings.
+                chained_if_statement->start_location = parser->current_token.location;
+                chained_if_statement->start_location.length_in_bytes = 1; // TODO(vlad): Support other encodings.
             }
 
-            if (!parse_if_statement(context, next_branch_statement))
+            if (!parse_if_statement(context, chained_if_statement))
             {
                 return false;
             }
@@ -1521,7 +1538,7 @@ parse_if_statement(Compilation_Context* context, Ast_Statement* statement)
 
         case TOKEN_LEFT_BRACE:
         {
-            if (!parse_code_block(context, &if_statement->else_statements))
+            if (!parse_code_block(context, &if_statement->else_code_block))
             {
                 return false;
             }

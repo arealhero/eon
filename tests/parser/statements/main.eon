@@ -1,0 +1,117 @@
+variable_definitions: () -> void =
+{
+    variable_without_initialization: s32;
+    variable_with_initialization: s32 = 123;
+    variable_with_omitted_type := 123;
+    floating_point_variable := 123.0;
+
+    string_variable := "Hello";
+    string_view_initialization: String_View = "Hello";
+
+    variable_initialization_using_other_variable := string_variable;
+
+    pointer_declaration: * s32;
+    pointer_to_a_pointer_declaration: * * s32;
+
+    mutable_variable: mutable s32;
+    mutable_pointer_to_a_variable: mutable * s32;
+    mutable_pointer_to_a_mutable_variable: mutable * mutable s32;
+    pointer_to_a_mutable_variable: * mutable s32;
+    mutable_variable_with_omitted_type: mutable _ = 123;
+
+    variable_of_a_function_type: () -> s32;
+    variable_of_a_pointer_to_a_function_type: * () -> s32;
+}
+
+return_statements: () -> void =
+{
+    return;
+    return 123;
+    return function_that_returns_nothing();
+
+    return ((ptr + 3)*)(123);
+}
+
+if_statements: () -> void =
+{
+    // NOTE(vlad): If without else branch.
+    if true { return; }
+    if true
+    {
+        return;
+    }
+
+    // NOTE(vlad): If with else branch.
+    if true { return; }
+    else { a := 1; }
+
+    if true
+    {
+        return;
+    }
+    else
+    {
+        a := 1;
+    }
+
+    // NOTE(vlad): Chained if statements.
+    if true
+    {
+        return 1;
+    }
+    else if false
+    {
+        return 2;
+    }
+    else
+    {
+        return 3;
+    }
+}
+
+assignments: (parameter: * mutable s32) -> void =
+{
+    var: mutable _ = 1;
+    var = 2;
+    var = var + 1;
+    var = foo();
+
+    parameter* = 10;
+    (parameter + 10)* = 20;
+
+    // NOTE(vlad): We will test if LHS of an assignment is actually an lvalue during semantic passes.
+    //             From the parser's perspective, this is a valid assignment statement.
+    10 = 10;
+}
+
+while_loops: () -> s32 =
+{
+    var: mutable _ = 10;
+    while var != 10
+    {
+        var = var - 1;
+    }
+
+    // NOTE(vlad): Break statement inside the while-loop body.
+    while true
+    {
+        break;
+    }
+
+    // NOTE(vlad): Continue statement inside the while-loop body.
+    while true
+    {
+        continue;
+    }
+
+    // NOTE(vlad): Multiple break statements inside the while-loop body.
+    while true
+    {
+        break;
+        break;
+        break;
+        break;
+    }
+
+    return 10;
+}

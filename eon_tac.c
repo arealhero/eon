@@ -897,7 +897,7 @@ lower_statement_to_tac(Compilation_Context* context,
             }
 
             {
-                const Ast_Code_Block* then_code_block = &if_statement->if_statements;
+                const Ast_Code_Block* then_code_block = &if_statement->then_code_block;
                 for (Index statement_index = 0;
                      statement_index < then_code_block->statements_count;
                      ++statement_index)
@@ -932,7 +932,7 @@ lower_statement_to_tac(Compilation_Context* context,
             }
 
             {
-                const Ast_Code_Block* else_code_block = &if_statement->else_statements;
+                const Ast_Code_Block* else_code_block = &if_statement->else_code_block;
                 for (Index statement_index = 0;
                      statement_index < else_code_block->statements_count;
                      ++statement_index)

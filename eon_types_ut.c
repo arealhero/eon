@@ -1028,11 +1028,11 @@ test_if_statements(Test_Context* test_context)
 
             ASSERT_TYPE_STRINGS_ARE_EQUAL(if_statement->condition.type_id, "bool");
 
-            ASSERT_FALSE(if_statement->if_statements.every_path_returns);
-            ASSERT_FALSE(if_statement->else_statements.every_path_returns);
+            ASSERT_FALSE(if_statement->then_code_block.every_path_returns);
+            ASSERT_FALSE(if_statement->else_code_block.every_path_returns);
 
-            ASSERT_FALSE(type_id_is_valid(&context, if_statement->if_statements.return_type_id));
-            ASSERT_FALSE(type_id_is_valid(&context, if_statement->else_statements.return_type_id));
+            ASSERT_FALSE(type_id_is_valid(&context, if_statement->then_code_block.return_type_id));
+            ASSERT_FALSE(type_id_is_valid(&context, if_statement->else_code_block.return_type_id));
         }
 
         destroy_compilation_context(&context);
@@ -1126,11 +1126,11 @@ test_if_statements(Test_Context* test_context)
 
             ASSERT_TYPE_STRINGS_ARE_EQUAL(if_statement->condition.type_id, "bool");
 
-            ASSERT_TRUE(if_statement->if_statements.every_path_returns);
-            ASSERT_TRUE(if_statement->else_statements.every_path_returns);
+            ASSERT_TRUE(if_statement->then_code_block.every_path_returns);
+            ASSERT_TRUE(if_statement->else_code_block.every_path_returns);
 
-            ASSERT_TYPE_STRINGS_ARE_EQUAL(if_statement->if_statements.return_type_id, "s32");
-            ASSERT_TYPE_STRINGS_ARE_EQUAL(if_statement->else_statements.return_type_id, "s32");
+            ASSERT_TYPE_STRINGS_ARE_EQUAL(if_statement->then_code_block.return_type_id, "s32");
+            ASSERT_TYPE_STRINGS_ARE_EQUAL(if_statement->else_code_block.return_type_id, "s32");
         }
 
         ASSERT_TYPE_STRINGS_ARE_EQUAL(body->return_type_id, "s32");
@@ -1223,11 +1223,11 @@ test_if_statements(Test_Context* test_context)
 
             ASSERT_TYPE_STRINGS_ARE_EQUAL(if_statement->condition.type_id, "bool");
 
-            ASSERT_TRUE(if_statement->if_statements.every_path_returns);
-            ASSERT_FALSE(if_statement->else_statements.every_path_returns);
+            ASSERT_TRUE(if_statement->then_code_block.every_path_returns);
+            ASSERT_FALSE(if_statement->else_code_block.every_path_returns);
 
-            ASSERT_TYPE_STRINGS_ARE_EQUAL(if_statement->if_statements.return_type_id, "s32");
-            ASSERT_FALSE(type_id_is_valid(&context, if_statement->else_statements.return_type_id));
+            ASSERT_TYPE_STRINGS_ARE_EQUAL(if_statement->then_code_block.return_type_id, "s32");
+            ASSERT_FALSE(type_id_is_valid(&context, if_statement->else_code_block.return_type_id));
         }
 
         {

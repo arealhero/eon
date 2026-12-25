@@ -58,15 +58,6 @@ if %ENABLE_ASAN% EQU 1 (
    call :compile_and_run_unit_test eon\sanitizers\asan_ut.c 2>NUL || exit /B 1
 )
 
-call :compile_and_run_unit_test eon_lexer_ut.c || exit /B 1
-call :compile_and_run_unit_test eon_parser_ut.c || exit /B 1
-call :compile_and_run_unit_test eon_ast_ut.c || exit /B 1
-call :compile_and_run_unit_test eon_lexical_scopes_ut.c || exit /B 1
-call :compile_and_run_unit_test eon_types_ut.c || exit /B 1
-call :compile_and_run_unit_test eon_tac_ut.c || exit /B 1
-call :compile_and_run_unit_test eon_cfg_ut.c || exit /B 1
-call :compile_and_run_unit_test eon_ssa_ut.c || exit /B 1
-
 echo.
 echo === Running parser tests ===
 
@@ -75,11 +66,22 @@ call :compile tests\parser\run_parser_test.c build\tests\parser\run_parser_test 
 
 call :run_parser_test tests\parser\expressions || exit /B 1
 call :run_parser_test tests\parser\function-definitions || exit /B 1
-call :run_parser_test tests\parser\variable-definitions || exit /B 1
+call :run_parser_test tests\parser\statements || exit /B 1
 
 call :run_parser_test tests\parser\syntax-errors\empty-file || exit /B 1
 call :run_parser_test tests\parser\syntax-errors\single-identifier || exit /B 1
 call :run_parser_test tests\parser\syntax-errors\unexpected-identifier || exit /B 1
+
+echo.
+echo === Running unit tests ===
+
+call :compile_and_run_unit_test eon_lexer_ut.c || exit /B 1
+call :compile_and_run_unit_test eon_ast_ut.c || exit /B 1
+call :compile_and_run_unit_test eon_lexical_scopes_ut.c || exit /B 1
+call :compile_and_run_unit_test eon_types_ut.c || exit /B 1
+call :compile_and_run_unit_test eon_tac_ut.c || exit /B 1
+call :compile_and_run_unit_test eon_cfg_ut.c || exit /B 1
+call :compile_and_run_unit_test eon_ssa_ut.c || exit /B 1
 
 echo.
 echo === Running pipeline tests ===

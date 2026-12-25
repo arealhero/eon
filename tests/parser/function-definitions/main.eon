@@ -3,11 +3,24 @@ f: () -> void = {}
 
 noop_function: () -> void = {}
 function_with_argument: (argument: s32) -> void = {}
+function_with_two_arguments: (first: s32, second: Second_Type) -> void = {}
 function_with_pointer_argument: (argument: * s32) -> void = {}
 function_with_mutable_pointer_argument: (argument: mutable * * mutable s32) -> void = {}
+function_with_mutable_first_argument: (first: mutable s32, second: Second_Type) -> void = {}
+function_with_mutable_second_argument: (first: s32, second: mutable Second_Type) -> void = {}
+function_with_mutable_arguments: (first: mutable s32, second: mutable Second_Type) -> void = {}
 
 // argument_with_default_value: (argument: s32 = 123) -> void = {}
 
+function_returning_a_float: () -> f32 = {}
+function_returning_a_boolean: () -> bool = {}
 function_returning_a_function: () -> () -> void = {}
+function_returning_a_pointer_to_a_function: () -> * () -> void = {}
+
+function_returning_a_mutable_float: () -> mutable f32 = {}
+function_returning_a_mutable_pointer_to_a_float: () -> mutable * f32 = {}
+function_returning_a_pointer_to_a_mutable_float: () -> * mutable f32 = {}
+function_returning_a_mutable_pointer_to_a_mutable_float: () -> mutable * mutable f32 = {}
+function_returning_a_mutable_pointer_to_a_function: () -> mutable * () -> void = {}
 
 foreign_function: (argument: s32) -> Some_Type = #foreign "some-library";

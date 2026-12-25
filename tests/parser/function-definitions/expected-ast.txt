@@ -1,4 +1,4 @@
-Parsed 6 function definitions
+Parsed 18 function definitions
 
 Function definition:
   identifier:
@@ -82,12 +82,60 @@ Function definition:
 Function definition:
   identifier:
     location:
-      6 | function_with_pointer_argument: (argument: * s32) -> void = {}
+      6 | function_with_two_arguments: (first: s32, second: Second_Type) -> void = {}
+        | ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+    lexeme: function_with_two_arguments
+  type:
+    location:
+      6 | function_with_two_arguments: (first: s32, second: Second_Type) -> void = {}
+        |                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    kind: function
+    is mutable: no
+    number of parameters: 2
+    parameter #1:
+      identifier:
+        location:
+          6 | function_with_two_arguments: (first: s32, second: Second_Type) -> void = {}
+            |                               ^~~~~
+        lexeme: first
+      type:
+        location:
+          6 | function_with_two_arguments: (first: s32, second: Second_Type) -> void = {}
+            |                                      ^~~
+        kind: named type
+        is mutable: no
+      has default argument: no
+    parameter #2:
+      identifier:
+        location:
+          6 | function_with_two_arguments: (first: s32, second: Second_Type) -> void = {}
+            |                                           ^~~~~~
+        lexeme: second
+      type:
+        location:
+          6 | function_with_two_arguments: (first: s32, second: Second_Type) -> void = {}
+            |                                                   ^~~~~~~~~~~
+        kind: named type
+        is mutable: no
+      has default argument: no
+    return type:
+      location:
+        6 | function_with_two_arguments: (first: s32, second: Second_Type) -> void = {}
+          |                                                                   ^~~~
+      kind: named type
+      is mutable: no
+  body:
+    number of statements: 0
+
+Function definition:
+  identifier:
+    location:
+      7 | function_with_pointer_argument: (argument: * s32) -> void = {}
         | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     lexeme: function_with_pointer_argument
   type:
     location:
-      6 | function_with_pointer_argument: (argument: * s32) -> void = {}
+      7 | function_with_pointer_argument: (argument: * s32) -> void = {}
         |                                 ^~~~~~~~~~~~~~~~~~~~~~~~~
     kind: function
     is mutable: no
@@ -95,25 +143,25 @@ Function definition:
     parameter #1:
       identifier:
         location:
-          6 | function_with_pointer_argument: (argument: * s32) -> void = {}
+          7 | function_with_pointer_argument: (argument: * s32) -> void = {}
             |                                  ^~~~~~~~
         lexeme: argument
       type:
         location:
-          6 | function_with_pointer_argument: (argument: * s32) -> void = {}
+          7 | function_with_pointer_argument: (argument: * s32) -> void = {}
             |                                            ^~~~~
         kind: pointer
         is mutable: no
         pointee type:
           location:
-            6 | function_with_pointer_argument: (argument: * s32) -> void = {}
+            7 | function_with_pointer_argument: (argument: * s32) -> void = {}
               |                                              ^~~
           kind: named type
           is mutable: no
       has default argument: no
     return type:
       location:
-        6 | function_with_pointer_argument: (argument: * s32) -> void = {}
+        7 | function_with_pointer_argument: (argument: * s32) -> void = {}
           |                                                      ^~~~
       kind: named type
       is mutable: no
@@ -123,12 +171,12 @@ Function definition:
 Function definition:
   identifier:
     location:
-      7 | function_with_mutable_pointer_argument: (argument: mutable * * mutable s32) -> void = {}
+      8 | function_with_mutable_pointer_argument: (argument: mutable * * mutable s32) -> void = {}
         | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     lexeme: function_with_mutable_pointer_argument
   type:
     location:
-      7 | function_with_mutable_pointer_argument: (argument: mutable * * mutable s32) -> void = {}
+      8 | function_with_mutable_pointer_argument: (argument: mutable * * mutable s32) -> void = {}
         |                                         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     kind: function
     is mutable: no
@@ -136,31 +184,31 @@ Function definition:
     parameter #1:
       identifier:
         location:
-          7 | function_with_mutable_pointer_argument: (argument: mutable * * mutable s32) -> void = {}
+          8 | function_with_mutable_pointer_argument: (argument: mutable * * mutable s32) -> void = {}
             |                                          ^~~~~~~~
         lexeme: argument
       type:
         location:
-          7 | function_with_mutable_pointer_argument: (argument: mutable * * mutable s32) -> void = {}
+          8 | function_with_mutable_pointer_argument: (argument: mutable * * mutable s32) -> void = {}
             |                                                    ^~~~~~~~~~~~~~~~~~~~~~~
         kind: pointer
         is mutable: yes
         pointee type:
           location:
-            7 | function_with_mutable_pointer_argument: (argument: mutable * * mutable s32) -> void = {}
+            8 | function_with_mutable_pointer_argument: (argument: mutable * * mutable s32) -> void = {}
               |                                                              ^~~~~~~~~~~~~
           kind: pointer
           is mutable: no
           pointee type:
             location:
-              7 | function_with_mutable_pointer_argument: (argument: mutable * * mutable s32) -> void = {}
+              8 | function_with_mutable_pointer_argument: (argument: mutable * * mutable s32) -> void = {}
                 |                                                                ^~~~~~~~~~~
             kind: named type
             is mutable: yes
       has default argument: no
     return type:
       location:
-        7 | function_with_mutable_pointer_argument: (argument: mutable * * mutable s32) -> void = {}
+        8 | function_with_mutable_pointer_argument: (argument: mutable * * mutable s32) -> void = {}
           |                                                                                ^~~~
       kind: named type
       is mutable: no
@@ -170,29 +218,393 @@ Function definition:
 Function definition:
   identifier:
     location:
-      11 | function_returning_a_function: () -> () -> void = {}
+      9 | function_with_mutable_first_argument: (first: mutable s32, second: Second_Type) -> void = {}
+        | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    lexeme: function_with_mutable_first_argument
+  type:
+    location:
+      9 | function_with_mutable_first_argument: (first: mutable s32, second: Second_Type) -> void = {}
+        |                                       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    kind: function
+    is mutable: no
+    number of parameters: 2
+    parameter #1:
+      identifier:
+        location:
+          9 | function_with_mutable_first_argument: (first: mutable s32, second: Second_Type) -> void = {}
+            |                                        ^~~~~
+        lexeme: first
+      type:
+        location:
+          9 | function_with_mutable_first_argument: (first: mutable s32, second: Second_Type) -> void = {}
+            |                                               ^~~~~~~~~~~
+        kind: named type
+        is mutable: yes
+      has default argument: no
+    parameter #2:
+      identifier:
+        location:
+          9 | function_with_mutable_first_argument: (first: mutable s32, second: Second_Type) -> void = {}
+            |                                                            ^~~~~~
+        lexeme: second
+      type:
+        location:
+          9 | function_with_mutable_first_argument: (first: mutable s32, second: Second_Type) -> void = {}
+            |                                                                    ^~~~~~~~~~~
+        kind: named type
+        is mutable: no
+      has default argument: no
+    return type:
+      location:
+        9 | function_with_mutable_first_argument: (first: mutable s32, second: Second_Type) -> void = {}
+          |                                                                                    ^~~~
+      kind: named type
+      is mutable: no
+  body:
+    number of statements: 0
+
+Function definition:
+  identifier:
+    location:
+      10 | function_with_mutable_second_argument: (first: s32, second: mutable Second_Type) -> void = {}
+         | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    lexeme: function_with_mutable_second_argument
+  type:
+    location:
+      10 | function_with_mutable_second_argument: (first: s32, second: mutable Second_Type) -> void = {}
+         |                                        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    kind: function
+    is mutable: no
+    number of parameters: 2
+    parameter #1:
+      identifier:
+        location:
+          10 | function_with_mutable_second_argument: (first: s32, second: mutable Second_Type) -> void = {}
+             |                                         ^~~~~
+        lexeme: first
+      type:
+        location:
+          10 | function_with_mutable_second_argument: (first: s32, second: mutable Second_Type) -> void = {}
+             |                                                ^~~
+        kind: named type
+        is mutable: no
+      has default argument: no
+    parameter #2:
+      identifier:
+        location:
+          10 | function_with_mutable_second_argument: (first: s32, second: mutable Second_Type) -> void = {}
+             |                                                     ^~~~~~
+        lexeme: second
+      type:
+        location:
+          10 | function_with_mutable_second_argument: (first: s32, second: mutable Second_Type) -> void = {}
+             |                                                             ^~~~~~~~~~~~~~~~~~~
+        kind: named type
+        is mutable: yes
+      has default argument: no
+    return type:
+      location:
+        10 | function_with_mutable_second_argument: (first: s32, second: mutable Second_Type) -> void = {}
+           |                                                                                     ^~~~
+      kind: named type
+      is mutable: no
+  body:
+    number of statements: 0
+
+Function definition:
+  identifier:
+    location:
+      11 | function_with_mutable_arguments: (first: mutable s32, second: mutable Second_Type) -> void = {}
+         | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    lexeme: function_with_mutable_arguments
+  type:
+    location:
+      11 | function_with_mutable_arguments: (first: mutable s32, second: mutable Second_Type) -> void = {}
+         |                                  ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    kind: function
+    is mutable: no
+    number of parameters: 2
+    parameter #1:
+      identifier:
+        location:
+          11 | function_with_mutable_arguments: (first: mutable s32, second: mutable Second_Type) -> void = {}
+             |                                   ^~~~~
+        lexeme: first
+      type:
+        location:
+          11 | function_with_mutable_arguments: (first: mutable s32, second: mutable Second_Type) -> void = {}
+             |                                          ^~~~~~~~~~~
+        kind: named type
+        is mutable: yes
+      has default argument: no
+    parameter #2:
+      identifier:
+        location:
+          11 | function_with_mutable_arguments: (first: mutable s32, second: mutable Second_Type) -> void = {}
+             |                                                       ^~~~~~
+        lexeme: second
+      type:
+        location:
+          11 | function_with_mutable_arguments: (first: mutable s32, second: mutable Second_Type) -> void = {}
+             |                                                               ^~~~~~~~~~~~~~~~~~~
+        kind: named type
+        is mutable: yes
+      has default argument: no
+    return type:
+      location:
+        11 | function_with_mutable_arguments: (first: mutable s32, second: mutable Second_Type) -> void = {}
+           |                                                                                       ^~~~
+      kind: named type
+      is mutable: no
+  body:
+    number of statements: 0
+
+Function definition:
+  identifier:
+    location:
+      15 | function_returning_a_float: () -> f32 = {}
+         | ^~~~~~~~~~~~~~~~~~~~~~~~~~
+    lexeme: function_returning_a_float
+  type:
+    location:
+      15 | function_returning_a_float: () -> f32 = {}
+         |                             ^~~~~~~~~
+    kind: function
+    is mutable: no
+    number of parameters: 0
+    return type:
+      location:
+        15 | function_returning_a_float: () -> f32 = {}
+           |                                   ^~~
+      kind: named type
+      is mutable: no
+  body:
+    number of statements: 0
+
+Function definition:
+  identifier:
+    location:
+      16 | function_returning_a_boolean: () -> bool = {}
+         | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    lexeme: function_returning_a_boolean
+  type:
+    location:
+      16 | function_returning_a_boolean: () -> bool = {}
+         |                               ^~~~~~~~~~
+    kind: function
+    is mutable: no
+    number of parameters: 0
+    return type:
+      location:
+        16 | function_returning_a_boolean: () -> bool = {}
+           |                                     ^~~~
+      kind: named type
+      is mutable: no
+  body:
+    number of statements: 0
+
+Function definition:
+  identifier:
+    location:
+      17 | function_returning_a_function: () -> () -> void = {}
          | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     lexeme: function_returning_a_function
   type:
     location:
-      11 | function_returning_a_function: () -> () -> void = {}
+      17 | function_returning_a_function: () -> () -> void = {}
          |                                ^~~~~~~~~~~~~~~~
     kind: function
     is mutable: no
     number of parameters: 0
     return type:
       location:
-        11 | function_returning_a_function: () -> () -> void = {}
+        17 | function_returning_a_function: () -> () -> void = {}
            |                                      ^~~~~~~~~~
       kind: function
       is mutable: no
       number of parameters: 0
       return type:
         location:
-          11 | function_returning_a_function: () -> () -> void = {}
+          17 | function_returning_a_function: () -> () -> void = {}
              |                                            ^~~~
         kind: named type
         is mutable: no
+  body:
+    number of statements: 0
+
+Function definition:
+  identifier:
+    location:
+      18 | function_returning_a_pointer_to_a_function: () -> * () -> void = {}
+         | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    lexeme: function_returning_a_pointer_to_a_function
+  type:
+    location:
+      18 | function_returning_a_pointer_to_a_function: () -> * () -> void = {}
+         |                                             ^~~~~~~~~~~~~~~~~~
+    kind: function
+    is mutable: no
+    number of parameters: 0
+    return type:
+      location:
+        18 | function_returning_a_pointer_to_a_function: () -> * () -> void = {}
+           |                                                   ^~~~~~~~~~~~
+      kind: pointer
+      is mutable: no
+      pointee type:
+        location:
+          18 | function_returning_a_pointer_to_a_function: () -> * () -> void = {}
+             |                                                     ^~~~~~~~~~
+        kind: function
+        is mutable: no
+        number of parameters: 0
+        return type:
+          location:
+            18 | function_returning_a_pointer_to_a_function: () -> * () -> void = {}
+               |                                                           ^~~~
+          kind: named type
+          is mutable: no
+  body:
+    number of statements: 0
+
+Function definition:
+  identifier:
+    location:
+      20 | function_returning_a_mutable_float: () -> mutable f32 = {}
+         | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    lexeme: function_returning_a_mutable_float
+  type:
+    location:
+      20 | function_returning_a_mutable_float: () -> mutable f32 = {}
+         |                                     ^~~~~~~~~~~~~~~~~
+    kind: function
+    is mutable: no
+    number of parameters: 0
+    return type:
+      location:
+        20 | function_returning_a_mutable_float: () -> mutable f32 = {}
+           |                                           ^~~~~~~~~~~
+      kind: named type
+      is mutable: yes
+  body:
+    number of statements: 0
+
+Function definition:
+  identifier:
+    location:
+      21 | function_returning_a_mutable_pointer_to_a_float: () -> mutable * f32 = {}
+         | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    lexeme: function_returning_a_mutable_pointer_to_a_float
+  type:
+    location:
+      21 | function_returning_a_mutable_pointer_to_a_float: () -> mutable * f32 = {}
+         |                                                  ^~~~~~~~~~~~~~~~~~~
+    kind: function
+    is mutable: no
+    number of parameters: 0
+    return type:
+      location:
+        21 | function_returning_a_mutable_pointer_to_a_float: () -> mutable * f32 = {}
+           |                                                        ^~~~~~~~~~~~~
+      kind: pointer
+      is mutable: yes
+      pointee type:
+        location:
+          21 | function_returning_a_mutable_pointer_to_a_float: () -> mutable * f32 = {}
+             |                                                                  ^~~
+        kind: named type
+        is mutable: no
+  body:
+    number of statements: 0
+
+Function definition:
+  identifier:
+    location:
+      22 | function_returning_a_pointer_to_a_mutable_float: () -> * mutable f32 = {}
+         | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    lexeme: function_returning_a_pointer_to_a_mutable_float
+  type:
+    location:
+      22 | function_returning_a_pointer_to_a_mutable_float: () -> * mutable f32 = {}
+         |                                                  ^~~~~~~~~~~~~~~~~~~
+    kind: function
+    is mutable: no
+    number of parameters: 0
+    return type:
+      location:
+        22 | function_returning_a_pointer_to_a_mutable_float: () -> * mutable f32 = {}
+           |                                                        ^~~~~~~~~~~~~
+      kind: pointer
+      is mutable: no
+      pointee type:
+        location:
+          22 | function_returning_a_pointer_to_a_mutable_float: () -> * mutable f32 = {}
+             |                                                          ^~~~~~~~~~~
+        kind: named type
+        is mutable: yes
+  body:
+    number of statements: 0
+
+Function definition:
+  identifier:
+    location:
+      23 | function_returning_a_mutable_pointer_to_a_mutable_float: () -> mutable * mutable f32 = {}
+         | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    lexeme: function_returning_a_mutable_pointer_to_a_mutable_float
+  type:
+    location:
+      23 | function_returning_a_mutable_pointer_to_a_mutable_float: () -> mutable * mutable f32 = {}
+         |                                                          ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+    kind: function
+    is mutable: no
+    number of parameters: 0
+    return type:
+      location:
+        23 | function_returning_a_mutable_pointer_to_a_mutable_float: () -> mutable * mutable f32 = {}
+           |                                                                ^~~~~~~~~~~~~~~~~~~~~
+      kind: pointer
+      is mutable: yes
+      pointee type:
+        location:
+          23 | function_returning_a_mutable_pointer_to_a_mutable_float: () -> mutable * mutable f32 = {}
+             |                                                                          ^~~~~~~~~~~
+        kind: named type
+        is mutable: yes
+  body:
+    number of statements: 0
+
+Function definition:
+  identifier:
+    location:
+      24 | function_returning_a_mutable_pointer_to_a_function: () -> mutable * () -> void = {}
+         | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    lexeme: function_returning_a_mutable_pointer_to_a_function
+  type:
+    location:
+      24 | function_returning_a_mutable_pointer_to_a_function: () -> mutable * () -> void = {}
+         |                                                     ^~~~~~~~~~~~~~~~~~~~~~~~~~
+    kind: function
+    is mutable: no
+    number of parameters: 0
+    return type:
+      location:
+        24 | function_returning_a_mutable_pointer_to_a_function: () -> mutable * () -> void = {}
+           |                                                           ^~~~~~~~~~~~~~~~~~~~
+      kind: pointer
+      is mutable: yes
+      pointee type:
+        location:
+          24 | function_returning_a_mutable_pointer_to_a_function: () -> mutable * () -> void = {}
+             |                                                                     ^~~~~~~~~~
+        kind: function
+        is mutable: no
+        number of parameters: 0
+        return type:
+          location:
+            24 | function_returning_a_mutable_pointer_to_a_function: () -> mutable * () -> void = {}
+               |                                                                           ^~~~
+          kind: named type
+          is mutable: no
   body:
     number of statements: 0
 
@@ -201,12 +613,12 @@ Parsed 1 foreign function declarations
 Foreign function declaration:
   identifier:
     location:
-      13 | foreign_function: (argument: s32) -> Some_Type = #foreign "some-library";
+      26 | foreign_function: (argument: s32) -> Some_Type = #foreign "some-library";
          | ^~~~~~~~~~~~~~~~
     lexeme: foreign_function
   type:
     location:
-      13 | foreign_function: (argument: s32) -> Some_Type = #foreign "some-library";
+      26 | foreign_function: (argument: s32) -> Some_Type = #foreign "some-library";
          |                   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
     kind: function
     is mutable: no
@@ -214,19 +626,19 @@ Foreign function declaration:
     parameter #1:
       identifier:
         location:
-          13 | foreign_function: (argument: s32) -> Some_Type = #foreign "some-library";
+          26 | foreign_function: (argument: s32) -> Some_Type = #foreign "some-library";
              |                    ^~~~~~~~
         lexeme: argument
       type:
         location:
-          13 | foreign_function: (argument: s32) -> Some_Type = #foreign "some-library";
+          26 | foreign_function: (argument: s32) -> Some_Type = #foreign "some-library";
              |                              ^~~
         kind: named type
         is mutable: no
       has default argument: no
     return type:
       location:
-        13 | foreign_function: (argument: s32) -> Some_Type = #foreign "some-library";
+        26 | foreign_function: (argument: s32) -> Some_Type = #foreign "some-library";
            |                                      ^~~~~~~~~
       kind: named type
       is mutable: no
@@ -234,5 +646,5 @@ Foreign function declaration:
     string literal:
       value: some-library
       location:
-        13 | foreign_function: (argument: s32) -> Some_Type = #foreign "some-library";
+        26 | foreign_function: (argument: s32) -> Some_Type = #foreign "some-library";
            |                                                           ^~~~~~~~~~~~~~
