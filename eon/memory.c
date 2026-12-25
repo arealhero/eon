@@ -113,7 +113,7 @@ arena_print_error_message_and_crash_impl(const String_View arena_name,
     print_message_directly_to_stdout(message);
     print_message_directly_to_stdout("\n");
 
-    UNREACHABLE();
+    INTERNAL_abort();
 }
 
 #define arena_print_error_message_and_crash(arena_name, message)        \
