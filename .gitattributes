@@ -1,1 +1,2 @@
 *.bat   text eol=crlf
+*.eon   linguist-language=C
