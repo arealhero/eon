@@ -38,15 +38,25 @@ parser_fetch_lookahead_token(Compilation_Context* context)
 {
     Parser* parser = &context->parser;
 
-    if (parser->lookahead_token.type != TOKEN_UNDEFINED)
+    if (parser->lookahead_tokens[0].type != TOKEN_UNDEFINED)
     {
-        // NOTE(vlad): Lookahead token was not consumed yet.
-        return true;
-    }
+        if (parser->lookahead_tokens[1].type != TOKEN_UNDEFINED)
+        {
+            // NOTE(vlad): Lookahead tokens were not consumed yet.
+            return true;
+        }
 
-    if (!get_next_token(context, &parser->lookahead_token))
+        if (!get_next_token(context, &(parser->lookahead_tokens[1])))
+        {
+            return false;
+        }
+    }
+    else
     {
-        return false;
+        if (!get_next_token(context, &(parser->lookahead_tokens[0])))
+        {
+            return false;
+        }
     }
 
     return true;
@@ -59,8 +69,9 @@ parser_consume_token(Compilation_Context* context)
     Parser* parser = &context->parser;
 
     parser->previous_token_location = parser->current_token.location;
-    parser->current_token = parser->lookahead_token;
-    parser->lookahead_token = (Token){0};
+    parser->current_token = parser->lookahead_tokens[0];
+    parser->lookahead_tokens[0] = parser->lookahead_tokens[1];
+    parser->lookahead_tokens[1] = (Token){0};
 }
 
 internal Bool
@@ -399,6 +410,7 @@ parse_primary_expression_in_parentheses_tail(Compilation_Context* context, Ast_E
         return false;
     }
     expression->location = location_with_parens;
+    // TODO(vlad): Should we extend the location here?
 
     if (!parser_fetch_and_consume_token_with_type(context, TOKEN_RIGHT_PAREN))
     {
@@ -491,175 +503,128 @@ parse_primary_expression(Compilation_Context* context, Ast_Expression* expressio
     }
 }
 
-// internal Bool
-// parse_size_of_expression(Compilation_Context* context, Ast_Expression* expression)
-// {
-//     Parser* parser = &context->parser;
+internal Bool
+parse_size_of_expression(Compilation_Context* context, Ast_Expression* expression)
+{
+    Parser* parser = &context->parser;
 
-//     if (!parser_try_to_consume_token_with_type(context, TOKEN_SIZE_OF))
-//     {
-//         return false;
-//     }
+    if (!parser_try_to_consume_token_with_type(context, TOKEN_SIZE_OF))
+    {
+        return false;
+    }
 
-//     if (!parser_fetch_token(context))
-//     {
-//         return false;
-//     }
+    if (!parser_fetch_token(context))
+    {
+        return false;
+    }
 
-//     if (parser->current_token.type != TOKEN_LEFT_PAREN)
-//     {
-//         Diagnostic_Message error = {0};
-//         error.level = MESSAGE_LEVEL_ERROR;
-//         error.location = parser->current_token.location;
-//         error.text = string_view("Argument of 'size_of' expression must be enclosed in parentheses");
+    if (parser->current_token.type != TOKEN_LEFT_PAREN)
+    {
+        Diagnostic_Message error = {0};
+        error.level = MESSAGE_LEVEL_ERROR;
+        error.location = parser->current_token.location;
+        error.text = string_view("Argument of 'size_of' expression must be enclosed in parentheses");
 
-//         emit_diagnostic_message(context, &error);
-//         return false;
-//     }
+        emit_diagnostic_message(context, &error);
+        return false;
+    }
 
-//     parser_consume_token(context);
+    parser_consume_token(context);
 
-//     if (!parser_fetch_token(context))
-//     {
-//         return false;
-//     }
+    if (!parser_fetch_token(context))
+    {
+        return false;
+    }
 
-//     if (parser->current_token.type == TOKEN_LEFT_PAREN)
-//     {
-//         const Source_Location inner_expression_start_location = parser->current_token.location;
+    switch (parser->current_token.type)
+    {
+        case TOKEN_UNDEFINED:
+        {
+            UNREACHABLE();
+        } break;
 
-//         parser_consume_token(context);
+        case TOKEN_STAR:
+        case TOKEN_MUTABLE:
+        case TOKEN_WILDCARD:
+        {
+            Ast_Type* type = allocate(context->ast_arena, Ast_Type);
+            if (!parse_type(context, type))
+            {
+                return false;
+            }
 
-//         if (!parser_fetch_token(context))
-//         {
-//             return false;
-//         }
+            expression->kind = AST_EXPRESSION_SIZE_OF;
+            expression->size_of_expression.contains_expression = false;
+            expression->size_of_expression.type = type;
+        } break;
 
-//         if (!parser_fetch_lookahead_token(context))
-//         {
-//             const String_View error_message_text = string_view("Unexpected end of file encountered");
+        case TOKEN_LEFT_PAREN:
+        {
+            if (!parser_fetch_lookahead_token(context) || !parser_fetch_lookahead_token(context))
+            {
+                const String_View error_message_text = string_view("Unexpected end of file encountered");
 
-//             Diagnostic_Message error = {0};
-//             error.level = MESSAGE_LEVEL_ERROR;
-//             error.location = parser->current_token.location;
-//             error.text = error_message_text;
+                Diagnostic_Message error = {0};
+                error.level = MESSAGE_LEVEL_ERROR;
+                error.location = parser->current_token.location;
+                error.text = error_message_text;
 
-//             emit_diagnostic_message(context, &error);
+                emit_diagnostic_message(context, &error);
 
-//             return false;
-//         }
+                return false;
+            }
 
-//         if ((parser->current_token.type == TOKEN_IDENTIFIER
-//              && parser->lookahead_token.type == TOKEN_COLON)
-//             || (parser->current_token.type == TOKEN_RIGHT_PAREN
-//                 && parser->lookahead_token.type == TOKEN_ARROW))
-//         {
-//             Ast_Type* type = allocate(context->ast_arena, Ast_Type);
-//             type->location = inner_expression_start_location;
-//             if (!parse_function_type_tail(context, type))
-//             {
-//                 return false;
-//             }
+            const Token* first_lookahead_token = &parser->lookahead_tokens[0];
+            const Token* second_lookahead_token = &parser->lookahead_tokens[1];
 
-//             expression->kind = AST_EXPRESSION_SIZE_OF;
-//             expression->size_of_expression.contains_expression = false;
-//             expression->size_of_expression.type = type;
-//         }
-//         else
-//         {
-//             expression->kind = AST_EXPRESSION_SIZE_OF;
-//             expression->size_of_expression.contains_expression = true;
+            if ((first_lookahead_token->type == TOKEN_IDENTIFIER && second_lookahead_token->type == TOKEN_COLON)
+                || (first_lookahead_token->type == TOKEN_RIGHT_PAREN && second_lookahead_token->type == TOKEN_ARROW))
+            {
+                Ast_Type* type = allocate(context->ast_arena, Ast_Type);
+                if (!parse_function_type(context, type))
+                {
+                    return false;
+                }
 
-//             Ast_Expression* inner_expression = allocate(context->ast_arena, Ast_Expression);
-//             if (!parse_primary_expression_in_parentheses_tail(context, inner_expression))
-//             {
-//                 return false;
-//             }
+                expression->kind = AST_EXPRESSION_SIZE_OF;
+                expression->size_of_expression.contains_expression = false;
+                expression->size_of_expression.type = type;
+            }
+            else
+            {
+                Ast_Expression* inner_expression = allocate(context->ast_arena, Ast_Expression);
+                if (!parse_expression(context, inner_expression))
+                {
+                    return false;
+                }
 
-//             expression->size_of_expression.type = type;
-//         }
+                expression->kind = AST_EXPRESSION_SIZE_OF;
+                expression->size_of_expression.contains_expression = true;
+                expression->size_of_expression.expression = inner_expression;
+            }
+        } break;
 
-//         return true;
-//     }
+        default:
+        {
+            Ast_Expression* inner_expression = allocate(context->ast_arena, Ast_Expression);
+            if (!parse_expression(context, inner_expression))
+            {
+                return false;
+            }
 
-//     switch (parser->current_token.type)
-//     {
-//         case TOKEN_UNDEFINED:
-//         {
-//             UNREACHABLE();
-//         } break;
+            expression->kind = AST_EXPRESSION_SIZE_OF;
+            expression->size_of_expression.contains_expression = true;
+            expression->size_of_expression.expression = inner_expression;
+        } break;
+    }
 
-//         case TOKEN_STAR:
-//         case TOKEN_MUTABLE:
-//         case TOKEN_WILDCARD:
-//         {
-//             Ast_Type* type = allocate(context->ast_arena, Ast_Type);
-//             if (!parse_type(context, type))
-//             {
-//                 return false;
-//             }
+    if (!parser_fetch_and_consume_token_with_type(context, TOKEN_RIGHT_PAREN))
+    {
+        return false;
+    }
 
-//             expression->kind = AST_EXPRESSION_SIZE_OF;
-//             expression->size_of_expression.contains_expression = false;
-//             expression->size_of_expression.type = type;
-//         } break;
-
-//         case TOKEN_LEFT_PAREN:
-//         {
-//             if (!parser_fetch_token(context))
-//             {
-//                 return false;
-//             }
-//         } break;
-
-//         case TOKEN_RIGHT_PAREN:
-//         case TOKEN_LEFT_BRACE:
-//         case TOKEN_RIGHT_BRACE:
-//         case TOKEN_LEFT_BRACKET:
-//         case TOKEN_RIGHT_BRACKET:
-//         case TOKEN_COMMA:
-//         case TOKEN_DOT:
-//         case TOKEN_MINUS:
-//         case TOKEN_PLUS:
-//         case TOKEN_SLASH:
-//         case TOKEN_COLON:
-//         case TOKEN_SEMICOLON:
-//         case TOKEN_NOT:
-//         case TOKEN_AMPERSAND:
-//         case TOKEN_ASSIGN:
-//         case TOKEN_EQUAL:
-//         case TOKEN_NOT_EQUAL:
-//         case TOKEN_LESS:
-//         case TOKEN_LESS_OR_EQUAL:
-//         case TOKEN_GREATER:
-//         case TOKEN_GREATER_OR_EQUAL:
-//         case TOKEN_IDENTIFIER:
-//         case TOKEN_STRING:
-//         case TOKEN_NUMBER:
-//         case TOKEN_FOR:
-//         case TOKEN_IF:
-//         case TOKEN_ELSE:
-//         case TOKEN_WHILE:
-//         case TOKEN_TRUE:
-//         case TOKEN_FALSE:
-//         case TOKEN_ARROW:
-//         case TOKEN_RETURN:
-//         case TOKEN_BREAK:
-//         case TOKEN_CONTINUE:
-//         case TOKEN_FOREIGN:
-//         case TOKEN_AS:
-//         case TOKEN_SIZE_OF:
-//         case TOKEN_EOF:
-//             break;
-//     }
-
-//     if (!parser_fetch_and_consume_token_with_type(context, TOKEN_RIGHT_PAREN))
-//     {
-//         return false;
-//     }
-
-//     FAIL("saldfjksdf");
-// }
+    return true;
+}
 
 internal Bool
 parse_call_expression(Compilation_Context* context, Ast_Expression* expression)
@@ -671,10 +636,10 @@ parse_call_expression(Compilation_Context* context, Ast_Expression* expression)
         return false;
     }
 
-    // if (parser->current_token.type == TOKEN_SIZE_OF)
-    // {
-    //     return parse_size_of_expression(context, expression);
-    // }
+    if (parser->current_token.type == TOKEN_SIZE_OF)
+    {
+        return parse_size_of_expression(context, expression);
+    }
 
     if (!parse_primary_expression(context, expression))
     {
@@ -691,10 +656,11 @@ parse_call_expression(Compilation_Context* context, Ast_Expression* expression)
         return true;
     }
 
-    parser_consume_token(context);
-
     Ast_Expression* called_expression = allocate(context->ast_arena, Ast_Expression);
     *called_expression = *expression;
+    end_expression(parser, called_expression);
+
+    parser_consume_token(context);
 
     expression->kind = AST_EXPRESSION_CALL;
     expression->call = (Ast_Call){0};
@@ -751,7 +717,7 @@ parse_postfix_unary_expression(Compilation_Context* context, Ast_Expression* exp
             return false;
         }
 
-        switch (parser->lookahead_token.type)
+        switch (parser->lookahead_tokens[0].type)
         {
             case TOKEN_IDENTIFIER:
             case TOKEN_NUMBER:

@@ -1,0 +1,29 @@
+main: () -> s32 =
+{
+    test_number: mutable _ = 1;
+
+    // NOTE(vlad): Testing size-of expressions.
+    if size_of(s8)  != 1 { return test_number; } else { test_number = test_number + 1; }
+    if size_of(s16) != 2 { return test_number; } else { test_number = test_number + 1; }
+    if size_of(s32) != 4 { return test_number; } else { test_number = test_number + 1; }
+    if size_of(s64) != 8 { return test_number; } else { test_number = test_number + 1; }
+
+    if size_of(u8)  != 1 { return test_number; } else { test_number = test_number + 1; }
+    if size_of(u16) != 2 { return test_number; } else { test_number = test_number + 1; }
+    if size_of(u32) != 4 { return test_number; } else { test_number = test_number + 1; }
+    if size_of(u64) != 8 { return test_number; } else { test_number = test_number + 1; }
+
+    if size_of(* s32) != 8 { return test_number; } else { test_number = test_number + 1; }
+    if size_of(* () -> void) != 8 { return test_number; } else { test_number = test_number + 1; }
+
+    variable: s32 = 10;
+    if size_of(variable) != 4 { return test_number; } else { test_number = test_number + 1; }
+    if size_of((variable) + (variable)) != 4 { return test_number; } else { test_number = test_number + 1; }
+
+    pointer := variable&;
+    if size_of(pointer) != 8 { return test_number; } else { test_number = test_number + 1; }
+
+    if size_of(main&) != 8 { return test_number; } else { test_number = test_number + 1; }
+
+    return 0;
+}

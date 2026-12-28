@@ -79,3 +79,27 @@ operator_precedence_tests: () -> void =
     var := 1 * 2 as s8;
     var := (1 + 2) as s8;
 }
+
+// TODO(vlad): Add the 'type_of' expression?
+
+size_of_expressions: () -> void =
+{
+    // NOTE(vlad): Sizes of types.
+    var := size_of(s32);
+    var := size_of(* s32);
+    var := size_of(mutable * s32);
+    var := size_of(() -> void);
+    var := size_of((argument: s32) -> void);
+    var := size_of(() -> * () -> void);
+
+    // NOTE(vlad): Sizes of expressions;
+    var := size_of(other_variable);
+    var := size_of(other_variable&);
+    var := size_of(pointer*);
+    var := size_of(a + b);
+    var := size_of(foo());
+
+    // NOTE(vlad): Regressions.
+    var := size_of((a) * (b));
+    var := size_of(((pointer + 10)*)());
+}

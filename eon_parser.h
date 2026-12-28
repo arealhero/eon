@@ -8,10 +8,15 @@
 
 #include "eon_forward_declarations.h"
 
+enum
+{
+    LOOKAHEAD_TOKENS_COUNT = 2,
+};
+
 struct Parser
 {
     Token current_token;
-    Token lookahead_token;
+    Token lookahead_tokens[LOOKAHEAD_TOKENS_COUNT];
 
     Source_Location previous_token_location;
 };

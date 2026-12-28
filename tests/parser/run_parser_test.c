@@ -345,7 +345,21 @@ append_expression(Builder_Context* context, const Ast_Expression* expression)
         case AST_EXPRESSION_SIZE_OF:
         {
             append_line(context, "kind: size-of expression");
-            FAIL("Not implemented");
+
+            const Ast_Size_Of* size_of_expression = &expression->size_of_expression;
+
+            if (size_of_expression->contains_expression)
+            {
+                append_line(context, "contains expression: yes");
+                append_line(context, "expression:");
+                append_expression(context, size_of_expression->expression);
+            }
+            else
+            {
+                append_line(context, "contains expression: no");
+                append_line(context, "type:");
+                append_ast_type(context, size_of_expression->type);
+            }
         } break;
 
         case AST_EXPRESSION_CALL:

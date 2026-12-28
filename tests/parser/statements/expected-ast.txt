@@ -499,7 +499,7 @@ Function definition:
         called expression:
           location:
             32 |     return ((ptr + 3)*)(123);
-               |            ^
+               |            ^~~~~~~~~~~~
           kind: dereference
           operator:
             location:

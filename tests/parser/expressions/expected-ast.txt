@@ -1,4 +1,4 @@
-Parsed 4 function definitions
+Parsed 5 function definitions
 
 Function definition:
   identifier:
@@ -2471,7 +2471,7 @@ Function definition:
         called expression:
           location:
             76 |     var := (3 + foo)();
-               |            ^
+               |            ^~~~~~~~~
           kind: add
           operator:
             location:
@@ -2648,5 +2648,606 @@ Function definition:
                |                       ^~
           kind: named type
           is mutable: no
+
+Function definition:
+  identifier:
+    location:
+      85 | size_of_expressions: () -> void =
+         | ^~~~~~~~~~~~~~~~~~~
+    lexeme: size_of_expressions
+  type:
+    location:
+      85 | size_of_expressions: () -> void =
+         |                      ^~~~~~~~~~
+    kind: function
+    is mutable: no
+    number of parameters: 0
+    return type:
+      location:
+        85 | size_of_expressions: () -> void =
+           |                            ^~~~
+      kind: named type
+      is mutable: no
+  body:
+    number of statements: 13
+    statement #1:
+      location:
+        88 |     var := size_of(s32);
+           |     ^
+      kind: variable definition
+      name:
+        identifier:
+          location:
+            88 |     var := size_of(s32);
+               |     ^~~
+          lexeme: var
+      type:
+        location:
+          88 |     var := size_of(s32);
+             |         ^
+        kind: omitted
+        is mutable: no
+      has initial value: yes
+      initial value:
+        location:
+          88 |     var := size_of(s32);
+             |            ^~~~~~~~~~~~
+        kind: size-of expression
+        contains expression: yes
+        expression:
+          location:
+            88 |     var := size_of(s32);
+               |                    ^~~
+          kind: identifier
+          identifier:
+            location:
+              88 |     var := size_of(s32);
+                 |                    ^~~
+            lexeme: s32
+    statement #2:
+      location:
+        89 |     var := size_of(* s32);
+           |     ^
+      kind: variable definition
+      name:
+        identifier:
+          location:
+            89 |     var := size_of(* s32);
+               |     ^~~
+          lexeme: var
+      type:
+        location:
+          89 |     var := size_of(* s32);
+             |         ^
+        kind: omitted
+        is mutable: no
+      has initial value: yes
+      initial value:
+        location:
+          89 |     var := size_of(* s32);
+             |            ^~~~~~~~~~~~~~
+        kind: size-of expression
+        contains expression: no
+        type:
+          location:
+            89 |     var := size_of(* s32);
+               |                    ^~~~~
+          kind: pointer
+          is mutable: no
+          pointee type:
+            location:
+              89 |     var := size_of(* s32);
+                 |                      ^~~
+            kind: named type
+            is mutable: no
+    statement #3:
+      location:
+        90 |     var := size_of(mutable * s32);
+           |     ^
+      kind: variable definition
+      name:
+        identifier:
+          location:
+            90 |     var := size_of(mutable * s32);
+               |     ^~~
+          lexeme: var
+      type:
+        location:
+          90 |     var := size_of(mutable * s32);
+             |         ^
+        kind: omitted
+        is mutable: no
+      has initial value: yes
+      initial value:
+        location:
+          90 |     var := size_of(mutable * s32);
+             |            ^~~~~~~~~~~~~~~~~~~~~~
+        kind: size-of expression
+        contains expression: no
+        type:
+          location:
+            90 |     var := size_of(mutable * s32);
+               |                    ^~~~~~~~~~~~~
+          kind: pointer
+          is mutable: yes
+          pointee type:
+            location:
+              90 |     var := size_of(mutable * s32);
+                 |                              ^~~
+            kind: named type
+            is mutable: no
+    statement #4:
+      location:
+        91 |     var := size_of(() -> void);
+           |     ^
+      kind: variable definition
+      name:
+        identifier:
+          location:
+            91 |     var := size_of(() -> void);
+               |     ^~~
+          lexeme: var
+      type:
+        location:
+          91 |     var := size_of(() -> void);
+             |         ^
+        kind: omitted
+        is mutable: no
+      has initial value: yes
+      initial value:
+        location:
+          91 |     var := size_of(() -> void);
+             |            ^~~~~~~~~~~~~~~~~~~
+        kind: size-of expression
+        contains expression: no
+        type:
+          location:
+            91 |     var := size_of(() -> void);
+               |                    ^~~~~~~~~~
+          kind: function
+          is mutable: no
+          number of parameters: 0
+          return type:
+            location:
+              91 |     var := size_of(() -> void);
+                 |                          ^~~~
+            kind: named type
+            is mutable: no
+    statement #5:
+      location:
+        92 |     var := size_of((argument: s32) -> void);
+           |     ^
+      kind: variable definition
+      name:
+        identifier:
+          location:
+            92 |     var := size_of((argument: s32) -> void);
+               |     ^~~
+          lexeme: var
+      type:
+        location:
+          92 |     var := size_of((argument: s32) -> void);
+             |         ^
+        kind: omitted
+        is mutable: no
+      has initial value: yes
+      initial value:
+        location:
+          92 |     var := size_of((argument: s32) -> void);
+             |            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        kind: size-of expression
+        contains expression: no
+        type:
+          location:
+            92 |     var := size_of((argument: s32) -> void);
+               |                    ^~~~~~~~~~~~~~~~~~~~~~~
+          kind: function
+          is mutable: no
+          number of parameters: 1
+          parameter #1:
+            identifier:
+              location:
+                92 |     var := size_of((argument: s32) -> void);
+                   |                     ^~~~~~~~
+              lexeme: argument
+            type:
+              location:
+                92 |     var := size_of((argument: s32) -> void);
+                   |                               ^~~
+              kind: named type
+              is mutable: no
+            has default argument: no
+          return type:
+            location:
+              92 |     var := size_of((argument: s32) -> void);
+                 |                                       ^~~~
+            kind: named type
+            is mutable: no
+    statement #6:
+      location:
+        93 |     var := size_of(() -> * () -> void);
+           |     ^
+      kind: variable definition
+      name:
+        identifier:
+          location:
+            93 |     var := size_of(() -> * () -> void);
+               |     ^~~
+          lexeme: var
+      type:
+        location:
+          93 |     var := size_of(() -> * () -> void);
+             |         ^
+        kind: omitted
+        is mutable: no
+      has initial value: yes
+      initial value:
+        location:
+          93 |     var := size_of(() -> * () -> void);
+             |            ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+        kind: size-of expression
+        contains expression: no
+        type:
+          location:
+            93 |     var := size_of(() -> * () -> void);
+               |                    ^~~~~~~~~~~~~~~~~~
+          kind: function
+          is mutable: no
+          number of parameters: 0
+          return type:
+            location:
+              93 |     var := size_of(() -> * () -> void);
+                 |                          ^~~~~~~~~~~~
+            kind: pointer
+            is mutable: no
+            pointee type:
+              location:
+                93 |     var := size_of(() -> * () -> void);
+                   |                            ^~~~~~~~~~
+              kind: function
+              is mutable: no
+              number of parameters: 0
+              return type:
+                location:
+                  93 |     var := size_of(() -> * () -> void);
+                     |                                  ^~~~
+                kind: named type
+                is mutable: no
+    statement #7:
+      location:
+        96 |     var := size_of(other_variable);
+           |     ^
+      kind: variable definition
+      name:
+        identifier:
+          location:
+            96 |     var := size_of(other_variable);
+               |     ^~~
+          lexeme: var
+      type:
+        location:
+          96 |     var := size_of(other_variable);
+             |         ^
+        kind: omitted
+        is mutable: no
+      has initial value: yes
+      initial value:
+        location:
+          96 |     var := size_of(other_variable);
+             |            ^~~~~~~~~~~~~~~~~~~~~~~
+        kind: size-of expression
+        contains expression: yes
+        expression:
+          location:
+            96 |     var := size_of(other_variable);
+               |                    ^~~~~~~~~~~~~~
+          kind: identifier
+          identifier:
+            location:
+              96 |     var := size_of(other_variable);
+                 |                    ^~~~~~~~~~~~~~
+            lexeme: other_variable
+    statement #8:
+      location:
+        97 |     var := size_of(other_variable&);
+           |     ^
+      kind: variable definition
+      name:
+        identifier:
+          location:
+            97 |     var := size_of(other_variable&);
+               |     ^~~
+          lexeme: var
+      type:
+        location:
+          97 |     var := size_of(other_variable&);
+             |         ^
+        kind: omitted
+        is mutable: no
+      has initial value: yes
+      initial value:
+        location:
+          97 |     var := size_of(other_variable&);
+             |            ^~~~~~~~~~~~~~~~~~~~~~~~
+        kind: size-of expression
+        contains expression: yes
+        expression:
+          location:
+            97 |     var := size_of(other_variable&);
+               |                    ^~~~~~~~~~~~~~~
+          kind: address-of expression
+          operator:
+            location:
+              97 |     var := size_of(other_variable&);
+                 |                                  ^
+            lexeme: &
+          operand:
+            location:
+              97 |     var := size_of(other_variable&);
+                 |                    ^~~~~~~~~~~~~~
+            kind: identifier
+            identifier:
+              location:
+                97 |     var := size_of(other_variable&);
+                   |                    ^~~~~~~~~~~~~~
+              lexeme: other_variable
+    statement #9:
+      location:
+        98 |     var := size_of(pointer*);
+           |     ^
+      kind: variable definition
+      name:
+        identifier:
+          location:
+            98 |     var := size_of(pointer*);
+               |     ^~~
+          lexeme: var
+      type:
+        location:
+          98 |     var := size_of(pointer*);
+             |         ^
+        kind: omitted
+        is mutable: no
+      has initial value: yes
+      initial value:
+        location:
+          98 |     var := size_of(pointer*);
+             |            ^~~~~~~~~~~~~~~~~
+        kind: size-of expression
+        contains expression: yes
+        expression:
+          location:
+            98 |     var := size_of(pointer*);
+               |                    ^~~~~~~~
+          kind: dereference
+          operator:
+            location:
+              98 |     var := size_of(pointer*);
+                 |                           ^
+            lexeme: *
+          operand:
+            location:
+              98 |     var := size_of(pointer*);
+                 |                    ^~~~~~~
+            kind: identifier
+            identifier:
+              location:
+                98 |     var := size_of(pointer*);
+                   |                    ^~~~~~~
+              lexeme: pointer
+    statement #10:
+      location:
+        99 |     var := size_of(a + b);
+           |     ^
+      kind: variable definition
+      name:
+        identifier:
+          location:
+            99 |     var := size_of(a + b);
+               |     ^~~
+          lexeme: var
+      type:
+        location:
+          99 |     var := size_of(a + b);
+             |         ^
+        kind: omitted
+        is mutable: no
+      has initial value: yes
+      initial value:
+        location:
+          99 |     var := size_of(a + b);
+             |            ^~~~~~~~~~~~~~
+        kind: size-of expression
+        contains expression: yes
+        expression:
+          location:
+            99 |     var := size_of(a + b);
+               |                    ^~~~~
+          kind: add
+          operator:
+            location:
+              99 |     var := size_of(a + b);
+                 |                      ^
+            lexeme: +
+          lhs:
+            location:
+              99 |     var := size_of(a + b);
+                 |                    ^
+            kind: identifier
+            identifier:
+              location:
+                99 |     var := size_of(a + b);
+                   |                    ^
+              lexeme: a
+          rhs:
+            location:
+              99 |     var := size_of(a + b);
+                 |                        ^
+            kind: identifier
+            identifier:
+              location:
+                99 |     var := size_of(a + b);
+                   |                        ^
+              lexeme: b
+    statement #11:
+      location:
+        100 |     var := size_of(foo());
+            |     ^
+      kind: variable definition
+      name:
+        identifier:
+          location:
+            100 |     var := size_of(foo());
+                |     ^~~
+          lexeme: var
+      type:
+        location:
+          100 |     var := size_of(foo());
+              |         ^
+        kind: omitted
+        is mutable: no
+      has initial value: yes
+      initial value:
+        location:
+          100 |     var := size_of(foo());
+              |            ^~~~~~~~~~~~~~
+        kind: size-of expression
+        contains expression: yes
+        expression:
+          location:
+            100 |     var := size_of(foo());
+                |                    ^~~~~
+          kind: call
+          called expression:
+            location:
+              100 |     var := size_of(foo());
+                  |                    ^~~
+            kind: identifier
+            identifier:
+              location:
+                100 |     var := size_of(foo());
+                    |                    ^~~
+              lexeme: foo
+          number of arguments: 0
+    statement #12:
+      location:
+        103 |     var := size_of((a) * (b));
+            |     ^
+      kind: variable definition
+      name:
+        identifier:
+          location:
+            103 |     var := size_of((a) * (b));
+                |     ^~~
+          lexeme: var
+      type:
+        location:
+          103 |     var := size_of((a) * (b));
+              |         ^
+        kind: omitted
+        is mutable: no
+      has initial value: yes
+      initial value:
+        location:
+          103 |     var := size_of((a) * (b));
+              |            ^~~~~~~~~~~~~~~~~~
+        kind: size-of expression
+        contains expression: yes
+        expression:
+          location:
+            103 |     var := size_of((a) * (b));
+                |                    ^~~~~~~~~
+          kind: multiply
+          operator:
+            location:
+              103 |     var := size_of((a) * (b));
+                  |                        ^
+            lexeme: *
+          lhs:
+            location:
+              103 |     var := size_of((a) * (b));
+                  |                    ^~~
+            kind: identifier
+            identifier:
+              location:
+                103 |     var := size_of((a) * (b));
+                    |                     ^
+              lexeme: a
+          rhs:
+            location:
+              103 |     var := size_of((a) * (b));
+                  |                          ^~~
+            kind: identifier
+            identifier:
+              location:
+                103 |     var := size_of((a) * (b));
+                    |                           ^
+              lexeme: b
+    statement #13:
+      location:
+        104 |     var := size_of(((pointer + 10)*)());
+            |     ^
+      kind: variable definition
+      name:
+        identifier:
+          location:
+            104 |     var := size_of(((pointer + 10)*)());
+                |     ^~~
+          lexeme: var
+      type:
+        location:
+          104 |     var := size_of(((pointer + 10)*)());
+              |         ^
+        kind: omitted
+        is mutable: no
+      has initial value: yes
+      initial value:
+        location:
+          104 |     var := size_of(((pointer + 10)*)());
+              |            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        kind: size-of expression
+        contains expression: yes
+        expression:
+          location:
+            104 |     var := size_of(((pointer + 10)*)());
+                |                    ^~~~~~~~~~~~~~~~~~~
+          kind: call
+          called expression:
+            location:
+              104 |     var := size_of(((pointer + 10)*)());
+                  |                    ^~~~~~~~~~~~~~~~~
+            kind: dereference
+            operator:
+              location:
+                104 |     var := size_of(((pointer + 10)*)());
+                    |                                   ^
+              lexeme: *
+            operand:
+              location:
+                104 |     var := size_of(((pointer + 10)*)());
+                    |                     ^~~~~~~~~~~~~~
+              kind: add
+              operator:
+                location:
+                  104 |     var := size_of(((pointer + 10)*)());
+                      |                              ^
+                lexeme: +
+              lhs:
+                location:
+                  104 |     var := size_of(((pointer + 10)*)());
+                      |                      ^~~~~~~
+                kind: identifier
+                identifier:
+                  location:
+                    104 |     var := size_of(((pointer + 10)*)());
+                        |                      ^~~~~~~
+                  lexeme: pointer
+              rhs:
+                location:
+                  104 |     var := size_of(((pointer + 10)*)());
+                      |                                ^~
+                kind: number
+                is a floating-point number: no
+          number of arguments: 0
 
 Parsed 0 foreign function declarations
