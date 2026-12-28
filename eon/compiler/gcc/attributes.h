@@ -6,3 +6,4 @@
 
 #define maybe_unused __attribute__((unused))
 #define no_return __attribute__((noreturn))
+#define without_stack_protector __attribute__((no_stack_protector))
