@@ -12,19 +12,31 @@
 #include <eon/io.h>
 #include <eon/string.h>
 
+#if OS_LINUX
+global_variable const char* const* global_environment;
+
+maybe_unused internal const char* const*
+get_current_environment(void)
+{
+    return global_environment;
+}
+#endif
+
 int
-main(const int argc, const char** argv)
+main(const int argc, const char** argv, const char* const* envp)
 {
 #if OS_LINUX
+    global_environment = envp;
+
     // NOTE(vlad): Initializing LINUX_PAGE_SIZE from the kernel's aux vector.
     {
-        const char** envp = argv + argc + 1;
-        while (*envp != NULL)
+        const char* const* env_pointer = global_environment;
+        while (*env_pointer != NULL)
         {
-            envp += 1;
+            env_pointer += 1;
         }
 
-        unsigned long* auxv = (unsigned long*)(envp + 1);
+        unsigned long* auxv = (unsigned long*)(env_pointer + 1);
 
         for (Index i = 0;
              auxv[i] != AT_NULL;

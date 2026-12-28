@@ -747,5 +747,7 @@ cleanup:
 #include <eon_parser.c>
 #include <eon_tac.c>
 #include <eon_types.c>
+#include <eon_machine_ir.c>
+#include <eon_lexical_scopes.c>
 
 #include <eon/tests/diagnostics.c>

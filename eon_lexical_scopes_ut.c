@@ -2184,6 +2184,7 @@ REGISTER_TESTS(
 #include "eon_diagnostics.c"
 #include "eon_lexer.c"
 #include "eon_lexical_scopes.c"
+#include "eon_machine_ir.c"
 #include "eon_parser.c"
 #include "eon_tac.c"
 #include "eon_types.c"

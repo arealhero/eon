@@ -1,12 +1,42 @@
 #pragma once
 
 #include <eon/assert.h>
+#include <eon/macros.h>
 #include <eon/static_assert.h>
 #include <eon/types.h>
 
 // @ref: https://www.chromium.org/chromium-os/developer-library/reference/linux-constants/syscalls/
 
 // FIXME(vlad): Support x86.
+
+enum
+{
+    SYS_read          = 0,
+    SYS_write         = 1,
+    SYS_open          = 2,
+    SYS_close         = 3,
+    SYS_fstat         = 5,
+    SYS_mmap          = 9,
+    SYS_mprotect      = 10,
+    SYS_munmap        = 11,
+    SYS_access        = 21,
+    SYS_pipe          = 22,
+    SYS_dup2          = 33,
+    SYS_fork          = 57,
+    SYS_execve        = 59,
+    SYS_exit          = 60,
+    SYS_wait4         = 61,
+    SYS_getcwd        = 79,
+    SYS_arch_prctl    = 158,
+    SYS_clock_gettime = 228,
+    SYS_getrandom     = 318,
+};
+
+enum
+{
+    EINVAL = 22,
+    ERANGE = 34,
+};
 
 #define __S16_TYPE       short int
 #define __U16_TYPE       unsigned short int
@@ -21,6 +51,7 @@
 typedef __SYSCALL_SLONG_TYPE __syscall_slong_t;
 
 typedef __S32_TYPE clockid_t;
+typedef __S32_TYPE pid_t;
 typedef __SYSCALL_SLONG_TYPE off_t;
 
 global_variable Size LINUX_PAGE_SIZE;
@@ -110,22 +141,6 @@ linux_syscall6(long n, long a1, long a2, long a3, long a4, long a5, long a6)
                       : "rcx", "r11", "memory");
     return ret;
 }
-
-enum
-{
-    SYS_read          = 0,
-    SYS_write         = 1,
-    SYS_open          = 2,
-    SYS_close         = 3,
-    SYS_fstat         = 5,
-    SYS_mmap          = 9,
-    SYS_mprotect      = 10,
-    SYS_munmap        = 11,
-    SYS_exit          = 60,
-    SYS_arch_prctl    = 158,
-    SYS_clock_gettime = 228,
-    SYS_getrandom     = 318,
-};
 
 #define AT_NULL   0
 #define AT_PAGESZ 6
@@ -358,4 +373,74 @@ getrandom(void* buffer, const Size size, const u32 flags)
 {
     long result = linux_syscall3(SYS_getrandom, (long)(buffer), (long)(size), (long)(flags));
     return (Size)(result);
+}
+
+internal inline pid_t
+fork(void)
+{
+    long result = linux_syscall0(SYS_fork);
+    return (pid_t)(result);
+}
+
+internal inline int
+pipe(int pipefd[2])
+{
+    long result = linux_syscall1(SYS_pipe, (long)(pipefd));
+    return (int)(result);
+}
+
+internal inline int
+dup2(int oldfd, int newfd)
+{
+    long result = linux_syscall2(SYS_dup2, (long)(oldfd), (long)(newfd));
+    return (int)(result);
+}
+
+internal inline int
+execve(const char* path,
+       const char* const argv[],
+       const char* const envp[])
+{
+    long result = linux_syscall3(SYS_execve, (long)(path), (long)(argv), (long)(envp));
+    return (int)(result);
+}
+
+internal inline pid_t
+wait4(pid_t pid, int* status, int options, void* resource_usage)
+{
+    long result = linux_syscall4(SYS_wait4,
+                                 (long)(pid),
+                                 (long)(status),
+                                 (long)(options),
+                                 (long)(resource_usage));
+    return (pid_t)(result);
+}
+
+internal inline pid_t
+waitpid(pid_t pid, int* status, int options)
+{
+    return wait4(pid, status, options, NULL);
+}
+
+#define WEXITSTATUS(status) (((status) & 0xff00) >> 8)
+#define WTERMSIG(status)    ((status) & 0x7f)
+#define WSTOPSIG(status)    WEXITSTATUS(status)
+#define WIFEXITED(status)   (WTERMSIG(status)  == 0)
+#define WIFSIGNALED(status) (((signed char) (((status) & 0x7f) + 1) >> 1) > 0)
+#define WIFSTOPPED(status)  (((status) & 0xff) == 0x7f)
+
+internal inline int
+access(const char* path, int mode)
+{
+    long result = linux_syscall2(SYS_access, (long)(path), (long)(mode));
+    return (int)(result);
+}
+
+#define X_OK 1
+
+internal inline long
+getcwd(char* buffer, unsigned long size)
+{
+    long result = linux_syscall2(SYS_getcwd, (long)(buffer), (long)(size));
+    return result;
 }

@@ -28,7 +28,7 @@ internal Spawn_Process_Result platform_spawn_subprocess_and_wait_until_done(Aren
                                                                             const Size arguments_count);
 
 #if OS_LINUX
-#    error This OS is not supported yet.
+#    include "linux/subprocess.c"
 #elif OS_MAC
 #    include "macos/subprocess.c"
 #elif OS_WINDOWS

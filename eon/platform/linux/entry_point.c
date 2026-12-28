@@ -56,20 +56,31 @@ __asm__(".globl _start                \n"
         "    call linux_runtime_start \n"
         "    int3                     \n");
 
+global_variable const char* const* global_environment;
+global_variable const unsigned long* global_kernel_aux_vector;
+
 internal inline u64
-find_value_in_aux_vector(const u64* auxv, const u64 key)
+get_value_from_kernel_aux_vector(const u64 key)
 {
+    SILENT_ASSERT(global_kernel_aux_vector != NULL, "Kernel aux vector was not initialized.");
+
     for (Index i = 0;
-         auxv[i] != AT_NULL;
+         global_kernel_aux_vector[i] != AT_NULL;
          i += 2)
     {
-        if (auxv[i] == key)
+        if (global_kernel_aux_vector[i] == key)
         {
-            return auxv[i + 1];
+            return global_kernel_aux_vector[i + 1];
         }
     }
 
     return 0;
+}
+
+maybe_unused internal const char* const*
+get_current_environment(void)
+{
+    return global_environment;
 }
 
 // NOTE(vlad): Setting up the stack protector.
@@ -86,7 +97,7 @@ global_variable Thread_Control_Block global_thread_control_block;
 STATIC_ASSERT(compiler_offset_of(Thread_Control_Block, stack_guard) == 0x28);
 
 without_stack_protector void
-init_stack_protector(long* stack_pointer)
+init_stack_protector(void)
 {
     const u64 FALLBACK_CANARY_VALUE = 0xdeadbeefcafe0000;
 
@@ -96,22 +107,8 @@ init_stack_protector(long* stack_pointer)
         exit(1);
     }
 
-    u64 canary_value = 0;
-
     // NOTE(vlad): Trying to get the random value from the kernel's aux vector.
-    {
-        const long argc = stack_pointer[0];
-
-        const char** envp = (const char**)(stack_pointer + 1 + argc + 1);
-        while (*envp != NULL)
-        {
-            envp += 1;
-        }
-
-        envp += 1;
-
-        canary_value = find_value_in_aux_vector((const u64*)(envp), AT_RANDOM);
-    }
+    u64 canary_value = get_value_from_kernel_aux_vector(AT_RANDOM);
 
     // NOTE(vlad): If that failed, we try to call the 'getrandom' syscall.
     if (canary_value == 0)
@@ -157,21 +154,11 @@ __stack_chk_fail(void)
 //
 
 internal int
-platform_entry_point(const int argc, const char* argv[])
+platform_entry_point(const int argc, const char* const argv[])
 {
     // NOTE(vlad): Initializing LINUX_PAGE_SIZE.
-    {
-        const char** envp = argv + argc + 1;
-        while (*envp)
-        {
-            envp += 1;
-        }
-
-        unsigned long* auxv = (unsigned long*)(envp + 1);
-
-        LINUX_PAGE_SIZE = (Size)(find_value_in_aux_vector(auxv, AT_PAGESZ));
-        SILENT_ASSERT(LINUX_PAGE_SIZE != 0, "Failed to get PAGE_SIZE");
-    }
+    LINUX_PAGE_SIZE = (Size)(get_value_from_kernel_aux_vector(AT_PAGESZ));
+    SILENT_ASSERT(LINUX_PAGE_SIZE != 0, "Failed to get PAGE_SIZE");
 
     init_io_state(GiB(1));
 
@@ -201,9 +188,23 @@ platform_entry_point(const int argc, const char* argv[])
 no_return without_stack_protector void
 linux_runtime_start(long* stack_pointer)
 {
-    init_stack_protector(stack_pointer);
     const int argc = (int)(stack_pointer[0]);
-    const char** argv = (const char**)(stack_pointer + 1);
+    const char* const* argv = (const char* const*)(stack_pointer + 1);
+
+    global_environment = (const char* const*)(stack_pointer + 1 + argc + 1);
+
+    // NOTE(vlad): Setting a pointer to the kernel aux vector.
+    {
+        const char* const* aux = global_environment;
+        while (*aux != NULL)
+        {
+            aux += 1;
+        }
+
+        global_kernel_aux_vector = (const unsigned long*)(aux + 1);
+    }
+
+    init_stack_protector();
     const int return_code = platform_entry_point(argc, argv);
     exit(return_code);
 }

@@ -6,7 +6,7 @@ mkdir -p build
 set -e
 
 ENABLE_ASAN=1
-USE_GCC=0
+USE_GCC=1
 
 IS_MACOS=0
 if [ $(uname) = "Darwin" ];
@@ -51,9 +51,8 @@ compiler_warnings="
   -Wno-error=unused-function
   -Wno-error=unused-variable
   -Wno-error=unused-parameter
-
-  -Wno-variadic-macro-arguments-omitted
 "
+
 compiler_common_flags="
   -std=gnu11
   -O0
@@ -61,6 +60,13 @@ compiler_common_flags="
   -I.
   -fno-omit-frame-pointer
 "
+
+if [ $USE_GCC -eq 1 ];
+then
+    compiler_common_flags="$compiler_common_flags -fno-builtin"
+else
+    compiler_warnings="$compiler_warnings -Wno-variadic-macro-arguments-omitted"
+fi
 
 if [ $ENABLE_ASAN -eq 1 ];
 then
@@ -257,7 +263,10 @@ run_general_test tests/general/pointers-basic
 run_general_test tests/general/stack-slots-basic
 
 # FIXME(vlad): Add Linux test.
-run_general_test tests/general/macos-foreign-functions
+if [ $IS_MACOS -eq 1 ];
+then
+    run_general_test tests/general/macos-foreign-functions
+fi
 
 run_general_test tests/general/casts/integer-16-bit-casts
 run_general_test tests/general/casts/integer-32-bit-boundary

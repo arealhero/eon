@@ -94,7 +94,7 @@ build_macho64_object_file(Compilation_Context* context)
 
             struct relocation_info relocation_info = {0};
             relocation_info.r_address = (s32)(relocation->offset_of_displacement_in_the_text_section);
-            relocation_info.r_symbolnum = (u32)(foreign_symbol->symbol_table_index);
+            relocation_info.r_symbolnum = ((u32)(foreign_symbol->symbol_table_index) & 0xFFFFFF);
             relocation_info.r_pcrel = 1;
             relocation_info.r_length = 2; // NOTE(vlad): 4 bytes.
             relocation_info.r_extern = 1;

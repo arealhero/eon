@@ -78,6 +78,8 @@ internal void reverse_string(String string);
 
 internal inline String_View get_substring(const String_View string_view, const Index from, const Size length);
 internal inline void chop_string_suffix(String_View* string_view, const Size suffix_length);
+internal inline Bool starts_with_impl(const String_View string, const String_View expected_prefix);
+#define starts_with(string, prefix) starts_with_impl((string), string_view(prefix))
 
 maybe_unused internal String_View get_next_line(const String_View string, const Index start_index);
 

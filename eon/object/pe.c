@@ -202,7 +202,7 @@ build_pe64_object_file(Compilation_Context* context)
     const DWORD text_section_size_in_bytes = (DWORD)(text_section_buffer.bytes_count);
     text_section_header.Misc.VirtualSize = text_section_size_in_bytes;
     text_section_header.SizeOfRawData = (DWORD)(align_up(text_section_size_in_bytes, OBJECT_FILE_ALIGNMENT));
-    text_section_header.PointerToRawData = size_of(file_header) + file_header.NumberOfSections * size_of(text_section_header);
+    text_section_header.PointerToRawData = (DWORD)(size_of(file_header) + file_header.NumberOfSections * size_of(text_section_header));
     text_section_header.Characteristics = IMAGE_SCN_CNT_CODE | IMAGE_SCN_MEM_EXECUTE | IMAGE_SCN_MEM_READ;
 
     {

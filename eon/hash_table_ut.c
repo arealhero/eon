@@ -180,8 +180,8 @@ test_hash_table(Test_Context* test_context)
         const String_View second_key = string_view("Second key");
 
         // NOTE(vlad): The keys above were handpicked to collide here.
-        ASSERT_EQUAL(string_view_hash(as_bytes_view(first_key)) % NUMBER_OF_SLOTS,
-                     string_view_hash(as_bytes_view(second_key)) % NUMBER_OF_SLOTS);
+        ASSERT_EQUAL(string_view_hash(as_bytes_view(first_key)) % (u64)(NUMBER_OF_SLOTS),
+                     string_view_hash(as_bytes_view(second_key)) % (u64)(NUMBER_OF_SLOTS));
 
         const String_View first_value = string_view("value 1");
         const String_View second_value = string_view("value 2");

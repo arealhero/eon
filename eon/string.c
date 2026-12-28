@@ -165,6 +165,20 @@ chop_string_suffix(String_View* string_view, const Size suffix_length)
     string_view->length -= suffix_length;
 }
 
+internal inline Bool
+starts_with_impl(const String_View string, const String_View expected_prefix)
+{
+    if (string.length < expected_prefix.length)
+    {
+        return false;
+    }
+
+    String_View actual_prefix = string;
+    actual_prefix.length = expected_prefix.length;
+
+    return strings_are_equal(actual_prefix, expected_prefix);
+}
+
 internal String_View
 get_next_line(const String_View string, const Index start_index)
 {

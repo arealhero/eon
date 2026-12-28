@@ -154,7 +154,7 @@ eon_main(const String_View* arguments, const Size arguments_count)
 
         if (!strings_are_equal(compiler_process_result.stdout, ""))
         {
-            println("--- Compiler stdout ---"
+            println("--- Compiler stdout ---\n"
                     "{}"
                     "-----------------------",
                     compiler_process_result.stdout);
@@ -162,7 +162,7 @@ eon_main(const String_View* arguments, const Size arguments_count)
 
         if (!strings_are_equal(compiler_process_result.stderr, ""))
         {
-            println("--- Compiler stderr ---"
+            println("--- Compiler stderr ---\n"
                     "{}"
                     "-----------------------",
                     compiler_process_result.stderr);
@@ -191,7 +191,12 @@ eon_main(const String_View* arguments, const Size arguments_count)
             executable_filename,
         };
 #else
-#    error This OS is not supported yet.
+        const String_View linker_executable = string_view("clang");
+        const String_View linker_arguments[] = {
+            object_filename,
+            string_view("-o"),
+            executable_filename,
+        };
 #endif
 
         const Spawn_Process_Result linker_process_result = platform_spawn_subprocess_and_wait_until_done(test_arena,
@@ -223,6 +228,11 @@ eon_main(const String_View* arguments, const Size arguments_count)
 
             test_failed = true;
             goto cleanup;
+        }
+
+        if (!strings_are_equal(linker_process_result.stdout, ""))
+        {
+            println("{}", linker_process_result.stdout);
         }
     }
 
@@ -421,5 +431,9 @@ print_usage_message(Arena* arena, const Argument_Parser* parser)
 #include <eon/io.c>
 #include <eon/memory.c>
 #include <eon/string.c>
+
+#if OS_LINUX
+#include <eon/platform/linux/environment.c>
+#endif
 
 #include <tests/golden-tests-comparison.c>

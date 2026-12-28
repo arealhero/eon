@@ -251,7 +251,10 @@ eon_main(const String_View* arguments, const Size arguments_count)
     }
 
     const String_View diagnostic_messages = dump_diagnostic_messages(context.scratch_arena, &context, MAX_MESSAGE_LEVEL);
-    println("{}", diagnostic_messages);
+    if (diagnostic_messages.length != 0)
+    {
+        println("{}", diagnostic_messages);
+    }
 
     const Timestamp build_end_timestamp = platform_get_current_monotonic_timestamp();
     println("Build took {} mcs to complete", build_end_timestamp - build_start_timestamp);
