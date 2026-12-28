@@ -675,7 +675,7 @@ eon_main(const String_View* arguments, const Size arguments_count)
     END_TIMER(ast_parsing, "AST parsed");
 
     // TODO(vlad): Make this a CLI parameter.
-    Bool canonize_output = true;
+    Bool canonize_output = false;
 
     if (has_diagnostic_messages(&context))
     {
