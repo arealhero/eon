@@ -6,7 +6,7 @@ mkdir -p build
 set -e
 
 ENABLE_ASAN=1
-USE_GCC=1
+USE_GCC=0
 
 IS_MACOS=0
 if [ $(uname) = "Darwin" ];

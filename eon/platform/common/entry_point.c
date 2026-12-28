@@ -51,6 +51,8 @@ main(const int argc, const char** argv, const char* const* envp)
 
         SILENT_ASSERT(LINUX_PAGE_SIZE != 0, "Failed to get PAGE_SIZE");
     }
+#else
+    UNUSED(envp);
 #endif
 
     init_io_state(MiB(30));
