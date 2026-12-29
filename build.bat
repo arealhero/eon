@@ -139,6 +139,8 @@ call :run_error_test tests\general\errors\syntax\sole-identifier || exit /B 1
 call :run_error_test tests\general\errors\syntax\unexpected-identifier || exit /B 1
 call :run_error_test tests\general\errors\syntax\wildcard-in-expressions || exit /B 1
 
+call :run_error_test tests\general\errors\type-system || exit /B 1
+
 exit /B %ERRORLEVEL%
 
 REM Usage: call :compile <source-file> <output-file>

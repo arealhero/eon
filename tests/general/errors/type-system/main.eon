@@ -1,0 +1,4 @@
+main: () -> void =
+{
+    type_in_expression_test := 1 + s32;
+}

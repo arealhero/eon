@@ -282,3 +282,5 @@ run_error_test tests/general/errors/syntax/empty-file
 run_error_test tests/general/errors/syntax/sole-identifier
 run_error_test tests/general/errors/syntax/unexpected-identifier
 run_error_test tests/general/errors/syntax/wildcard-in-expressions
+
+run_error_test tests/general/errors/type-system

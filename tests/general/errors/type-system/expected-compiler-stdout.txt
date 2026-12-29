@@ -1,0 +1,4 @@
+tests/general/errors/type-system/main.eon:3:36: error: Type 's32' cannot be used in expressions
+  3 |     type_in_expression_test := 1 + s32;
+    |                                    ^~~
+

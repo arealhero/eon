@@ -1023,6 +1023,25 @@ resolve_types_in_expression(Compilation_Context* context, Ast_Expression* expres
         {
             Ast_Identifier* identifier = &expression->identifier;
             Symbol* symbol = get_symbol_for_identifier(context, identifier);
+
+            if (symbol->kind == SYMBOL_TYPE)
+            {
+                Diagnostic_Message error = {0};
+                error.level = MESSAGE_LEVEL_ERROR;
+                error.location = expression->location;
+
+                const String error_text = format_string(context->diagnostic_message_texts_arena,
+                                                        "Type '{}' cannot be used in expressions",
+                                                        identifier->token.lexeme);
+
+                error.text = string_view(error_text);
+                emit_diagnostic_message(context, &error);
+
+                expression->type_id.index = INVALID_TYPE_INDEX;
+                result.type_id.index = INVALID_TYPE_INDEX;
+                return result;
+            }
+
             ASSERT(type_id_is_defined(symbol->type_id));
 
             expression->type_id = symbol->type_id;
