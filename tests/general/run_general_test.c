@@ -166,7 +166,7 @@ eon_main(const String_View* arguments, const Size arguments_count)
                 {
                     const String_View compiler_stdout = compiler_process_result.stdout;
                     const String_View expected_compiler_stdout_filename = string_view(format_string(test_arena,
-                                                                                                    "{}{}expected-compiler-stdout.txt",
+                                                                                                    "{}{}expected-compiler-stdout",
                                                                                                     configuration.test_directory,
                                                                                                     DIRECTORY_SEPARATOR));
 
@@ -183,7 +183,7 @@ eon_main(const String_View* arguments, const Size arguments_count)
                 {
                     const String_View compiler_stderr = compiler_process_result.stderr;
                     const String_View expected_compiler_stderr_filename = string_view(format_string(test_arena,
-                                                                                                    "{}{}expected-compiler-stderr.txt",
+                                                                                                    "{}{}expected-compiler-stderr",
                                                                                                     configuration.test_directory,
                                                                                                     DIRECTORY_SEPARATOR));
 
@@ -342,7 +342,7 @@ eon_main(const String_View* arguments, const Size arguments_count)
     {
         const String_View exit_code = string_view(format_string(test_arena, "{}", test_process_result.exit_code));
         const String_View expected_exit_code_filename = string_view(format_string(test_arena,
-                                                                                  "{}{}expected-exit-code.txt",
+                                                                                  "{}{}expected-exit-code",
                                                                                   configuration.test_directory,
                                                                                   DIRECTORY_SEPARATOR));
 
@@ -356,7 +356,7 @@ eon_main(const String_View* arguments, const Size arguments_count)
 
     {
         const String_View expected_stdout_filename = string_view(format_string(test_arena,
-                                                                               "{}{}expected-stdout.txt",
+                                                                               "{}{}expected-stdout",
                                                                                configuration.test_directory,
                                                                                DIRECTORY_SEPARATOR));
 
@@ -370,7 +370,7 @@ eon_main(const String_View* arguments, const Size arguments_count)
 
     {
         const String_View expected_stderr_filename = string_view(format_string(test_arena,
-                                                                               "{}{}expected-stderr.txt",
+                                                                               "{}{}expected-stderr",
                                                                                configuration.test_directory,
                                                                                DIRECTORY_SEPARATOR));
 

@@ -4,6 +4,8 @@
 
 #include <eon/platform/filesystem.h>
 
+#define GOLDEN_TEST_CANON_EXTENSION ".canon"
+
 internal inline void
 remove_trailing_newlines(String_View* string_view)
 {
@@ -31,10 +33,15 @@ remove_trailing_carriage_return_if_needed(String_View* string_view)
 internal Bool
 compare_outputs_and_optionally_canonize(Arena* scratch_arena,
                                         const String_View test_name,
-                                        const String_View filename,
+                                        const String_View filename_without_extension,
                                         const String_View output,
                                         const Bool canonize_output)
 {
+    const String_View filename = string_view(format_string(scratch_arena,
+                                                           "{}{}",
+                                                           filename_without_extension,
+                                                           GOLDEN_TEST_CANON_EXTENSION));
+
     const Read_File_Result result = platform_read_entire_text_file(scratch_arena, filename);
 
     String_View canon = {0};

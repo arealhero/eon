@@ -702,7 +702,7 @@ eon_main(const String_View* arguments, const Size arguments_count)
 
         const String_View ast_string = convert_ast_to_string(test_arena, scratch_arena, &context);
         const String_View ast_filename = string_view(format_string(test_arena,
-                                                                   "{}{}expected-ast.txt",
+                                                                   "{}{}expected-ast",
                                                                    configuration.test_directory,
                                                                    DIRECTORY_SEPARATOR));
 
@@ -722,7 +722,7 @@ cleanup:
 
         const String_View diagnostic_messages = dump_canonized_diagnostic_messages(&context);
         const String_View diagnostics_filename = string_view(format_string(test_arena,
-                                                                           "{}{}expected-stdout.txt",
+                                                                           "{}{}expected-stdout",
                                                                            configuration.test_directory,
                                                                            DIRECTORY_SEPARATOR));
 

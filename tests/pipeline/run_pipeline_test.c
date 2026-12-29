@@ -169,7 +169,7 @@ eon_main(const String_View* arguments, const Size arguments_count)
         START_TIMER(comparing_plain_ssa);
         const String_View plain_ssa_string = convert_ssa_to_string(ir_string_arena, &context);
         const String_View plain_ssa_filename = string_view(format_string(source_code_arena,
-                                                                         "{}/ssa-after-construction.txt",
+                                                                         "{}/ssa-after-construction",
                                                                          test_directory));
 
         const Bool success = compare_outputs_and_optionally_canonize(context.scratch_arena,
@@ -202,7 +202,7 @@ eon_main(const String_View* arguments, const Size arguments_count)
         START_TIMER(comparing_ssa_after_constant_folding);
         const String_View ssa_string_after_constant_folding = convert_ssa_to_string(ir_string_arena, &context);
         const String_View ssa_after_constant_folding_filename = string_view(format_string(source_code_arena,
-                                                                                          "{}/ssa-after-constant-folding.txt",
+                                                                                          "{}/ssa-after-constant-folding",
                                                                                           test_directory));
 
         const Bool success = compare_outputs_and_optionally_canonize(context.scratch_arena,
@@ -223,7 +223,7 @@ eon_main(const String_View* arguments, const Size arguments_count)
         START_TIMER(comparing_mir);
         const String_View mir_string = convert_mir_to_string(ir_string_arena, &context);
         const String_View mir_filename = string_view(format_string(source_code_arena,
-                                                                   "{}/mir-after-construction.txt",
+                                                                   "{}/mir-after-construction",
                                                                    test_directory));
 
         const Bool success = compare_outputs_and_optionally_canonize(context.scratch_arena,
@@ -244,7 +244,7 @@ eon_main(const String_View* arguments, const Size arguments_count)
         START_TIMER(comparing_mir_after_isa_constraints);
         const String_View mir_string = convert_mir_to_string(ir_string_arena, &context);
         const String_View mir_filename = string_view(format_string(source_code_arena,
-                                                                   "{}/mir-after-gathering-isa-constraints.txt",
+                                                                   "{}/mir-after-gathering-isa-constraints",
                                                                    test_directory));
 
         const Bool success = compare_outputs_and_optionally_canonize(context.scratch_arena,
@@ -265,7 +265,7 @@ eon_main(const String_View* arguments, const Size arguments_count)
         START_TIMER(comparing_mir_after_register_allocation);
         const String_View mir_string = convert_mir_to_string(ir_string_arena, &context);
         const String_View mir_filename = string_view(format_string(source_code_arena,
-                                                                   "{}/mir-after-register-allocation.txt",
+                                                                   "{}/mir-after-register-allocation",
                                                                    test_directory));
 
         const Bool success = compare_outputs_and_optionally_canonize(context.scratch_arena,
@@ -286,7 +286,7 @@ eon_main(const String_View* arguments, const Size arguments_count)
         START_TIMER(comparing_mir_after_layout_is_computed);
         const String_View mir_string = convert_mir_to_string(ir_string_arena, &context);
         const String_View mir_filename = string_view(format_string(source_code_arena,
-                                                                   "{}/mir-after-blocks-layout-is-computed.txt",
+                                                                   "{}/mir-after-blocks-layout-is-computed",
                                                                    test_directory));
 
         const Bool success = compare_outputs_and_optionally_canonize(context.scratch_arena,
@@ -304,7 +304,7 @@ cleanup:
         START_TIMER(comparing_diagnostic_messages);
 
         const String_View diagnostic_messages = dump_canonized_diagnostic_messages(&context);
-        const String_View diagnostics_filename = string_view(format_string(source_code_arena, "{}/expected-stdout.txt", test_directory));
+        const String_View diagnostics_filename = string_view(format_string(source_code_arena, "{}/expected-stdout", test_directory));
 
         const Bool success = compare_outputs_and_optionally_canonize(context.scratch_arena,
                                                                      string_view("Expected stdout"),
