@@ -111,3 +111,18 @@ unused_pointer_value_test: () -> s32 =
 
     return ptr*;
 }
+
+size_of_pointer_test: () -> s32 =
+{
+    variable: s32 = 10;
+    pointer := variable&;
+
+    if size_of(pointer) != 8
+    {
+        return 1;
+    }
+    else
+    {
+        return 0;
+    }
+}

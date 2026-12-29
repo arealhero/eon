@@ -271,6 +271,139 @@ create_tac_constant_for_number(Compilation_Context* context,
     return operand;
 }
 
+internal void
+mark_identifiers_as_used(Compilation_Context* context,
+                         Tac_Function* tac_function,
+                         Ast_Statement* parent_statement,
+                         Ast_Expression* expression)
+{
+    switch (expression->kind)
+    {
+        case AST_EXPRESSION_UNDEFINED:
+        {
+            UNREACHABLE();
+        } break;
+
+        case AST_EXPRESSION_IDENTIFIER:
+        {
+            const Ast_Identifier* identifier = &expression->identifier;
+            const Symbol* symbol = get_symbol_by_id(context, identifier->symbol_id);
+
+            if (symbol->is_builtin || symbol->kind != SYMBOL_VARIABLE)
+            {
+                return;
+            }
+
+            // XXX(vlad): Maybe we need to also emit the TAC_USE for functions to silence the 'function is unused'
+            //            diagnostic message.
+
+            const Tac_Instruction* instruction_with_symbol_definition = symbol->defined_at_tac_instruction;
+            ASSERT(instruction_with_symbol_definition != NULL);
+            ASSERT(instruction_with_symbol_definition->destination.kind == TAC_OPERAND_VARIABLE);
+
+            const Tac_Variable* variable = get_tac_variable_by_id(&context->tac,
+                                                                  instruction_with_symbol_definition->destination.variable_id);
+            if (variable->is_temporary)
+            {
+                return;
+            }
+
+            Tac_Instruction* instruction = add_new_instruction_to_tac_function(context,
+                                                                               tac_function,
+                                                                               parent_statement,
+                                                                               expression);
+            instruction->operation = TAC_MARK_AS_USED;
+            instruction->first_argument = instruction_with_symbol_definition->destination;
+        } break;
+
+        case AST_EXPRESSION_NUMBER:
+        case AST_EXPRESSION_STRING_LITERAL:
+        {
+            // NOTE(vlad): We don't need to emit TAC_MARK_AS_USED for literals.
+        } break;
+
+        case AST_EXPRESSION_ADD:
+        case AST_EXPRESSION_SUBTRACT:
+        case AST_EXPRESSION_MULTIPLY:
+        case AST_EXPRESSION_DIVIDE:
+        case AST_EXPRESSION_EQUAL:
+        case AST_EXPRESSION_NOT_EQUAL:
+        case AST_EXPRESSION_LESS:
+        case AST_EXPRESSION_LESS_OR_EQUAL:
+        case AST_EXPRESSION_GREATER:
+        case AST_EXPRESSION_GREATER_OR_EQUAL:
+        {
+            const Ast_Binary_Expression* binary_expression = &expression->binary_expression;
+
+            mark_identifiers_as_used(context,
+                                     tac_function,
+                                     parent_statement,
+                                     binary_expression->lhs);
+            mark_identifiers_as_used(context,
+                                     tac_function,
+                                     parent_statement,
+                                     binary_expression->rhs);
+        } break;
+
+        case AST_EXPRESSION_NEGATE:
+        case AST_EXPRESSION_DEREFERENCE:
+        case AST_EXPRESSION_ADDRESS_OF:
+        {
+            const Ast_Unary_Expression* unary_expression = &expression->unary_expression;
+
+            mark_identifiers_as_used(context,
+                                     tac_function,
+                                     parent_statement,
+                                     unary_expression->operand);
+        } break;
+
+        case AST_EXPRESSION_CAST:
+        {
+            const Ast_Cast* cast = &expression->cast;
+
+            mark_identifiers_as_used(context,
+                                     tac_function,
+                                     parent_statement,
+                                     cast->casted_expression);
+        } break;
+
+        case AST_EXPRESSION_SIZE_OF:
+        {
+            const Ast_Size_Of* size_of_expression = &expression->size_of_expression;
+
+            if (size_of_expression->contains_expression)
+            {
+                mark_identifiers_as_used(context,
+                                         tac_function,
+                                         parent_statement,
+                                         size_of_expression->expression);
+            }
+        } break;
+
+        case AST_EXPRESSION_CALL:
+        {
+            const Ast_Call* call = &expression->call;
+
+            mark_identifiers_as_used(context,
+                                     tac_function,
+                                     parent_statement,
+                                     call->called_expression);
+
+            for (Index argument_index = 0;
+                 argument_index < call->arguments_count;
+                 ++argument_index)
+            {
+                Ast_Expression* argument = call->arguments[argument_index];
+
+                mark_identifiers_as_used(context,
+                                         tac_function,
+                                         parent_statement,
+                                         argument);
+            }
+        } break;
+    }
+}
+
 internal Tac_Operand
 lower_expression_to_tac(Compilation_Context* context,
                         Tac_Function* tac_function,
@@ -345,6 +478,7 @@ lower_expression_to_tac(Compilation_Context* context,
 
             // TODO(vlad): Support global variables.
             const Tac_Instruction* instruction = identifier_symbol->defined_at_tac_instruction;
+            ASSERT(identifier_symbol->defined_at_tac_instruction != NULL);
             ASSERT(instruction->destination.kind == TAC_OPERAND_VARIABLE);
 
             // XXX(vlad): Make this assertion optional?
@@ -353,8 +487,7 @@ lower_expression_to_tac(Compilation_Context* context,
                 ASSERT(variable->is_temporary == false);
             }
 
-            result.kind = TAC_OPERAND_VARIABLE;
-            result.variable_id = instruction->destination.variable_id;
+            result = instruction->destination;
         } break;
 
         case AST_EXPRESSION_ADD:
@@ -594,6 +727,145 @@ lower_expression_to_tac(Compilation_Context* context,
             result = instruction->destination;
         } break;
 
+        case AST_EXPRESSION_CAST:
+        {
+            const Ast_Cast* cast = &expression->cast;
+
+            const Tac_Operand operand = lower_expression_to_tac(context,
+                                                                tac_function,
+                                                                parent_statement,
+                                                                cast->casted_expression);
+
+            Type_Id type_id_of_casted_expression = {0};
+
+            if (operand.kind == TAC_OPERAND_VARIABLE)
+            {
+                const Tac_Variable* variable = get_tac_variable_by_id(&context->tac, operand.variable_id);
+                type_id_of_casted_expression = variable->type_id;
+            }
+            else if (operand.kind == TAC_OPERAND_CONSTANT)
+            {
+                const Tac_Constant* constant = get_tac_constant_by_id(&context->tac, operand.constant_id);
+                type_id_of_casted_expression = constant->type_id;
+            }
+            else
+            {
+                UNREACHABLE();
+            }
+
+            const Cast_Kind cast_kind = classify_cast(context, type_id_of_casted_expression, expression->type_id);
+
+            if (cast_kind == CAST_TRIVIAL)
+            {
+                result = operand;
+            }
+            else
+            {
+                Tac_Instruction* instruction = add_new_instruction_to_tac_function(context,
+                                                                                   tac_function,
+                                                                                   parent_statement,
+                                                                                   expression);
+                instruction->operation = TAC_CAST;
+                instruction->destination = create_tac_temporary_variable(context, expression->type_id);
+                instruction->first_argument = operand;
+                instruction->cast_kind = cast_kind;
+
+                result = instruction->destination;
+            }
+        } break;
+
+        case AST_EXPRESSION_SIZE_OF:
+        {
+            Type_Id argument_type_id = {0};
+            u64 argument_size_in_bytes = 0;
+
+            {
+                const Ast_Size_Of* size_of_expression = &expression->size_of_expression;
+
+                if (size_of_expression->contains_expression)
+                {
+                    mark_identifiers_as_used(context,
+                                             tac_function,
+                                             parent_statement,
+                                             size_of_expression->expression);
+
+                    argument_type_id = size_of_expression->expression->type_id;
+                }
+                else
+                {
+                    argument_type_id = size_of_expression->type->type_id;
+                }
+
+                Type* argument_type = get_type_by_id(context, argument_type_id);
+
+                if (argument_type->kind == TYPE_NUMBER_VARIABLE)
+                {
+                    set_the_most_suitable_type_for_number_variable(context, argument_type_id);
+                }
+
+                switch (argument_type->kind)
+                {
+                    case TYPE_UNDEFINED:
+                    case TYPE_INVALID:
+                    case TYPE_VOID:
+                    case TYPE_KIND_COUNT:
+                    case TYPE_FUNCTION:
+                    case TYPE_NUMBER_VARIABLE:
+                    {
+                        UNREACHABLE();
+                    } break;
+
+                    case TYPE_VARIABLE:
+                    {
+                        FAIL("[TAC] Argument of the 'size_of' expression has the non-concrete type variable. "
+                             "That is probably a bug in the compiler.");
+                    } break;
+
+                    case TYPE_INTEGER:
+                    {
+                        ASSERT(argument_type->integer_info.width_in_bits % 8 == 0);
+                        argument_size_in_bytes = (u64)(argument_type->integer_info.width_in_bits / 8);
+                    } break;
+
+                    case TYPE_FLOAT:
+                    {
+                        ASSERT(argument_type->float_info.width_in_bits % 8 == 0);
+                        argument_size_in_bytes = (u64)(argument_type->float_info.width_in_bits / 8);
+                    } break;
+
+                    case TYPE_BOOLEAN:
+                    {
+                        argument_size_in_bytes = 1;
+                    } break;
+
+                    case TYPE_POINTER:
+                    {
+                        ASSERT(ARCH_64BIT);
+                        argument_size_in_bytes = 8;
+                    } break;
+                }
+            }
+
+            const Tac_Constant_Id constant_id = create_tac_constant(context);
+
+            {
+                Tac_Constant* constant = get_tac_constant_by_id(&context->tac, constant_id);
+                constant->type_id = expression->type_id;
+                constant->integer_value = argument_size_in_bytes;
+            }
+
+            Tac_Instruction* instruction = add_new_instruction_to_tac_function(context,
+                                                                               tac_function,
+                                                                               parent_statement,
+                                                                               expression);
+            instruction->operation = TAC_ASSIGN;
+            instruction->destination = create_tac_temporary_variable(context, expression->type_id);
+            instruction->first_argument.kind = TAC_OPERAND_CONSTANT;
+            instruction->first_argument.constant_id = constant_id;
+
+            result = instruction->destination;
+        } break;
+
         case AST_EXPRESSION_CALL:
         {
             const Ast_Call* call = &expression->call;
@@ -652,58 +924,6 @@ lower_expression_to_tac(Compilation_Context* context,
             }
 
             result = call_instruction->destination;
-        } break;
-
-        case AST_EXPRESSION_CAST:
-        {
-            const Ast_Cast* cast = &expression->cast;
-
-            const Tac_Operand operand = lower_expression_to_tac(context,
-                                                                tac_function,
-                                                                parent_statement,
-                                                                cast->casted_expression);
-
-            Type_Id type_id_of_casted_expression = {0};
-
-            if (operand.kind == TAC_OPERAND_VARIABLE)
-            {
-                const Tac_Variable* variable = get_tac_variable_by_id(&context->tac, operand.variable_id);
-                type_id_of_casted_expression = variable->type_id;
-            }
-            else if (operand.kind == TAC_OPERAND_CONSTANT)
-            {
-                const Tac_Constant* constant = get_tac_constant_by_id(&context->tac, operand.constant_id);
-                type_id_of_casted_expression = constant->type_id;
-            }
-            else
-            {
-                UNREACHABLE();
-            }
-
-            const Cast_Kind cast_kind = classify_cast(context, type_id_of_casted_expression, expression->type_id);
-
-            if (cast_kind == CAST_TRIVIAL)
-            {
-                result = operand;
-            }
-            else
-            {
-                Tac_Instruction* instruction = add_new_instruction_to_tac_function(context,
-                                                                                   tac_function,
-                                                                                   parent_statement,
-                                                                                   expression);
-                instruction->operation = TAC_CAST;
-                instruction->destination = create_tac_temporary_variable(context, expression->type_id);
-                instruction->first_argument = operand;
-                instruction->cast_kind = cast_kind;
-
-                result = instruction->destination;
-            }
-        } break;
-
-        case AST_EXPRESSION_SIZE_OF:
-        {
-            FAIL("[TAC] size_of expressions are not supported yet.");
         } break;
     }
 

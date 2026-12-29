@@ -1,4 +1,13 @@
 tests/general/errors/type-system/main.eon:3:36: error: Type 's32' cannot be used in expressions
   3 |     type_in_expression_test := 1 + s32;
     |                                    ^~~
+tests/general/errors/type-system/main.eon:5:29: error: Cannot calculate the size of the 'void' type
+  5 |     size_of_void := size_of(void);
+    |                             ^~~~
+tests/general/errors/type-system/main.eon:6:35: error: Cannot calculate the size of the function type '() -> void'
+  6 |     size_of_a_function := size_of(main);
+    |                                   ^~~~
+tests/general/errors/type-system/main.eon:7:48: error: Cannot calculate the size of the 'void' type
+  7 |     size_of_expression_of_type_void := size_of(main());
+    |                                                ^~~~~~
 

@@ -119,3 +119,17 @@ unused_pointer_value_test:
      6 |           ASSIGN           VARIABLE * s32 ptr@2, VARIABLE * s32 <temp_3>@1
      7 |           LOAD_BY_ADDRESS  VARIABLE s32 <temp_4>@1, VARIABLE * s32 ptr@2
      8 |           RETURN           VARIABLE s32 <temp_4>@1
+
+size_of_pointer_test:
+     1 |           ASSIGN           STACK VARIABLE s32 variable, CONSTANT s32 10
+     2 |           GET_ADDRESS      VARIABLE * s32 <temp_1>@1, STACK VARIABLE s32 variable
+     3 |           ASSIGN           VARIABLE * s32 pointer@1, VARIABLE * s32 <temp_1>@1
+     4 |           MARK_AS_USED     VARIABLE * s32 pointer@1
+     5 |           ASSIGN           VARIABLE s32 <temp_3>@1, CONSTANT s32 8
+     6 |           NOT_EQUAL        VARIABLE bool <temp_4>@1, VARIABLE s32 <temp_3>@1, CONSTANT s32 8
+     7 |           JUMP_IF_FALSE    LABEL_1, VARIABLE bool <temp_4>@1
+     8 |           JUMP             LABEL_3
+     9 | LABEL_3:
+    10 |           RETURN           CONSTANT s32 1
+    11 | LABEL_1:
+    12 |           RETURN           CONSTANT s32 0

@@ -286,6 +286,17 @@ convert_ssa_to_string(Arena* arena, Compilation_Context* context)
                         UNREACHABLE();
                     } break;
 
+                    case TAC_MARK_AS_USED:
+                    {
+                        append_string(&builder, "          MARK_AS_USED    ");
+
+                        ASSERT(instruction->destination.kind == TAC_OPERAND_NONE);
+                        ASSERT(instruction->first_argument.kind == TAC_OPERAND_VARIABLE);
+                        ASSERT(instruction->second_argument.kind == TAC_OPERAND_NONE);
+
+                        convert_tac_operand_to_string(context, &builder, &instruction->first_argument, &conversion_context);
+                    } break;
+
                     case TAC_ASSIGN:
                     {
                         append_string(&builder, "          ASSIGN          ");

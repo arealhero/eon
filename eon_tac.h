@@ -19,6 +19,8 @@ enum Tac_Operation
 {
     TAC_NOP = 0,
 
+    TAC_MARK_AS_USED,
+
     TAC_ASSIGN,
     TAC_GET_ADDRESS,      // NOTE(vlad): destination = first_argument&
     TAC_LOAD_BY_ADDRESS,  // NOTE(vlad): destination = first_argument*

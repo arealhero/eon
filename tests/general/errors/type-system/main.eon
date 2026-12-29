@@ -1,4 +1,8 @@
 main: () -> void =
 {
     type_in_expression_test := 1 + s32;
+
+    size_of_void := size_of(void);
+    size_of_a_function := size_of(main);
+    size_of_expression_of_type_void := size_of(main());
 }

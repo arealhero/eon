@@ -501,6 +501,11 @@ lower_ssa_block_to_mir(Compilation_Context* context,
                 // TODO(vlad): Should we emit MIR_NOP here?
             } break;
 
+            case TAC_MARK_AS_USED:
+            {
+                // NOTE(vlad): This operation is emitted only for the SSA passes and thus has nothing to do with MIR.
+            } break;
+
             case TAC_ASSIGN:
             {
                 ASSERT(ssa_destination->kind == TAC_OPERAND_VARIABLE);

@@ -1661,7 +1661,162 @@ resolve_types_in_expression(Compilation_Context* context, Ast_Expression* expres
 
         case AST_EXPRESSION_SIZE_OF:
         {
-            FAIL("[types] size_of expressions are not supported yet.");
+            Ast_Size_Of* size_of_expression = &expression->size_of_expression;
+
+            Type_Id argument_type_id = {0};
+            Bool argument_type_must_be_concrete = false;
+            Source_Location argument_location = {0};
+
+            // TODO(vlad): Remove code duplication here.
+            if (size_of_expression->contains_expression)
+            {
+                Ast_Expression* inner_expression = size_of_expression->expression;
+
+                if (inner_expression->kind == AST_EXPRESSION_IDENTIFIER)
+                {
+                    const Ast_Identifier* identifier = &inner_expression->identifier;
+
+                    const Symbol* symbol = get_symbol_by_id(context, identifier->symbol_id);
+
+                    if (symbol->kind == SYMBOL_TYPE)
+                    {
+                        Ast_Type* ast_type = allocate(context->ast_arena, Ast_Type);
+                        ast_type->kind = AST_TYPE_NAME;
+                        ast_type->location = inner_expression->location;
+                        ast_type->named_type.token = identifier->token;
+                        ast_type->symbol_id = identifier->symbol_id;
+
+                        size_of_expression->contains_expression = false;
+                        size_of_expression->type = ast_type;
+
+                        argument_type_id = resolve_type_by_ast_type(context, ast_type);
+                        argument_type_must_be_concrete = true;
+                        argument_location = ast_type->location;
+                    }
+                    else
+                    {
+                        const Expression_Result inner_result = resolve_types_in_expression(context, inner_expression);
+
+                        argument_type_id = inner_result.type_id;
+                        argument_location = inner_expression->location;
+                    }
+                }
+                else
+                {
+                    const Expression_Result inner_result = resolve_types_in_expression(context, inner_expression);
+
+                    argument_type_id = inner_result.type_id;
+                    argument_location = inner_expression->location;
+                }
+            }
+            else
+            {
+                Ast_Type* ast_type = size_of_expression->type;
+
+                argument_type_id = resolve_type_by_ast_type(context, ast_type);
+                argument_type_must_be_concrete = true;
+                argument_location = ast_type->location;
+            }
+
+            const Type* argument_type = get_type_by_id(context, argument_type_id);
+            switch (argument_type->kind)
+            {
+                case TYPE_UNDEFINED:
+                case TYPE_KIND_COUNT:
+                {
+                    UNREACHABLE();
+                } break;
+
+                case TYPE_INVALID:
+                {
+                    expression->type_id.index = INVALID_TYPE_INDEX;
+                    result.type_id.index = INVALID_TYPE_INDEX;
+                    return result;
+                } break;
+
+                case TYPE_INTEGER:
+                case TYPE_FLOAT:
+                case TYPE_BOOLEAN:
+                case TYPE_POINTER:
+                {
+                    // NOTE(vlad): All is good, we can calculate the size of each of these types.
+                } break;
+
+                case TYPE_VARIABLE:
+                case TYPE_NUMBER_VARIABLE:
+                {
+                    if (argument_type_must_be_concrete)
+                    {
+                        Diagnostic_Message error = {0};
+
+                        error.level = MESSAGE_LEVEL_ERROR;
+                        error.location = argument_location;
+                        error.text = string_view("Type inside of the 'size_of' expression must be concrete");
+
+                        emit_diagnostic_message(context, &error);
+
+                        expression->type_id.index = INVALID_TYPE_INDEX;
+                        result.type_id.index = INVALID_TYPE_INDEX;
+                        return result;
+                    }
+                } break;
+
+                case TYPE_VOID:
+                {
+                    Diagnostic_Message error = {0};
+
+                    error.level = MESSAGE_LEVEL_ERROR;
+                    error.location = argument_location;
+                    error.text = string_view("Cannot calculate the size of the 'void' type");
+
+                    emit_diagnostic_message(context, &error);
+
+                    expression->type_id.index = INVALID_TYPE_INDEX;
+                    result.type_id.index = INVALID_TYPE_INDEX;
+                    return result;
+                } break;
+
+                case TYPE_FUNCTION:
+                {
+                    Diagnostic_Message error = {0};
+
+                    error.level = MESSAGE_LEVEL_ERROR;
+                    error.location = argument_location;
+
+                    const String_View function_type_string = convert_type_to_string(context->diagnostic_message_texts_arena,
+                                                                                    context,
+                                                                                    argument_type_id);
+                    const String error_text = format_string(context->diagnostic_message_texts_arena,
+                                                            "Cannot calculate the size of the function type '{}'",
+                                                            function_type_string);
+
+                    error.text = string_view(error_text);
+
+                    emit_diagnostic_message(context, &error);
+
+                    expression->type_id.index = INVALID_TYPE_INDEX;
+                    result.type_id.index = INVALID_TYPE_INDEX;
+                    return result;
+                } break;
+            }
+
+            const Type_Id whole_expression_type_id = create_new_type_variable(context);
+
+            // TODO(vlad): There are two options:
+            //
+            //             1. force the type of 'size_of' expression to be u64 or s64;
+            //             2. add number variable constraints here.
+            //
+            //             I like the second option better, but it will be possible that we won't not know the exact
+            //             size of the type here.
+
+            {
+                Type* whole_expression_type = get_type_by_id(context, whole_expression_type_id);
+                whole_expression_type->kind = TYPE_NUMBER_VARIABLE;
+            }
+
+            expression->type_id = whole_expression_type_id;
+            result.type_id = whole_expression_type_id;
         } break;
     }
 

@@ -23,7 +23,7 @@ main: () -> s32 =
     pointer := variable&;
     if size_of(pointer) != 8 { return test_number; } else { test_number = test_number + 1; }
 
-    if size_of(main&) != 8 { return test_number; } else { test_number = test_number + 1; }
+    if size_of(main&) != 8 { return test_number; }
 
     return 0;
 }

@@ -158,3 +158,22 @@ unused_pointer_value_test:
      7 |           LOAD                VREG 5, POINTER VREG 3 (4 BYTES)
      8 |           MOVE                RAX, VREG 5
      9 |           RETURN
+
+size_of_pointer_test:
+       |
+       | LABEL_23:
+     1 |           STORE               STACK SLOT 0 (OFFSET 0, 4 BYTES), IMM 10
+     2 |           GET_ADDRESS         VREG 1, STACK SLOT 0 (OFFSET 0, 4 BYTES)
+     3 |           MOVE                VREG 2, VREG 1
+     4 |           MOVE                VREG 3, IMM 8
+     5 |           NOT_EQUAL           VREG 4, VREG 3, IMM 8
+     6 |           JUMP_IF_FALSE       VREG 4, LABEL_25
+     7 |           JUMP                LABEL_24
+       |
+       | LABEL_24:
+     8 |           MOVE                RAX, IMM 1
+     9 |           RETURN
+       |
+       | LABEL_25:
+    10 |           MOVE                RAX, IMM 0
+    11 |           RETURN

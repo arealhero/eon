@@ -287,6 +287,7 @@ tac_operation_is_a_cfg_block_terminator(const Tac_Operation operation)
         } break;
 
         case TAC_NOP:
+        case TAC_MARK_AS_USED:
         case TAC_ASSIGN:
         case TAC_GET_ADDRESS:
         case TAC_LOAD_BY_ADDRESS:
@@ -453,6 +454,7 @@ construct_cfg_from_tac(Compilation_Context* context)
                 } break;
 
                 case TAC_NOP:
+                case TAC_MARK_AS_USED:
                 case TAC_ASSIGN:
                 case TAC_GET_ADDRESS:
                 case TAC_LOAD_BY_ADDRESS:

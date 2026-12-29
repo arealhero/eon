@@ -242,6 +242,7 @@ run_general_test()
 echo
 echo " === Running general tests ==="
 
+run_general_test tests/general/expressions
 run_general_test tests/general/factorial-with-recursion
 run_general_test tests/general/factorial-without-recursion
 run_general_test tests/general/fibonacci-with-recursion
