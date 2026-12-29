@@ -485,6 +485,18 @@ parse_primary_expression(Compilation_Context* context, Ast_Expression* expressio
             return parse_primary_expression_in_parentheses_tail(context, expression);
         } break;
 
+        case TOKEN_WILDCARD:
+        {
+            Diagnostic_Message error = {0};
+            error.level = MESSAGE_LEVEL_ERROR;
+            error.location = parser->current_token.location;
+            error.text = string_view("Wildcard '_' cannot be used in expressions");
+
+            emit_diagnostic_message(context, &error);
+
+            return false;
+        } break;
+
         default:
         {
             const String error_message_text = format_string(context->diagnostic_message_texts_arena,

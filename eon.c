@@ -89,6 +89,8 @@ struct Configuration
 {
     String_View filename;
     String_View output_filename;
+
+    Bool without_build_time_reporting;
 };
 typedef struct Configuration Configuration;
 
@@ -107,6 +109,13 @@ eon_main(const String_View* arguments, const Size arguments_count)
                 .argument_name = string_view("filename"),
                 .description = string_view("Output object filename"),
                 .string = &configuration.output_filename,
+            },
+            {
+                .name = string_view("--without-build-time-reporting"),
+                .kind = OPTION_WITHOUT_ARGUMENT,
+                .description = string_view("Suppress build time reporting"),
+                .flag = &configuration.without_build_time_reporting,
+                .default_value.flag = false,
             },
         };
 
@@ -256,8 +265,11 @@ eon_main(const String_View* arguments, const Size arguments_count)
         println("{}", diagnostic_messages);
     }
 
-    const Timestamp build_end_timestamp = platform_get_current_monotonic_timestamp();
-    println("Build took {} mcs to complete", build_end_timestamp - build_start_timestamp);
+    if (!configuration.without_build_time_reporting)
+    {
+        const Timestamp build_end_timestamp = platform_get_current_monotonic_timestamp();
+        println("Build took {} mcs to complete", build_end_timestamp - build_start_timestamp);
+    }
 
     destroy_compilation_context(&context);
 

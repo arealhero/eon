@@ -68,10 +68,6 @@ call :run_parser_test tests\parser\expressions || exit /B 1
 call :run_parser_test tests\parser\function-definitions || exit /B 1
 call :run_parser_test tests\parser\statements || exit /B 1
 
-call :run_parser_test tests\parser\syntax-errors\empty-file || exit /B 1
-call :run_parser_test tests\parser\syntax-errors\single-identifier || exit /B 1
-call :run_parser_test tests\parser\syntax-errors\unexpected-identifier || exit /B 1
-
 echo.
 echo === Running unit tests ===
 
@@ -137,6 +133,11 @@ call :run_general_test tests\general\casts\integer-sign-extension-chain || exit 
 call :run_general_test tests\general\casts\integer-truncate || exit /B 1
 call :run_general_test tests\general\casts\integer-unsigned-comparisons || exit /B 1
 call :run_general_test tests\general\casts\sum-with-u8-counter || exit /B 1
+
+call :run_error_test tests\general\errors\syntax\empty-file || exit /B 1
+call :run_error_test tests\general\errors\syntax\sole-identifier || exit /B 1
+call :run_error_test tests\general\errors\syntax\unexpected-identifier || exit /B 1
+call :run_error_test tests\general\errors\syntax\wildcard-in-expressions || exit /B 1
 
 exit /B %ERRORLEVEL%
 
@@ -254,6 +255,9 @@ setlocal
 
 set test_directory=%~1
 
+shift
+set additional_args=%*
+
 :: Remove trailing backslash if it exists
 if "%test_directory:~-1%"=="\" set "test_directory=%test_directory:~0,-1%"
 
@@ -265,9 +269,22 @@ echo Running general test '%test_name%'
 
 if not exist build\%test_directory% mkdir build\%test_directory%
 
-build\tests\general\run_general_test.exe --compiler build\eon %test_directory% || exit /B 1
+build\tests\general\run_general_test.exe --compiler build\eon %test_directory% %additional_args% || exit /B 1
 
 endlocal
 
 goto :eof
 REM NOTE: End of ':run_general_test'.
+
+REM Usage: call :run_error_test <test-directory>.
+:run_error_test
+setlocal
+
+set test_directory=%~1
+
+call :run_general_test %test_directory% --expect-compilation-failure
+
+endlocal
+
+goto :eof
+REM NOTE: End of ':run_error_test'.

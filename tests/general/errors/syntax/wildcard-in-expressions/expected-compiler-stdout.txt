@@ -1,0 +1,4 @@
+tests/general/errors/syntax/wildcard-in-expressions/main.eon:3:16: error: Wildcard '_' cannot be used in expressions
+  3 |     var := 1 + _;
+    |                ^
+

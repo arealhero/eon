@@ -177,10 +177,6 @@ run_parser_test tests/parser/expressions
 run_parser_test tests/parser/function-definitions
 run_parser_test tests/parser/statements
 
-run_parser_test tests/parser/syntax-errors/empty-file
-run_parser_test tests/parser/syntax-errors/single-identifier
-run_parser_test tests/parser/syntax-errors/unexpected-identifier
-
 echo
 echo " === Running unit tests ==="
 
@@ -202,10 +198,8 @@ run_pipeline_test()
     shift
     additional_flags="$@"
 
-    test_name=$(basename "$test_directory")
-
     echo
-    echo "Running pipeline test '$test_name'"
+    echo "Running pipeline test '$test_directory'"
     "build/tests/pipeline/run_pipeline_test" "$test_directory" $additional_flags
 }
 
@@ -235,13 +229,14 @@ run_general_test()
 {
     test_directory="$1"
 
+    shift
+    additional_flags="$@"
+
     mkdir -p "build/$test_directory"
 
-    test_name=$(basename "$test_directory")
-
     echo
-    echo "Running general test '$test_name'"
-    "build/tests/general/run_general_test" --compiler build/eon "$test_directory"
+    echo "Running general test '$test_directory'"
+    "build/tests/general/run_general_test" --compiler build/eon "$test_directory" $additional_flags
 }
 
 echo
@@ -277,3 +272,13 @@ run_general_test tests/general/casts/integer-sign-extension-chain
 run_general_test tests/general/casts/integer-truncate
 run_general_test tests/general/casts/integer-unsigned-comparisons
 run_general_test tests/general/casts/sum-with-u8-counter
+
+run_error_test()
+{
+    run_general_test $@ --expect-compilation-failure
+}
+
+run_error_test tests/general/errors/syntax/empty-file
+run_error_test tests/general/errors/syntax/sole-identifier
+run_error_test tests/general/errors/syntax/unexpected-identifier
+run_error_test tests/general/errors/syntax/wildcard-in-expressions

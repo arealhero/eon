@@ -1,0 +1,4 @@
+tests/general/errors/syntax/sole-identifier/main.eon:2:1: error: Expected ':', found end of file
+  2 | 
+    | ^
+

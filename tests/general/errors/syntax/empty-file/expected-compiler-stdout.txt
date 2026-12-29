@@ -1,0 +1,4 @@
+tests/general/errors/syntax/empty-file/main.eon:1:1: error: Expected identifier, found end of file
+  1 | 
+    | ^
+

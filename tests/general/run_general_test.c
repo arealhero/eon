@@ -11,7 +11,10 @@ struct Configuration
 {
     String_View path_to_compiler_executable;
     String_View test_directory;
+
     Bool show_help;
+    Bool expect_compilation_failure;
+    Bool canonize_output;
 };
 typedef struct Configuration Configuration;
 
@@ -39,6 +42,20 @@ eon_main(const String_View* arguments, const Size arguments_count)
                 .kind = OPTION_WITHOUT_ARGUMENT,
                 .description = string_view("Show help message"),
                 .flag = &configuration.show_help,
+                .default_value.flag = false,
+            },
+            {
+                .name = string_view("--expect-compilation-failure"),
+                .kind = OPTION_WITHOUT_ARGUMENT,
+                .description = string_view("Should the compilation fail on this test"),
+                .flag = &configuration.expect_compilation_failure,
+                .default_value.flag = false,
+            },
+            {
+                .name = string_view("--canonize"),
+                .kind = OPTION_WITHOUT_ARGUMENT,
+                .description = string_view("Canonize current output"),
+                .flag = &configuration.canonize_output,
                 .default_value.flag = false,
             },
         };
@@ -120,12 +137,16 @@ eon_main(const String_View* arguments, const Size arguments_count)
             main_filename,
             string_view("--output"),
             object_filename,
+            string_view("--without-build-time-reporting"),
         };
 
-        const Spawn_Process_Result compiler_process_result = platform_spawn_subprocess_and_wait_until_done(test_arena,
-                                                                                                           configuration.path_to_compiler_executable,
-                                                                                                           compiler_arguments,
-                                                                                                           NUMBER_OF_STATIC_ARRAY_ELEMENTS(compiler_arguments));
+        const Size compiler_arguments_count = NUMBER_OF_STATIC_ARRAY_ELEMENTS(compiler_arguments);
+
+        const Spawn_Process_Result compiler_process_result
+            = platform_spawn_subprocess_and_wait_until_done(test_arena,
+                                                            configuration.path_to_compiler_executable,
+                                                            compiler_arguments,
+                                                            compiler_arguments_count);
 
         if (compiler_process_result.status != SPAWN_PROCESS_OK)
         {
@@ -134,38 +155,103 @@ eon_main(const String_View* arguments, const Size arguments_count)
             goto cleanup;
         }
 
-        if (compiler_process_result.exit_code != EXIT_SUCCESS)
+        const Bool compilation_failed = compiler_process_result.exit_code != EXIT_SUCCESS;
+        const Bool compilation_should_fail = configuration.expect_compilation_failure;
+
+        if (compilation_should_fail)
         {
-            println("Error: compilation failed.");
-
-            if (!strings_are_equal(compiler_process_result.stdout, ""))
+            if (compilation_failed)
             {
-                println("{}", compiler_process_result.stdout);
+                // NOTE(vlad): Comparing compiler stdout.
+                {
+                    const String_View compiler_stdout = compiler_process_result.stdout;
+                    const String_View expected_compiler_stdout_filename = string_view(format_string(test_arena,
+                                                                                                    "{}{}expected-compiler-stdout.txt",
+                                                                                                    configuration.test_directory,
+                                                                                                    DIRECTORY_SEPARATOR));
+
+                    const Bool success = compare_outputs_and_optionally_canonize(test_arena,
+                                                                                 string_view("Compiler stdout"),
+                                                                                 expected_compiler_stdout_filename,
+                                                                                 compiler_stdout,
+                                                                                 configuration.canonize_output);
+
+                    test_failed = test_failed || !success;
+                }
+
+                // NOTE(vlad): Comparing compiler stderr.
+                {
+                    const String_View compiler_stderr = compiler_process_result.stderr;
+                    const String_View expected_compiler_stderr_filename = string_view(format_string(test_arena,
+                                                                                                    "{}{}expected-compiler-stderr.txt",
+                                                                                                    configuration.test_directory,
+                                                                                                    DIRECTORY_SEPARATOR));
+
+                    const Bool success = compare_outputs_and_optionally_canonize(test_arena,
+                                                                                 string_view("Compiler stderr"),
+                                                                                 expected_compiler_stderr_filename,
+                                                                                 compiler_stderr,
+                                                                                 configuration.canonize_output);
+
+                    test_failed = test_failed || !success;
+                }
+            }
+            else
+            {
+                println("Error: compilation succeeded, but failure expected.");
+
+                if (!strings_are_equal(compiler_process_result.stdout, ""))
+                {
+                    println("{}", compiler_process_result.stdout);
+                }
+
+                if (!strings_are_equal(compiler_process_result.stderr, ""))
+                {
+                    println("{}", compiler_process_result.stderr);
+                }
+
+                test_failed = true;
             }
 
-            if (!strings_are_equal(compiler_process_result.stderr, ""))
-            {
-                println("{}", compiler_process_result.stderr);
-            }
-
-            test_failed = true;
             goto cleanup;
         }
-
-        if (!strings_are_equal(compiler_process_result.stdout, ""))
+        else
         {
-            println("--- Compiler stdout ---\n"
-                    "{}"
-                    "-----------------------",
-                    compiler_process_result.stdout);
-        }
+            if (compilation_failed)
+            {
+                println("Error: compilation failed.");
 
-        if (!strings_are_equal(compiler_process_result.stderr, ""))
-        {
-            println("--- Compiler stderr ---\n"
-                    "{}"
-                    "-----------------------",
-                    compiler_process_result.stderr);
+                if (!strings_are_equal(compiler_process_result.stdout, ""))
+                {
+                    println("{}", compiler_process_result.stdout);
+                }
+
+                if (!strings_are_equal(compiler_process_result.stderr, ""))
+                {
+                    println("{}", compiler_process_result.stderr);
+                }
+
+                test_failed = true;
+                goto cleanup;
+            }
+            else
+            {
+                if (!strings_are_equal(compiler_process_result.stdout, ""))
+                {
+                    println("--- Compiler stdout ---\n"
+                            "{}"
+                            "-----------------------",
+                            compiler_process_result.stdout);
+                }
+
+                if (!strings_are_equal(compiler_process_result.stderr, ""))
+                {
+                    println("--- Compiler stderr ---\n"
+                            "{}"
+                            "-----------------------",
+                            compiler_process_result.stderr);
+                }
+            }
         }
     }
 
@@ -199,10 +285,11 @@ eon_main(const String_View* arguments, const Size arguments_count)
         };
 #endif
 
-        const Spawn_Process_Result linker_process_result = platform_spawn_subprocess_and_wait_until_done(test_arena,
-                                                                                                         linker_executable,
-                                                                                                         linker_arguments,
-                                                                                                         NUMBER_OF_STATIC_ARRAY_ELEMENTS(linker_arguments));
+        const Spawn_Process_Result linker_process_result
+            = platform_spawn_subprocess_and_wait_until_done(test_arena,
+                                                            linker_executable,
+                                                            linker_arguments,
+                                                            NUMBER_OF_STATIC_ARRAY_ELEMENTS(linker_arguments));
 
         if (linker_process_result.status != SPAWN_PROCESS_OK)
         {
@@ -238,10 +325,11 @@ eon_main(const String_View* arguments, const Size arguments_count)
 
     // NOTE(vlad): Running test program and testing its output.
 
-    const Spawn_Process_Result test_process_result = platform_spawn_subprocess_and_wait_until_done(test_arena,
-                                                                                                   executable_filename,
-                                                                                                   NULL,
-                                                                                                   0);
+    const Spawn_Process_Result test_process_result
+        = platform_spawn_subprocess_and_wait_until_done(test_arena,
+                                                        executable_filename,
+                                                        NULL,
+                                                        0);
 
     if (test_process_result.status != SPAWN_PROCESS_OK)
     {
@@ -250,8 +338,6 @@ eon_main(const String_View* arguments, const Size arguments_count)
         test_failed = true;
         goto cleanup;
     }
-
-    Bool canonize_output = false; // TODO(vlad): Make this a command line argument.
 
     {
         const String_View exit_code = string_view(format_string(test_arena, "{}", test_process_result.exit_code));
@@ -264,7 +350,7 @@ eon_main(const String_View* arguments, const Size arguments_count)
                                                                      string_view("Exit code"),
                                                                      expected_exit_code_filename,
                                                                      exit_code,
-                                                                     canonize_output);
+                                                                     configuration.canonize_output);
         test_failed = test_failed || !success;
     }
 
@@ -278,7 +364,7 @@ eon_main(const String_View* arguments, const Size arguments_count)
                                                                      string_view("stdout"),
                                                                      expected_stdout_filename,
                                                                      test_process_result.stdout,
-                                                                     canonize_output);
+                                                                     configuration.canonize_output);
         test_failed = test_failed || !success;
     }
 
@@ -292,7 +378,7 @@ eon_main(const String_View* arguments, const Size arguments_count)
                                                                      string_view("stderr"),
                                                                      expected_stderr_filename,
                                                                      test_process_result.stderr,
-                                                                     canonize_output);
+                                                                     configuration.canonize_output);
         test_failed = test_failed || !success;
     }
 
