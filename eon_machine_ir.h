@@ -390,7 +390,6 @@ struct MIR_Function
     array(MIR_Relocation, relocations);
 
     Index offset_of_code_in_the_text_section;
-    Index index_of_symbol_in_the_object_file;
 };
 typedef struct MIR_Function MIR_Function;
 

@@ -1,6 +1,7 @@
 #include "elf.h"
 
 #include <eon_compilation_context.h>
+#include <eon_lexical_scopes.h>
 
 struct Object_File_Section
 {
@@ -116,11 +117,20 @@ build_elf64_object_file(Compilation_Context* context)
         },
     };
 
-    // TODO(vlad): Merge for-loops over MIR functions.
-
-    // NOTE(vlad): Adding binary code to .text section.
     {
         Buffer* text_section_buffer = &(sections[ELF64_SECTION_TEXT].buffer);
+        Buffer* relocations_buffer = &(sections[ELF64_SECTION_RELA].buffer);
+        Buffer* symbol_table_buffer = &(sections[ELF64_SECTION_SYMTAB].buffer);
+        Buffer* string_table_buffer = &(sections[ELF64_SECTION_STRTAB].buffer);
+
+        // NOTE(vlad): Mandatory empty symbol name and empty symbol.
+        append_string_to_section_buffer(context, string_table_buffer, string_view(""));
+        {
+            Elf64_Sym symbol = {0};
+            append_bytes_to_section_buffer(context, symbol_table_buffer, as_bytes_view(symbol));
+        }
+
+        Index number_of_symbols = 1;
 
         for (Index function_index = 0;
              function_index < mir->functions_count;
@@ -128,93 +138,67 @@ build_elf64_object_file(Compilation_Context* context)
         {
             MIR_Function* function = &mir->functions[function_index];
 
-            ASSERT(function->offset_of_code_in_the_text_section == text_section_buffer->bytes_count);
-            ASSERT(function->relocations_count == 0);
+            const String_View function_name = function->ast_function_definition->name.token.lexeme;
+            const Size function_name_offset = append_string_to_section_buffer(context,
+                                                                              string_table_buffer,
+                                                                              function_name);
 
+            {
+                // TODO(vlad): Use safe truncation from s64 to u32 here.
+                Elf64_Sym symbol = {0};
+                symbol.st_name = (u32)(function_name_offset);
+                symbol.st_info = ELF64_ST_INFO(STB_GLOBAL, STT_FUNC);
+                symbol.st_shndx = ELF64_SECTION_TEXT;
+                symbol.st_value = (u32)(function->offset_of_code_in_the_text_section);
+                symbol.st_size = (u32)(function->binary_code_buffer.bytes_count);
+
+                append_bytes_to_section_buffer(context, symbol_table_buffer, as_bytes_view(symbol));
+
+                number_of_symbols += 1;
+            }
+
+            ASSERT(function->offset_of_code_in_the_text_section == text_section_buffer->bytes_count);
             append_bytes_to_section_buffer(context,
                                            text_section_buffer,
                                            as_bytes_view(function->binary_code_buffer));
+
+            for (Index relocation_index = 0;
+                 relocation_index < function->relocations_count;
+                 ++relocation_index)
+            {
+                const MIR_Relocation* relocation = &function->relocations[relocation_index];
+                Symbol* foreign_symbol = get_symbol_by_id(context, relocation->foreign_function_symbol_id);
+
+                if (!foreign_symbol->symbol_was_emitted)
+                {
+                    const Size foreign_name_offset = append_string_to_section_buffer(context,
+                                                                                     string_table_buffer,
+                                                                                     foreign_symbol->name);
+
+                    Elf64_Sym elf_symbol = {0};
+                    elf_symbol.st_name = (u32)(foreign_name_offset);
+                    elf_symbol.st_info = ELF64_ST_INFO(STB_GLOBAL, STT_NOTYPE);
+                    elf_symbol.st_shndx = SHN_UNDEF;
+
+                    append_bytes_to_section_buffer(context,
+                                                   symbol_table_buffer,
+                                                   as_bytes_view(elf_symbol));
+
+                    foreign_symbol->symbol_table_index = number_of_symbols;
+                    foreign_symbol->symbol_was_emitted = true;
+
+                    number_of_symbols += 1;
+                }
+
+                Elf64_Rela relocation_entry = {0};
+                relocation_entry.r_offset = (Elf64_Addr)(relocation->offset_of_displacement_in_the_text_section);
+                relocation_entry.r_info = ELF64_R_INFO(foreign_symbol->symbol_table_index, R_X86_64_PLT32);
+                relocation_entry.r_addend = -4;
+
+                append_bytes_to_section_buffer(context, relocations_buffer, as_bytes_view(relocation_entry));
+            }
         }
     }
-
-    // NOTE(vlad): Adding symbol names to symbol string table.
-    {
-        Buffer* string_table_buffer = &(sections[ELF64_SECTION_STRTAB].buffer);
-
-        // NOTE(vlad): Mandatory empty symbol name.
-        append_string_to_section_buffer(context, string_table_buffer, string_view(""));
-
-        for (Index function_index = 0;
-             function_index < mir->functions_count;
-             ++function_index)
-        {
-            MIR_Function* function = &mir->functions[function_index];
-            const String_View function_name = function->ast_function_definition->name.token.lexeme;
-
-            function->index_of_symbol_in_the_object_file = append_string_to_section_buffer(context,
-                                                                                           string_table_buffer,
-                                                                                           function_name);
-        }
-
-        for (Index section_index = 1;
-             section_index < NUMBER_OF_ELF64_SECTIONS;
-             ++section_index)
-        {
-            Object_File_Section* section = &sections[section_index];
-
-            section->offset_into_shstrtab = (u32)append_string_to_section_buffer(context,
-                                                                                 &sections[ELF64_SECTION_SHSTRTAB].buffer,
-                                                                                 section->name);
-        }
-    }
-
-    // NOTE(vlad): Creating symbol table.
-    {
-        // NOTE(vlad): Example of external function symbol.
-        //
-        //                 (Elf64_Sym){
-        //                     .st_name = external_function_offset,
-        //                     .st_info = ELF64_ST_INFO(STB_GLOBAL, STT_NOTYPE),
-        //                     .st_shndx = SHN_UNDEF,
-        //                 };
-
-        Buffer* symbol_table_buffer = &(sections[ELF64_SECTION_SYMTAB].buffer);
-
-        // NOTE(vlad): Mandatory empty symbol.
-        {
-            Elf64_Sym symbol = {0};
-            append_bytes_to_section_buffer(context, symbol_table_buffer, as_bytes_view(symbol));
-        }
-
-        for (Index function_index = 0;
-             function_index < mir->functions_count;
-             ++function_index)
-        {
-            MIR_Function* function = &mir->functions[function_index];
-
-            // TODO(vlad): Use safe truncation from s64 to u32 here.
-            Elf64_Sym symbol = {0};
-            symbol.st_name = (u32)(function->index_of_symbol_in_the_object_file);
-            symbol.st_info = ELF64_ST_INFO(STB_GLOBAL, STT_FUNC);
-            symbol.st_shndx = ELF64_SECTION_TEXT;
-            symbol.st_value = (u32)(function->offset_of_code_in_the_text_section);
-            symbol.st_size = (u32)(function->binary_code_buffer.bytes_count);
-
-            append_bytes_to_section_buffer(context, symbol_table_buffer, as_bytes_view(symbol));
-        }
-    }
-
-    // TODO(vlad): Fill relocations if there are external symbols.
-
-    // // NOTE(vlad): Filling relocations.
-    // {
-    //     Elf64_Rela relocation = {
-    //         .r_offset = 7,
-    //         .r_info = ELF64_R_INFO(3, R_X86_64_PLT32),
-    //         .r_addend = -4,
-    //     };
-    //     append_bytes_to_buffer(context, &(sections[SECTION_RELA].buffer), as_bytes_view(relocation));
-    // }
 
     // NOTE(vlad): Writing object file bytes.
     {

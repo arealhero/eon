@@ -262,6 +262,8 @@ run_general_test tests/general/stack-slots-basic
 if [ $IS_MACOS -eq 1 ];
 then
     run_general_test tests/general/macos-foreign-functions
+else
+    run_general_test tests/general/linux/foreign-functions
 fi
 
 run_general_test tests/general/casts/integer-16-bit-casts
