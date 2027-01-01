@@ -25,9 +25,11 @@ instruction_is_a_block_terminator(const MIR_Instruction* instruction)
         case MIR_SUBTRACT:
         case MIR_MULTIPLY:
         case MIR_DIVIDE:
-        case MIR_NEGATE:
         case MIR_COMPARE:
+        case MIR_NEGATE:
         case MIR_CAST:
+        case MIR_BITWISE_AND:
+        case MIR_BITWISE_OR:
         case MIR_LOAD:
         case MIR_STORE:
         case MIR_GET_ADDRESS:
@@ -782,6 +784,8 @@ lower_ssa_block_to_mir(Compilation_Context* context,
             case TAC_MULTIPLY:
             case TAC_DIVIDE:
             case TAC_COMPARE:
+            case TAC_BITWISE_AND:
+            case TAC_BITWISE_OR:
             {
                 ASSERT(ssa_destination->kind == TAC_OPERAND_VARIABLE);
                 ASSERT(ssa_first_argument->kind != TAC_OPERAND_NONE);
@@ -814,6 +818,16 @@ lower_ssa_block_to_mir(Compilation_Context* context,
                     {
                         instruction->opcode = MIR_COMPARE;
                         instruction->comparison_kind = ssa_instruction->comparison_kind;
+                    } break;
+
+                    case TAC_BITWISE_AND:
+                    {
+                        instruction->opcode = MIR_BITWISE_AND;
+                    } break;
+
+                    case TAC_BITWISE_OR:
+                    {
+                        instruction->opcode = MIR_BITWISE_OR;
                     } break;
 
                     default:
@@ -1483,6 +1497,8 @@ add_isa_constraints_to_mir_instruction(Compilation_Context* context,
         } break;
 
         case MIR_ADD:
+        case MIR_BITWISE_AND:
+        case MIR_BITWISE_OR:
         {
             ASSERT(instruction->definitions_count == 1);
             ASSERT(instruction->uses_count == 2);
@@ -1522,14 +1538,14 @@ add_isa_constraints_to_mir_instruction(Compilation_Context* context,
                 {
                     // NOTE(vlad): Converting
                     //
-                    //                 VREG1 = VREG2 + ARG
+                    //                 VREG1 = VREG2 <op> ARG
                     //
                     //             into
                     //
                     //                 VREG1 = VREG2
-                    //                 VREG1 += ARG
+                    //                 VREG1 <op>= ARG
                     //
-                    //             due to the two-address nature of the 'add' instruction on x86.
+                    //             due to the two-address nature of the 'add/or/and' instructions on x86.
 
                     materialize_value_into_existing_register(context,
                                                              function,
@@ -2372,8 +2388,10 @@ add_isa_constraints_to_mir_instruction(Compilation_Context* context,
         case MIR_SUBTRACT:
         case MIR_MULTIPLY:
         case MIR_DIVIDE:
-        case MIR_GET_PARAMETER:
         case MIR_NEGATE:
+        case MIR_BITWISE_AND:
+        case MIR_BITWISE_OR:
+        case MIR_GET_PARAMETER:
         {
             ASSERT(instruction->definitions_count == 1);
             append_normalization_cast_if_needed(context, block, instruction, &instruction->definitions[0]);

@@ -1,0 +1,61 @@
+main: () -> s32 =
+{
+    if bitwise_or(0xF0, 0x0F) != 0xFF { return 1; }
+    if bitwise_and(0xF0, 0x0F) != 0 { return 2; }
+
+    lhs_u32: u32 = 0xAAAA_AAAA;
+    rhs_u32: u32 = 0x5555_5555;
+
+    if lhs_u32 | rhs_u32 != 0xFFFF_FFFF { return 3; }
+    if lhs_u32 & rhs_u32 != 0 { return 4; }
+
+    lhs_u64: u64 = 0xFFFF_FFFF_0000_0000;
+    rhs_u64: u64 = 0x0000_0000_FFFF_FFFF;
+
+    if lhs_u64 | rhs_u64 != 0xFFFF_FFFF_FFFF_FFFF { return 5; }
+    if lhs_u64 & rhs_u64 != 0 { return 6; }
+
+    lhs_u8: u8 = 0xF0;
+    rhs_u8: u8 = 0x3C;
+
+    if lhs_u8 | rhs_u8 != 0xFC { return 7; }
+    if lhs_u8 & rhs_u8 != 0x30 { return 8; }
+
+    // TODO(vlad): Enable this test.
+    // number_s8: s8 = -16;
+    // if number_s8 & 0xFF != -16 { return 9; }
+
+    number_s32: s32 = -1;
+    if number_s32 & 0xFF != 255 { return 10; }
+    if number_s32 & (-1) != -1 { return 11; }
+
+    if bitwise_or(10, 20) != 30 { return 12; }
+    if bitwise_and(10, 12) != 8 { return 13; }
+
+    if chain_bitwise_or(1, 2, 4) != 7 { return 14; }
+    if chain_bitwise_and(7, 3, 1) != 1 { return 15; }
+
+    variable: mutable u32 = 0xF0;
+    variable = variable & 0x3C;
+    if variable != 0x30 { return 16; }
+
+    a := 2;
+    b := 1;
+    c := 0;
+    if a | b & c != 2 { return 17; }
+
+    return 0;
+}
+
+bitwise_or: (lhs: s32, rhs: s32) -> s32 = { return lhs | rhs; }
+bitwise_and: (lhs: s32, rhs: s32) -> s32 = { return lhs & rhs; }
+
+chain_bitwise_or: (first: s32, second: s32, third: s32) -> s32 =
+{
+    return first | second | third;
+}
+
+chain_bitwise_and: (first: s32, second: s32, third: s32) -> s32 =
+{
+    return first & second & third;
+}

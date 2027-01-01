@@ -326,6 +326,8 @@ mark_identifiers_as_used(Compilation_Context* context,
         case AST_EXPRESSION_SUBTRACT:
         case AST_EXPRESSION_MULTIPLY:
         case AST_EXPRESSION_DIVIDE:
+        case AST_EXPRESSION_BITWISE_AND:
+        case AST_EXPRESSION_BITWISE_OR:
         case AST_EXPRESSION_EQUAL:
         case AST_EXPRESSION_NOT_EQUAL:
         case AST_EXPRESSION_LESS:
@@ -494,6 +496,8 @@ lower_expression_to_tac(Compilation_Context* context,
         case AST_EXPRESSION_SUBTRACT:
         case AST_EXPRESSION_MULTIPLY:
         case AST_EXPRESSION_DIVIDE:
+        case AST_EXPRESSION_BITWISE_AND:
+        case AST_EXPRESSION_BITWISE_OR:
         {
             const Ast_Binary_Expression* binary_expression = &expression->binary_expression;
             const Tac_Operand lhs = lower_expression_to_tac(context, tac_function, parent_statement, binary_expression->lhs);
@@ -524,6 +528,16 @@ lower_expression_to_tac(Compilation_Context* context,
                 case AST_EXPRESSION_DIVIDE:
                 {
                     instruction->operation = TAC_DIVIDE;
+                } break;
+
+                case AST_EXPRESSION_BITWISE_AND:
+                {
+                    instruction->operation = TAC_BITWISE_AND;
+                } break;
+
+                case AST_EXPRESSION_BITWISE_OR:
+                {
+                    instruction->operation = TAC_BITWISE_OR;
                 } break;
 
                 default:

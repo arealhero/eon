@@ -994,7 +994,9 @@ perform_constant_folding(Compilation_Context* context)
                                                                   || instruction->operation == TAC_SUBTRACT
                                                                   || instruction->operation == TAC_MULTIPLY
                                                                   || instruction->operation == TAC_DIVIDE
-                                                                  || instruction->operation == TAC_COMPARE)
+                                                                  || instruction->operation == TAC_COMPARE
+                                                                  || instruction->operation == TAC_BITWISE_AND
+                                                                  || instruction->operation == TAC_BITWISE_OR)
                                                                  && instruction->first_argument.kind == TAC_OPERAND_CONSTANT
                                                                  && instruction->second_argument.kind == TAC_OPERAND_CONSTANT);
 
@@ -1174,6 +1176,34 @@ perform_constant_folding(Compilation_Context* context)
                         switch (instruction->operation)
                         {
                             // FIXME(vlad): Add overflow/underflow detection.
+                            case TAC_BITWISE_AND:
+                            {
+                                folded_constant.type_id = argument_type_id;
+
+                                ASSERT(argument_type->kind == TYPE_INTEGER);
+
+                                const Integer_Type_Info* info = &argument_type->integer_info;
+
+                                const u64 value = (first_argument->integer_value & second_argument->integer_value);
+                                folded_constant.integer_value = normalize_integer_value(value,
+                                                                                        info->width_in_bits,
+                                                                                        info->is_signed);
+                            } break;
+
+                            case TAC_BITWISE_OR:
+                            {
+                                folded_constant.type_id = argument_type_id;
+
+                                ASSERT(argument_type->kind == TYPE_INTEGER);
+
+                                const Integer_Type_Info* info = &argument_type->integer_info;
+
+                                const u64 value = (first_argument->integer_value | second_argument->integer_value);
+                                folded_constant.integer_value = normalize_integer_value(value,
+                                                                                        info->width_in_bits,
+                                                                                        info->is_signed);
+                            } break;
+
 #define DECLARE_ARITHMETIC_CASE(operation, operator)                    \
                             case operation:                             \
                             {                                           \

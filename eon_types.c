@@ -1168,6 +1168,112 @@ resolve_types_in_expression(Compilation_Context* context, Ast_Expression* expres
             result.type_id = lhs_result.type_id;
         } break;
 
+        case AST_EXPRESSION_BITWISE_AND:
+        case AST_EXPRESSION_BITWISE_OR:
+        {
+            Ast_Binary_Expression* binary_expression = &expression->binary_expression;
+
+            const Expression_Result lhs_result = resolve_types_in_expression(context, binary_expression->lhs);
+            const Expression_Result rhs_result = resolve_types_in_expression(context, binary_expression->rhs);
+
+            String_View operation = {0};
+            switch (expression->kind)
+            {
+                case AST_EXPRESSION_BITWISE_AND:
+                {
+                    operation = string_view("bitwise and");
+                } break;
+
+                case AST_EXPRESSION_BITWISE_OR:
+                {
+                    operation = string_view("bitwise or");
+                } break;
+
+                default:
+                {
+                    UNREACHABLE();
+                } break;
+            }
+
+            if (try_to_unify_types(context, lhs_result.type_id, rhs_result.type_id) != UNIFICATION_OK)
+            {
+                Diagnostic_Message error = {0};
+                error.level = MESSAGE_LEVEL_ERROR;
+                error.location = expression->location;
+
+                const String_View lhs_type_string = convert_type_to_string(context->diagnostic_message_texts_arena,
+                                                                           context,
+                                                                           lhs_result.type_id);
+
+                const String_View rhs_type_string = convert_type_to_string(context->diagnostic_message_texts_arena,
+                                                                           context,
+                                                                           rhs_result.type_id);
+
+                const String error_text = format_string(context->diagnostic_message_texts_arena,
+                                                        "Cannot {} expressions of different types '{}' and '{}'",
+                                                        operation,
+                                                        lhs_type_string,
+                                                        rhs_type_string);
+
+                error.text = string_view(error_text);
+                emit_diagnostic_message(context, &error);
+
+                expression->type_id.index = INVALID_TYPE_INDEX;
+                result.type_id.index = INVALID_TYPE_INDEX;
+                return result;
+            }
+
+            const Type* expression_type = get_type_by_id(context, lhs_result.type_id);
+
+            switch (expression_type->kind)
+            {
+                case TYPE_UNDEFINED:
+                case TYPE_KIND_COUNT:
+                {
+                    UNREACHABLE();
+                } break;
+
+                case TYPE_INVALID:
+                case TYPE_INTEGER:
+                case TYPE_NUMBER_VARIABLE:
+                {
+                    // NOTE(vlad): These types can be added/subtracted/multiplied/divided.
+                    // TODO(vlad): Think about number variables: maybe we can add constraints here?
+                } break;
+
+                case TYPE_VOID:
+                case TYPE_VARIABLE:
+                case TYPE_FLOAT:
+                case TYPE_BOOLEAN:
+                case TYPE_POINTER:
+                case TYPE_FUNCTION:
+                {
+                    Diagnostic_Message error = {0};
+                    error.level = MESSAGE_LEVEL_ERROR;
+                    error.location = expression->location;
+
+                    const String_View lhs_type_string = convert_type_to_string(context->diagnostic_message_texts_arena,
+                                                                               context,
+                                                                               lhs_result.type_id);
+
+                    const String error_text = format_string(context->diagnostic_message_texts_arena,
+                                                            "Cannot {} expressions of type '{}'",
+                                                            operation,
+                                                            lhs_type_string);
+
+                    error.text = string_view(error_text);
+                    emit_diagnostic_message(context, &error);
+
+                    expression->type_id.index = INVALID_TYPE_INDEX;
+                    result.type_id.index = INVALID_TYPE_INDEX;
+                    return result;
+                } break;
+            }
+
+            expression->type_id = lhs_result.type_id;
+            result.type_id = lhs_result.type_id;
+        } break;
+
         case AST_EXPRESSION_EQUAL:
         case AST_EXPRESSION_NOT_EQUAL:
         case AST_EXPRESSION_LESS:

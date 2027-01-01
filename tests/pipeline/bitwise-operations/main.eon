@@ -1,0 +1,34 @@
+bitwise_or_with_constants: () -> s32 =
+{
+    return 10 | 20;
+}
+
+bitwise_and_with_constants: () -> s32 =
+{
+    return 10 & 20;
+}
+
+bitwise_or_with_parameters: (lhs: s32, rhs: s32) -> s32 =
+{
+    return lhs | rhs;
+}
+
+bitwise_and_with_parameters: (lhs: s32, rhs: s32) -> s32 =
+{
+    return lhs & rhs;
+}
+
+bitwise_or_with_one_parameter: (lhs: s32) -> s32 =
+{
+    return lhs | 20;
+}
+
+bitwise_and_with_one_parameter: (lhs: s32) -> s32 =
+{
+    return lhs & 20;
+}
+
+bitwise_operations_precedence: () -> s32 =
+{
+    return 2 | 1 & 0;
+}

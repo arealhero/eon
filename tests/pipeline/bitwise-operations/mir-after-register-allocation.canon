@@ -1,0 +1,55 @@
+bitwise_or_with_constants:
+       |
+       | LABEL_1:
+     1 |           MOVE                RAX, IMM 30
+     2 |           RETURN
+
+bitwise_and_with_constants:
+       |
+       | LABEL_2:
+     1 |           MOVE                RAX, IMM 0
+     2 |           RETURN
+
+bitwise_or_with_parameters:
+       |
+       | LABEL_3:
+     1 |           CAST                SIGN EXTEND RCX, RCX
+     2 |           CAST                SIGN EXTEND RDX, RDX
+     3 |           MOVE                RAX, RCX
+     4 |           BITWISE_OR          RAX, RAX, RDX
+     5 |           CAST                SIGN EXTEND RAX, RAX
+     6 |           RETURN
+
+bitwise_and_with_parameters:
+       |
+       | LABEL_4:
+     1 |           CAST                SIGN EXTEND RCX, RCX
+     2 |           CAST                SIGN EXTEND RDX, RDX
+     3 |           MOVE                RAX, RCX
+     4 |           BITWISE_AND         RAX, RAX, RDX
+     5 |           CAST                SIGN EXTEND RAX, RAX
+     6 |           RETURN
+
+bitwise_or_with_one_parameter:
+       |
+       | LABEL_5:
+     1 |           CAST                SIGN EXTEND RCX, RCX
+     2 |           MOVE                RAX, RCX
+     3 |           BITWISE_OR          RAX, RAX, IMM 20
+     4 |           CAST                SIGN EXTEND RAX, RAX
+     5 |           RETURN
+
+bitwise_and_with_one_parameter:
+       |
+       | LABEL_6:
+     1 |           CAST                SIGN EXTEND RCX, RCX
+     2 |           MOVE                RAX, RCX
+     3 |           BITWISE_AND         RAX, RAX, IMM 20
+     4 |           CAST                SIGN EXTEND RAX, RAX
+     5 |           RETURN
+
+bitwise_operations_precedence:
+       |
+       | LABEL_7:
+     1 |           MOVE                RAX, IMM 2
+     2 |           RETURN

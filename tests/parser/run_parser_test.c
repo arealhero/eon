@@ -275,6 +275,18 @@ append_expression(Builder_Context* context, const Ast_Expression* expression)
             append_binary_expression(context, &expression->binary_expression);
         } break;
 
+        case AST_EXPRESSION_BITWISE_AND:
+        {
+            append_line(context, "kind: bitwise and");
+            append_binary_expression(context, &expression->binary_expression);
+        } break;
+
+        case AST_EXPRESSION_BITWISE_OR:
+        {
+            append_line(context, "kind: bitwise or");
+            append_binary_expression(context, &expression->binary_expression);
+        } break;
+
         case AST_EXPRESSION_EQUAL:
         {
             append_line(context, "kind: equal");

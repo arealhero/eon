@@ -50,6 +50,10 @@ enum Ast_Expression_Type
     AST_EXPRESSION_MULTIPLY,
     AST_EXPRESSION_DIVIDE,
 
+    // NOTE(vlad): Bitwise expressions.
+    AST_EXPRESSION_BITWISE_AND,
+    AST_EXPRESSION_BITWISE_OR,
+
     // NOTE(vlad): Comparisons.
     AST_EXPRESSION_EQUAL,
     AST_EXPRESSION_NOT_EQUAL,

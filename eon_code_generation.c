@@ -171,13 +171,48 @@ x86_64_emit_memory_operand(Arena* binary_code_arena,
 }
 
 internal void
-x86_64_emit_add_or_subtract(Arena* binary_code_arena,
-                            Buffer* binary_code_buffer,
-                            const MIR_Function* function,
-                            const MIR_Instruction* instruction)
+x86_64_emit_binary_alu_operation(Arena* binary_code_arena,
+                                 Buffer* binary_code_buffer,
+                                 const MIR_Function* function,
+                                 const MIR_Instruction* instruction)
 {
     ASSERT(instruction->definitions_count == 1);
     ASSERT(instruction->uses_count == 2);
+
+    Byte operation_opcode = 0;
+    Byte alu_operation = 0;
+
+    switch (instruction->opcode)
+    {
+        case MIR_ADD:
+        {
+            operation_opcode = 0x03;
+            alu_operation = 0;
+        } break;
+
+        case MIR_SUBTRACT:
+        {
+            operation_opcode = 0x2B;
+            alu_operation = 5;
+        } break;
+
+        case MIR_BITWISE_AND:
+        {
+            operation_opcode = 0x23;
+            alu_operation = 4;
+        } break;
+
+        case MIR_BITWISE_OR:
+        {
+            operation_opcode = 0x0B;
+            alu_operation = 1;
+        } break;
+
+        default:
+        {
+            UNREACHABLE();
+        } break;
+    }
 
     const MIR_Operand* destination = &instruction->definitions[0];
     const MIR_Operand* lhs = &instruction->uses[0];
@@ -241,8 +276,6 @@ x86_64_emit_add_or_subtract(Arena* binary_code_arena,
                 rex.b = true;
             }
 
-            const Byte operation_opcode = (instruction->opcode == MIR_ADD) ? 0x03 : 0x2B;
-
             emit_x86_64_rex_byte(binary_code_arena, binary_code_buffer, rex);
             emit_byte(binary_code_arena, binary_code_buffer, operation_opcode);
 
@@ -265,7 +298,6 @@ x86_64_emit_add_or_subtract(Arena* binary_code_arena,
             emit_x86_64_rex_byte(binary_code_arena, binary_code_buffer, rex);
 
             const u64 value = rhs->immediate_value;
-            const Byte alu_operation = (instruction->opcode == MIR_ADD) ? 0 : 5;
 
             if (x86_fits_imm8(value))
             {
@@ -1609,8 +1641,10 @@ emit_binary_code(Compilation_Context* context)
 
                             case MIR_ADD:
                             case MIR_SUBTRACT:
+                            case MIR_BITWISE_AND:
+                            case MIR_BITWISE_OR:
                             {
-                                x86_64_emit_add_or_subtract(scratch_arena, &scratch_buffer, function, instruction);
+                                x86_64_emit_binary_alu_operation(scratch_arena, &scratch_buffer, function, instruction);
                             } break;
 
                             case MIR_MULTIPLY:
@@ -1753,11 +1787,13 @@ emit_binary_code(Compilation_Context* context)
 
                     case MIR_ADD:
                     case MIR_SUBTRACT:
+                    case MIR_BITWISE_AND:
+                    case MIR_BITWISE_OR:
                     {
-                        x86_64_emit_add_or_subtract(context->binary_code_arena,
-                                                    &function->binary_code_buffer,
-                                                    function,
-                                                    instruction);
+                        x86_64_emit_binary_alu_operation(context->binary_code_arena,
+                                                         &function->binary_code_buffer,
+                                                         function,
+                                                         instruction);
                     } break;
 
                     case MIR_MULTIPLY:

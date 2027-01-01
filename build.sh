@@ -206,6 +206,7 @@ run_pipeline_test()
 echo
 echo " === Running pipeline tests ==="
 
+run_pipeline_test tests/pipeline/bitwise-operations
 run_pipeline_test tests/pipeline/cast-constant-folding
 run_pipeline_test tests/pipeline/casts
 run_pipeline_test tests/pipeline/constant-folding
@@ -242,6 +243,7 @@ run_general_test()
 echo
 echo " === Running general tests ==="
 
+run_general_test tests/general/bitwise-operations
 run_general_test tests/general/expressions
 run_general_test tests/general/factorial-with-recursion
 run_general_test tests/general/factorial-without-recursion
@@ -257,14 +259,6 @@ run_general_test tests/general/integer-signed-wraparounds
 run_general_test tests/general/integer-unsigned-wraparounds
 run_general_test tests/general/pointers-basic
 run_general_test tests/general/stack-slots-basic
-
-# FIXME(vlad): Add Linux test.
-if [ $IS_MACOS -eq 1 ];
-then
-    run_general_test tests/general/macos-foreign-functions
-else
-    run_general_test tests/general/linux/foreign-functions
-fi
 
 run_general_test tests/general/casts/integer-16-bit-casts
 run_general_test tests/general/casts/integer-32-bit-boundary
@@ -287,3 +281,11 @@ run_error_test tests/general/errors/syntax/unexpected-identifier
 run_error_test tests/general/errors/syntax/wildcard-in-expressions
 
 run_error_test tests/general/errors/type-system
+
+# FIXME(vlad): Add Linux test.
+if [ $IS_MACOS -eq 1 ];
+then
+    run_general_test tests/general/macos-foreign-functions
+else
+    run_general_test tests/general/linux/foreign-functions
+fi

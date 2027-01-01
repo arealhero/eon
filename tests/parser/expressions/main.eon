@@ -78,6 +78,9 @@ operator_precedence_tests: () -> void =
     var := 1 + 2 as s8;
     var := 1 * 2 as s8;
     var := (1 + 2) as s8;
+
+    var := a | b == c;
+    var := a & b == c;
 }
 
 // TODO(vlad): Add the 'type_of' expression?

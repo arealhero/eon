@@ -476,6 +476,19 @@ convert_ssa_to_string(Arena* arena, Compilation_Context* context)
                         convert_tac_operand_to_string(context, &builder, &instruction->second_argument, &conversion_context);
                     } break;
 
+                    case TAC_NEGATE:
+                    {
+                        ASSERT(instruction->destination.kind == TAC_OPERAND_VARIABLE);
+                        ASSERT(instruction->first_argument.kind != TAC_OPERAND_NONE);
+                        ASSERT(instruction->second_argument.kind == TAC_OPERAND_NONE);
+
+                        append_string(&builder, "          NEGATE          ");
+
+                        convert_tac_operand_to_string(context, &builder, &instruction->destination, &conversion_context);
+                        append_string(&builder, ",");
+                        convert_tac_operand_to_string(context, &builder, &instruction->first_argument, &conversion_context);
+                    } break;
+
                     case TAC_CAST:
                     {
                         ASSERT(instruction->destination.kind == TAC_OPERAND_VARIABLE);
@@ -512,17 +525,34 @@ convert_ssa_to_string(Arena* arena, Compilation_Context* context)
                         convert_tac_operand_to_string(context, &builder, &instruction->first_argument, &conversion_context);
                     } break;
 
-                    case TAC_NEGATE:
+                    case TAC_BITWISE_AND:
                     {
+                        append_string(&builder, "          BITWISE_AND     ");
+
                         ASSERT(instruction->destination.kind == TAC_OPERAND_VARIABLE);
                         ASSERT(instruction->first_argument.kind != TAC_OPERAND_NONE);
-                        ASSERT(instruction->second_argument.kind == TAC_OPERAND_NONE);
-
-                        append_string(&builder, "          NEGATE          ");
+                        ASSERT(instruction->second_argument.kind != TAC_OPERAND_NONE);
 
                         convert_tac_operand_to_string(context, &builder, &instruction->destination, &conversion_context);
                         append_string(&builder, ",");
                         convert_tac_operand_to_string(context, &builder, &instruction->first_argument, &conversion_context);
+                        append_string(&builder, ",");
+                        convert_tac_operand_to_string(context, &builder, &instruction->second_argument, &conversion_context);
+                    } break;
+
+                    case TAC_BITWISE_OR:
+                    {
+                        append_string(&builder, "          BITWISE_OR      ");
+
+                        ASSERT(instruction->destination.kind == TAC_OPERAND_VARIABLE);
+                        ASSERT(instruction->first_argument.kind != TAC_OPERAND_NONE);
+                        ASSERT(instruction->second_argument.kind != TAC_OPERAND_NONE);
+
+                        convert_tac_operand_to_string(context, &builder, &instruction->destination, &conversion_context);
+                        append_string(&builder, ",");
+                        convert_tac_operand_to_string(context, &builder, &instruction->first_argument, &conversion_context);
+                        append_string(&builder, ",");
+                        convert_tac_operand_to_string(context, &builder, &instruction->second_argument, &conversion_context);
                     } break;
 
                     case TAC_LABEL:
@@ -873,18 +903,6 @@ convert_mir_block_to_string(Compilation_Context* context,
                 convert_mir_operand_to_string(context, builder, mir_function, &instruction->uses[1]);
             } break;
 
-            case MIR_NEGATE:
-            {
-                append_string(builder, "          NEGATE             ");
-
-                ASSERT(instruction->definitions_count == 1);
-                ASSERT(instruction->uses_count == 1);
-
-                convert_mir_operand_to_string(context, builder, mir_function, &instruction->definitions[0]);
-                append_string(builder, ",");
-                convert_mir_operand_to_string(context, builder, mir_function, &instruction->uses[0]);
-            } break;
-
             case MIR_COMPARE:
             {
                 // TODO(vlad): Print comparison signedness.
@@ -951,6 +969,18 @@ convert_mir_block_to_string(Compilation_Context* context,
                 convert_mir_operand_to_string(context, builder, mir_function, &instruction->uses[1]);
             } break;
 
+            case MIR_NEGATE:
+            {
+                append_string(builder, "          NEGATE             ");
+
+                ASSERT(instruction->definitions_count == 1);
+                ASSERT(instruction->uses_count == 1);
+
+                convert_mir_operand_to_string(context, builder, mir_function, &instruction->definitions[0]);
+                append_string(builder, ",");
+                convert_mir_operand_to_string(context, builder, mir_function, &instruction->uses[0]);
+            } break;
+
             case MIR_CAST:
             {
                 ASSERT(instruction->definitions_count == 1);
@@ -984,6 +1014,34 @@ convert_mir_block_to_string(Compilation_Context* context,
                 convert_mir_operand_to_string(context, builder, mir_function, &instruction->definitions[0]);
                 append_string(builder, ",");
                 convert_mir_operand_to_string(context, builder, mir_function, &instruction->uses[0]);
+            } break;
+
+            case MIR_BITWISE_AND:
+            {
+                append_string(builder, "          BITWISE_AND        ");
+
+                ASSERT(instruction->definitions_count == 1);
+                ASSERT(instruction->uses_count == 2);
+
+                convert_mir_operand_to_string(context, builder, mir_function, &instruction->definitions[0]);
+                append_string(builder, ",");
+                convert_mir_operand_to_string(context, builder, mir_function, &instruction->uses[0]);
+                append_string(builder, ",");
+                convert_mir_operand_to_string(context, builder, mir_function, &instruction->uses[1]);
+            } break;
+
+            case MIR_BITWISE_OR:
+            {
+                append_string(builder, "          BITWISE_OR         ");
+
+                ASSERT(instruction->definitions_count == 1);
+                ASSERT(instruction->uses_count == 2);
+
+                convert_mir_operand_to_string(context, builder, mir_function, &instruction->definitions[0]);
+                append_string(builder, ",");
+                convert_mir_operand_to_string(context, builder, mir_function, &instruction->uses[0]);
+                append_string(builder, ",");
+                convert_mir_operand_to_string(context, builder, mir_function, &instruction->uses[1]);
             } break;
 
             case MIR_LOAD:

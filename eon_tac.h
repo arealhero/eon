@@ -38,6 +38,8 @@ enum Tac_Operation
     TAC_NEGATE,
     TAC_CAST,
 
+    TAC_BITWISE_AND,
+    TAC_BITWISE_OR,
     // FIXME(vlad): Add logical operations.
 
     TAC_LABEL,

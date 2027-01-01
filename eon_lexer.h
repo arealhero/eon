@@ -20,6 +20,7 @@ enum Token_Type
 
     TOKEN_NOT,
     TOKEN_AMPERSAND,
+    TOKEN_VERTICAL_BAR,
 
     TOKEN_ASSIGN,
 

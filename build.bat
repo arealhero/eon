@@ -85,6 +85,7 @@ echo === Running pipeline tests ===
 if not exist build\tests\pipeline mkdir build\tests\pipeline
 call :compile tests\pipeline\run_pipeline_test.c build\tests\pipeline\run_pipeline_test || exit /B 1
 
+call :run_pipeline_test tests\pipeline\bitwise-operations || exit /B 1
 call :run_pipeline_test tests\pipeline\cast-constant-folding || exit /B 1
 call :run_pipeline_test tests\pipeline\casts || exit /B 1
 call :run_pipeline_test tests\pipeline\constant-folding || exit /B 1
@@ -107,6 +108,7 @@ echo === Running general tests ===
 if not exist build\tests\general mkdir build\tests\general
 call :compile tests\general\run_general_test.c build\tests\general\run_general_test || exit /B 1
 
+call :run_general_test tests\general\bitwise-operations || exit /B 1
 call :run_general_test tests\general\expressions || exit /B 1
 call :run_general_test tests\general\factorial-with-recursion || exit /B 1
 call :run_general_test tests\general\factorial-without-recursion || exit /B 1
@@ -122,8 +124,6 @@ call :run_general_test tests\general\integer-signed-wraparounds || exit /B 1
 call :run_general_test tests\general\integer-unsigned-wraparounds || exit /B 1
 call :run_general_test tests\general\pointers-basic || exit /B 1
 call :run_general_test tests\general\stack-slots-basic || exit /B 1
-
-call :run_general_test tests\general\win32-foreign-functions || exit /B 1
 
 call :run_general_test tests\general\casts\integer-16-bit-casts || exit /B 1
 call :run_general_test tests\general\casts\integer-32-bit-boundary || exit /B 1
@@ -141,6 +141,8 @@ call :run_error_test tests\general\errors\syntax\unexpected-identifier || exit /
 call :run_error_test tests\general\errors\syntax\wildcard-in-expressions || exit /B 1
 
 call :run_error_test tests\general\errors\type-system || exit /B 1
+
+call :run_general_test tests\general\win32-foreign-functions || exit /B 1
 
 exit /B %ERRORLEVEL%
 

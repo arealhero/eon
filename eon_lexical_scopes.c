@@ -242,6 +242,8 @@ set_symbol_ids_for_identifiers_in_expression(Compilation_Context* context,
         case AST_EXPRESSION_SUBTRACT:
         case AST_EXPRESSION_MULTIPLY:
         case AST_EXPRESSION_DIVIDE:
+        case AST_EXPRESSION_BITWISE_AND:
+        case AST_EXPRESSION_BITWISE_OR:
         case AST_EXPRESSION_EQUAL:
         case AST_EXPRESSION_NOT_EQUAL:
         case AST_EXPRESSION_LESS:

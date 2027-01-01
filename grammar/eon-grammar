@@ -82,7 +82,10 @@ continue_statement: "continue" ";";
 function_type: "(" parameters_declaration ")" "->" type;
 type: optional_type_qualifiers type_tail;
 optional_type_qualifiers: EPS | "mutable";
-type_tail: explicitly_inferred_type | function_type | pointer_type | identifier; // TODO(vlad): Add support for arrays, etc. @tag(eon-grammar)
+type_tail: explicitly_inferred_type
+         | function_type
+         | pointer_type
+         | identifier;
 explicitly_inferred_type: wildcard;
 pointer_type: "*" type;
 
@@ -93,7 +96,7 @@ optional_parameter_default_value: EPS | "=" expression;
 
 expression: comparison_expression;
 
-comparison_expression: additive_expression optional_comparison_expression_tail;
+comparison_expression: bitwise_or_expression optional_comparison_expression_tail;
 optional_comparison_expression_tail: EPS
                                    | "==" comparison_expression
                                    | "!=" comparison_expression
@@ -101,6 +104,12 @@ optional_comparison_expression_tail: EPS
                                    | "<=" comparison_expression
                                    | ">" comparison_expression
                                    | ">=" comparison_expression;
+
+bitwise_or_expression: bitwise_and_expression optional_bitwise_or_expression_tail;
+optional_bitwise_or_expression_tail: EPS | "|" bitwise_or_expression;
+
+bitwise_and_expression: additive_expression optional_bitwise_and_expression_tail;
+optional_bitwise_and_expression_tail: EPS | "&" bitwise_and_expression;
 
 additive_expression: multiplicative_expression optional_additive_expression_tail;
 optional_additive_expression_tail: EPS

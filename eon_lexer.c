@@ -286,6 +286,7 @@ get_next_token(Compilation_Context* context, Token* token)
             case '+': { create_token(lexer, token, TOKEN_PLUS); return true; } break;
             case '*': { create_token(lexer, token, TOKEN_STAR); return true; } break;
             case '&': { create_token(lexer, token, TOKEN_AMPERSAND); return true; } break;
+            case '|': { create_token(lexer, token, TOKEN_VERTICAL_BAR); return true; } break;
 
             case '!':
             {
@@ -483,6 +484,7 @@ token_type_to_string(const Token_Type type)
 
         ADD_TOKEN(TOKEN_NOT, "'!'");
         ADD_TOKEN(TOKEN_AMPERSAND, "'&'");
+        ADD_TOKEN(TOKEN_VERTICAL_BAR, "'|'");
 
         ADD_TOKEN(TOKEN_ASSIGN, "'='");
 

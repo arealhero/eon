@@ -16,17 +16,15 @@ parser_fetch_token(Compilation_Context* context)
         return true;
     }
 
+    for (Index lookahead_token_index = 0;
+         lookahead_token_index < LOOKAHEAD_TOKENS_COUNT;
+         ++lookahead_token_index)
+    {
+        ASSERT(parser->lookahead_tokens[lookahead_token_index].type == TOKEN_UNDEFINED);
+    }
+
     if (!get_next_token(context, &parser->current_token))
     {
-        const String_View error_message_text = string_view("Unexpected end of file encountered");
-
-        Diagnostic_Message error = {0};
-        error.level = MESSAGE_LEVEL_ERROR;
-        error.location = parser->current_token.location;
-        error.text = error_message_text;
-
-        emit_diagnostic_message(context, &error);
-
         return false;
     }
 
@@ -46,20 +44,12 @@ parser_fetch_lookahead_token(Compilation_Context* context)
             return true;
         }
 
-        if (!get_next_token(context, &(parser->lookahead_tokens[1])))
-        {
-            return false;
-        }
+        return get_next_token(context, &(parser->lookahead_tokens[1]));
     }
     else
     {
-        if (!get_next_token(context, &(parser->lookahead_tokens[0])))
-        {
-            return false;
-        }
+        return get_next_token(context, &(parser->lookahead_tokens[0]));
     }
-
-    return true;
 }
 
 // TODO(vlad): Remove this and use 'parser_try_to_consume_token_with_type' only?
@@ -1008,6 +998,102 @@ parse_additive_expression(Compilation_Context* context, Ast_Expression* expressi
 }
 
 internal Bool
+parse_bitwise_and_expression(Compilation_Context* context, Ast_Expression* expression)
+{
+    Parser* parser = &context->parser;
+
+    Ast_Expression* lhs = allocate(context->ast_arena, Ast_Expression);
+
+    if (!parser_fetch_token(context))
+    {
+        return false;
+    }
+
+    start_expression(parser, lhs);
+    if (!parse_additive_expression(context, lhs))
+    {
+        return false;
+    }
+    end_expression(parser, lhs);
+
+    if (!parser_fetch_token(context))
+    {
+        return false;
+    }
+
+    if (parser->current_token.type == TOKEN_AMPERSAND)
+    {
+        const Token operator = parser->current_token;
+        parser_consume_token(context);
+
+        Ast_Expression* rhs = allocate(context->ast_arena, Ast_Expression);
+        if (!parse_bitwise_and_expression(context, rhs))
+        {
+            return false;
+        }
+
+        expression->kind = AST_EXPRESSION_BITWISE_AND;
+        expression->binary_expression.operator = operator;
+        expression->binary_expression.lhs = lhs;
+        expression->binary_expression.rhs = rhs;
+    }
+    else
+    {
+        *expression = *lhs;
+    }
+
+    return true;
+}
+
+internal Bool
+parse_bitwise_or_expression(Compilation_Context* context, Ast_Expression* expression)
+{
+    Parser* parser = &context->parser;
+
+    Ast_Expression* lhs = allocate(context->ast_arena, Ast_Expression);
+
+    if (!parser_fetch_token(context))
+    {
+        return false;
+    }
+
+    start_expression(parser, lhs);
+    if (!parse_bitwise_and_expression(context, lhs))
+    {
+        return false;
+    }
+    end_expression(parser, lhs);
+
+    if (!parser_fetch_token(context))
+    {
+        return false;
+    }
+
+    if (parser->current_token.type == TOKEN_VERTICAL_BAR)
+    {
+        const Token operator = parser->current_token;
+        parser_consume_token(context);
+
+        Ast_Expression* rhs = allocate(context->ast_arena, Ast_Expression);
+        if (!parse_bitwise_or_expression(context, rhs))
+        {
+            return false;
+        }
+
+        expression->kind = AST_EXPRESSION_BITWISE_OR;
+        expression->binary_expression.operator = operator;
+        expression->binary_expression.lhs = lhs;
+        expression->binary_expression.rhs = rhs;
+    }
+    else
+    {
+        *expression = *lhs;
+    }
+
+    return true;
+}
+
+internal Bool
 parse_comparison_expression(Compilation_Context* context, Ast_Expression* expression)
 {
     Parser* parser = &context->parser;
@@ -1021,7 +1107,7 @@ parse_comparison_expression(Compilation_Context* context, Ast_Expression* expres
     }
 
     start_expression(parser, lhs);
-    if (!parse_additive_expression(context, lhs))
+    if (!parse_bitwise_or_expression(context, lhs))
     {
         return false;
     }

@@ -170,10 +170,13 @@ enum MIR_Opcode
     MIR_DIVIDE,
     // TODO(vlad): MIR_AND, MIR_OR, etc.
 
-    MIR_NEGATE,
-
     MIR_COMPARE,
+
+    MIR_NEGATE,
     MIR_CAST,
+
+    MIR_BITWISE_AND,
+    MIR_BITWISE_OR,
 
     MIR_LOAD,
     MIR_STORE,
